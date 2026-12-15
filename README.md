@@ -223,6 +223,31 @@ pengaturan tersimpan dan berlaku saat bot start.
 </details>
 
 <details>
+<summary><b>👑 Owner</b></summary>
+
+<div align="center">
+
+### 👑 WILYKUN
+
+[![GitHub](https://img.shields.io/badge/GitHub-Wilykun-181717?logo=github&logoColor=white)](https://github.com/Wilykun)
+![Owner](https://img.shields.io/badge/role-owner-FFD700)
+![Admin](https://img.shields.io/badge/panel-admin-2ea44f)
+
+**WILYKUN** — owner sekaligus admin utama panel Bot MD.
+Akun member owner di panel: **Bang Wily**.
+
+| | |
+|---|---|
+| 👑 Owner | **WILYKUN** |
+| 🧑 Akun member | **Bang Wily** |
+| 🐙 GitHub | [github.com/Wilykun](https://github.com/Wilykun) |
+| 🤖 Proyek | Bot MD — Panel Member & Admin |
+
+</div>
+
+</details>
+
+<details>
 <summary><b>📜 Lisensi MIT</b></summary>
 
 Proyek ini dilisensikan di bawah **MIT License** — bebas dipakai, disalin,
