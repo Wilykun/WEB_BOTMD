@@ -209,9 +209,11 @@ function renderLanding() {
       </div>
       <div class="form-error" id="login-error"></div>
       <div class="field"><label for="login-username">Username</label>
-        <input id="login-username" autocomplete="username" placeholder="Username kamu" required></div>
+        <input id="login-username" autocomplete="username" placeholder="Username kamu" required>
+        <div class="field-pct" id="login-username-pct" aria-live="polite"></div></div>
       <div class="field"><label for="login-password">Password</label>
-        <input id="login-password" type="password" autocomplete="current-password" placeholder="Password kamu" required></div>
+        <input id="login-password" type="password" autocomplete="current-password" placeholder="Password kamu" required>
+        <div class="field-pct" id="login-password-pct" aria-live="polite"></div></div>
       <button class="btn primary" type="submit">${icon('login')}Masuk Sekarang</button>
       <p class="switch-note">Belum punya akun member? <a href="#" data-go="request">Minta akses ke owner</a></p>
     </form>
@@ -281,16 +283,36 @@ function renderLanding() {
   // mengikuti perilaku isian (makin banyak diubah tapi tetap salah,
   // makin turun). Menghapus isian menaikkan lagi lewat persen server
   // yang berbasis panjang. Tanpa petunjuk sandi asli apa pun.
-  const displayPct = (d) => {
-    let pct = d.prediction?.percent ?? 0;
-    if (d.code === 'SANDI_SALAH') pct = Math.max(2, pct - Math.min(10, Math.floor(pwEdits / 6)));
+  // Persen dipisah dua: username di bawah kolom Username, password di
+  // bawah kolom Password. null dari server = netral (belum bisa dinilai).
+  const displayPwPct = (d) => {
+    let pct = d.passwordPercent ?? null;
+    if (pct !== null && d.code === 'SANDI_SALAH')
+      pct = Math.max(2, pct - Math.min(10, Math.floor(pwEdits / 6)));
     return pct;
+  };
+  const pctCls = (pct) => pct === null ? 'neutral' : pct >= 80 ? 'ok' : pct >= 40 ? 'mid' : 'low';
+  const paintFieldPct = (id, label, pct) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const cls = pctCls(pct);
+    el.innerHTML = `<div class="fp-row"><span>${label}</span>
+      <span class="le-badge sm ${cls}">${pct === null ? '—' : pct + '%'}</span></div>
+      <div class="le-bar sm"><span class="${cls}" style="width:${pct ?? 0}%"></span></div>`;
+  };
+  const paintSplitPct = (d) => {
+    paintFieldPct('login-username-pct', 'peluang username benar', d.usernamePercent ?? null);
+    paintFieldPct('login-password-pct', 'peluang password benar', displayPwPct(d));
+  };
+  const resetSplitPct = () => {
+    paintFieldPct('login-username-pct', 'peluang username benar', null);
+    paintFieldPct('login-password-pct', 'peluang password benar', null);
   };
   const paintLoginError = (d) => {
     const err = document.getElementById('login-error');
     if (!err) return;
     lastLoginData = d;
-    const pct = displayPct(d);
+    const pct = displayPwPct(d) ?? 0;
     const tier = d.code === 'SANDI_SALAH' ? (pct >= 30 ? 'ringan' : pct >= 15 ? 'ngasal' : 'parah') : '';
     const quipKey = d.code + ':' + tier;
     if (quipKey !== lastQuipKey) {
@@ -302,16 +324,12 @@ function renderLanding() {
         lastQuip = q;
       } else lastQuip = d.quip || 'Ups, ada yang meleset.';
     }
-    const cls = pct >= 80 ? 'ok' : pct >= 40 ? 'mid' : 'low';
     err.classList.toggle('ok', !!d.ready);
     err.innerHTML = `
       <div class="le-head">${icon(d.ready ? 'check' : 'spark', 'ic sm')}<b>${esc(lastQuip)}</b></div>
-      <p>${esc(d.error || '')}</p>
-      ${d.prediction ? `<div class="le-pred">
-        <span>${esc(d.prediction.label)}</span>
-        <span class="le-badge ${cls}">${pct}%</span></div>
-        <div class="le-bar"><span class="${cls}" style="width:${pct}%"></span></div>` : ''}`;
+      <p>${esc(d.error || '')}</p>`;
     err.classList.add('show');
+    paintSplitPct(d);
   };
   // Prediksi persen realtime saat mengetik: debounce 450ms, hasil basi
   // dibuang, kata lucu hanya berganti saat status berubah (dari server
@@ -321,7 +339,7 @@ function renderLanding() {
     const u = document.getElementById('login-username').value.trim();
     const pw = document.getElementById('login-password').value;
     const err = document.getElementById('login-error');
-    if (!u && !pw) { err.classList.remove('show'); lastLoginStatus = ''; return; }
+    if (!u && !pw) { err.classList.remove('show'); lastLoginStatus = ''; lastLoginData = null; resetSplitPct(); return; }
     loginCheckTimer = setTimeout(async () => {
       const seq = ++loginCheckSeq;
       try {
@@ -332,7 +350,7 @@ function renderLanding() {
         lastLoginStatus = d.code;
         paintLoginError(d);
       } catch { /* rate-limit/server sesaat: pertahankan tampilan terakhir */ }
-    }, 450);
+    }, 300);
   };
   document.getElementById('login-username').addEventListener('input', () => {
     pwEdits = 0; lastQuipKey = ''; liveLoginCheck();
@@ -340,16 +358,22 @@ function renderLanding() {
   document.getElementById('login-password').addEventListener('input', (e) => {
     pwEdits++;
     if (!e.target.value) { pwEdits = 0; lastQuipKey = ''; }
-    // Realtime per ketikan: kalau status terakhir sandi salah, persen
-    // langsung bergerak mengikuti panjang isian tanpa menunggu server.
-    if (lastLoginData && lastLoginData.code === 'SANDI_SALAH' && e.target.value) {
+    // Selama mengetik, persen password NAIK mengikuti isian yang makin
+    // lengkap (kuning, provisional dari perilaku isian saja — tanpa
+    // petunjuk sandi asli). Begitu cek realtime menyatakan salah,
+    // paintLoginError menurunkannya merah sesuai tingkat ngasalnya;
+    // benar persis jadi 100 hijau.
+    if (e.target.value) {
       const len = e.target.value.length;
-      const base = Math.max(3, Math.min(38, 41 - len * 3));
-      paintLoginError({ ...lastLoginData,
-        prediction: { ...lastLoginData.prediction, percent: base } });
+      paintFieldPct('login-password-pct', 'peluang password benar',
+        Math.min(88, 45 + len * 4));
+    } else {
+      paintFieldPct('login-password-pct', 'peluang password benar',
+        lastLoginData?.usernamePercent === 100 ? 40 : null);
     }
     liveLoginCheck();
   });
+  resetSplitPct();
   document.getElementById('login-form').onsubmit = async e => {
     e.preventDefault();
     const err = document.getElementById('login-error');

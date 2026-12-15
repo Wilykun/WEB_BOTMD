@@ -560,3 +560,11 @@ table.members .m-sub{white-space:normal}
   .member-cats{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
   .member-cat{flex:none;padding:7px 12px}
 }
+
+/* persen login terpisah: username & password di bawah kolom masing-masing */
+.field-pct{margin-top:7px;min-height:34px}
+.fp-row{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--muted);font-size:12px;font-weight:700}
+.le-badge.sm{padding:2px 9px;font-size:12px}
+.le-badge.neutral{background:rgba(148,184,255,.16);color:var(--muted)}
+.le-bar.sm{height:6px;margin-top:5px}
+.le-bar span.neutral{background:rgba(148,184,255,.25)}

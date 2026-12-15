@@ -412,10 +412,13 @@ const LOGIN_QUIPS = {
   SANDI_KOSONG: ['Username-nya sudah kenalan, password-nya belum datang.', 'Satu langkah lagi, jangan malu-malu.', 'Tinggal password-nya, gas!'],
   SIAP: ['Nah, ini baru jodoh.', 'Mantap, semua cocok!', 'Kunci dan pintunya pas.', 'Gas masuk, sudah ditunggu panel.'],
 };
-function loginError(res, status, code, error, predLabel, percent) {
+// Persen dipisah dua: usernamePercent di bawah kolom Username,
+// passwordPercent di bawah kolom Password. null = netral (belum bisa
+// dinilai). Tidak ada persen keseluruhan lagi supaya tidak dobel.
+function loginError(res, status, code, error, usernamePercent, passwordPercent) {
   const quips = LOGIN_QUIPS[code] || [];
   const quip = quips.length ? quips[Math.floor(Math.random() * quips.length)] : '';
-  return sendJson(res, status, { code, error, quip, prediction: { label: predLabel, percent } });
+  return sendJson(res, status, { code, error, quip, usernamePercent, passwordPercent });
 }
 
 // Evaluasi isian login untuk prediksi realtime saat mengetik.
@@ -437,35 +440,54 @@ function evaluateLogin(username, password, wantRole, now = Date.now()) {
     const quips = LOGIN_QUIPS[code] || [''];
     return quips[Math.floor(Math.random() * quips.length)];
   };
-  const out = (code, error, label, percent, ready = false) =>
-    ({ code, error, quip: quipFor(code), prediction: { label, percent }, ready });
-  if (!wantRole) return out('TAB_WAJIB', 'Pilih tab MEMBER atau ADMIN dulu ya.', 'peluang benar', 10);
-  if (!username) return out('KOSONG', 'Username-nya masih kosong.', 'peluang benar', 0);
+  const out = (code, error, usernamePercent, passwordPercent, ready = false) =>
+    ({ code, error, quip: quipFor(code), usernamePercent, passwordPercent, ready });
+  if (!wantRole) return out('TAB_WAJIB', 'Pilih tab MEMBER atau ADMIN dulu ya.', null, null);
+  if (!username) return out('KOSONG', 'Username-nya masih kosong.', null, null);
   const isAdminName = username.toLowerCase() === store.admin.username.toLowerCase();
   const member = findMember(username);
   if (wantRole === 'admin' && !isAdminName && member)
-    return out('SALAH_TAB', 'Eh, ini akun member, kok masuknya lewat tab Admin? Member masuknya lewat tab MEMBER ya.', 'peluang benar — pindah ke MEMBER', 12);
+    return out('SALAH_TAB', 'Eh, ini akun member, kok masuknya lewat tab Admin? Member masuknya lewat tab MEMBER ya.', 12, null);
   if (wantRole === 'member' && isAdminName)
-    return out('SALAH_TAB', 'Eh, admin kok nyasar ke member? Admin masuknya lewat tab ADMIN ya.', 'peluang benar — pindah ke ADMIN', 12);
-  if (!isAdminName && !member)
-    return out('BELUM_TERDAFTAR', 'Username "' + username + '" belum terdaftar. Cek lagi ejaannya, atau minta akses ke owner.', 'peluang benar', 5);
+    return out('SALAH_TAB', 'Eh, admin kok nyasar ke member? Admin masuknya lewat tab ADMIN ya.', 12, null);
+  if (!isAdminName && !member) {
+    // Persen username NAIK mengikuti kedekatan awalan ke username
+    // terdaftar di tab ini: makin panjang awalan yang cocok, makin
+    // tinggi; jauh dari semua username = rendah merah.
+    const targets = wantRole === 'admin' ? [store.admin.username]
+      : store.members.map(m => m.username);
+    const u = username.toLowerCase();
+    let best = 0;
+    for (const t of targets) {
+      const tl = t.toLowerCase();
+      let i = 0;
+      while (i < u.length && i < tl.length && u[i] === tl[i]) i++;
+      best = Math.max(best, i / Math.max(u.length, tl.length));
+    }
+    const pct = Math.max(5, Math.min(92, Math.round(5 + best * 87)));
+    return out('BELUM_TERDAFTAR',
+      pct >= 50
+        ? 'Username "' + username + '" hampir cocok, kurang dikit lagi. Cek ejaannya ya.'
+        : 'Username "' + username + '" belum terdaftar. Cek lagi ejaannya, atau minta akses ke owner.',
+      pct, null);
+  }
   if (!password)
-    return out('SANDI_KOSONG', 'Username benar. Tinggal isi password-nya.', 'peluang benar', 40);
+    return out('SANDI_KOSONG', 'Username benar. Tinggal isi password-nya.', 100, 40);
   const hash = isAdminName ? store.admin.passwordHash : member.passwordHash;
   if (!verifyPassword(password, hash)) {
     const pct = Math.max(3, Math.min(38, 41 - password.length * 3)); // makin panjang tapi salah, peluang makin turun
     return out('SANDI_SALAH',
       isAdminName ? 'Username admin benar, tapi password-nya belum cocok.'
         : 'Username benar, tapi password belum cocok untuk akun "' + member.username + '".',
-      'peluang benar', pct);
+      100, pct);
   }
   if (!isAdminName) {
     const st = memberStatus(member, now);
-    if (st === 'nonaktif') return out('NONAKTIF', 'Akun kamu sedang dinonaktifkan admin. Hubungi owner untuk mengaktifkan lagi.', 'peluang benar', 30);
-    if (st === 'kedaluwarsa') return out('KEDALUWARSA', 'Durasi akun kamu sudah habis. Minta perpanjangan durasi ke owner.', 'peluang benar', 30);
+    if (st === 'nonaktif') return out('NONAKTIF', 'Akun kamu sedang dinonaktifkan admin. Hubungi owner untuk mengaktifkan lagi.', 100, 100);
+    if (st === 'kedaluwarsa') return out('KEDALUWARSA', 'Durasi akun kamu sudah habis. Minta perpanjangan durasi ke owner.', 100, 100);
   }
   return { code: 'SIAP', error: 'Semua benar. Tekan Masuk Sekarang untuk masuk.',
-    quip: quipFor('SIAP'), prediction: { label: 'peluang benar — siap masuk', percent: 100 }, ready: true };
+    quip: quipFor('SIAP'), usernamePercent: 100, passwordPercent: 100, ready: true };
 }
 
 function currentUser(req) {
@@ -604,33 +626,33 @@ async function handleApi(req, res, url) {
     const username = clean(b.username, 64);
     const password = String(b.password || '');
     const wantRole = b.role === 'admin' || b.role === 'member' ? b.role : null;
-    if (!username || !password) return loginError(res, 400, 'KOSONG', 'Username dan password wajib diisi.', 'isian belum lengkap', 100);
-    if (!wantRole) return loginError(res, 400, 'TAB_WAJIB', 'Pilih tab MEMBER atau ADMIN dulu ya.', 'tab belum dipilih', 100);
+    if (!username || !password) return loginError(res, 400, 'KOSONG', 'Username dan password wajib diisi.', null, null);
+    if (!wantRole) return loginError(res, 400, 'TAB_WAJIB', 'Pilih tab MEMBER atau ADMIN dulu ya.', null, null);
     const isAdminName = username.toLowerCase() === store.admin.username.toLowerCase();
     const member = findMember(username);
     // Error login akurat per konteks (ditampilkan notif custom di web).
     if (wantRole === 'admin' && !isAdminName && member) {
-      return loginError(res, 403, 'SALAH_TAB', 'Eh, ini akun member, kok masuknya lewat tab Admin? Member masuknya lewat tab MEMBER ya.', 'salah tab — ini akun member', 99);
+      return loginError(res, 403, 'SALAH_TAB', 'Eh, ini akun member, kok masuknya lewat tab Admin? Member masuknya lewat tab MEMBER ya.', 12, null);
     }
     if (wantRole === 'member' && isAdminName) {
-      return loginError(res, 403, 'SALAH_TAB', 'Eh, admin kok nyasar ke member? Admin masuknya lewat tab ADMIN ya.', 'salah tab — ini akun admin', 99);
+      return loginError(res, 403, 'SALAH_TAB', 'Eh, admin kok nyasar ke member? Admin masuknya lewat tab ADMIN ya.', 12, null);
     }
     if (!isAdminName && !member) {
-      return loginError(res, 404, 'BELUM_TERDAFTAR', 'Username "' + username + '" belum terdaftar. Cek lagi ejaannya, atau minta akses ke owner.', 'username belum terdaftar / salah ketik', 97);
+      return loginError(res, 404, 'BELUM_TERDAFTAR', 'Username "' + username + '" belum terdaftar. Cek lagi ejaannya, atau minta akses ke owner.', 5, null);
     }
     if (isAdminName) {
       if (!verifyPassword(password, store.admin.passwordHash))
-        return loginError(res, 401, 'SANDI_SALAH', 'Username admin benar, tapi password-nya salah. Coba lagi pelan-pelan ya.', 'password yang salah', 95);
+        return loginError(res, 401, 'SANDI_SALAH', 'Username admin benar, tapi password-nya salah. Coba lagi pelan-pelan ya.', 100, Math.max(3, Math.min(38, 41 - password.length * 3)));
       const token = newSession(store.admin.username, 'admin');
       return sendJson(res, 200, { username: store.admin.username, role: 'admin', serverTime: now },
         { 'set-cookie': `botmd_session=${token}; HttpOnly; Path=/; SameSite=Lax; Max-Age=${SESSION_TTL_MS / 1000}` });
     }
     const m = member;
     if (!verifyPassword(password, m.passwordHash))
-      return loginError(res, 401, 'SANDI_SALAH', 'Username benar, tapi password salah untuk akun "' + m.username + '". Coba lagi, atau minta reset ke owner.', 'password yang salah', 95);
+      return loginError(res, 401, 'SANDI_SALAH', 'Username benar, tapi password salah untuk akun "' + m.username + '". Coba lagi, atau minta reset ke owner.', 100, Math.max(3, Math.min(38, 41 - password.length * 3)));
     const st = memberStatus(m, now);
-    if (st === 'nonaktif') return loginError(res, 403, 'NONAKTIF', 'Akun kamu sedang dinonaktifkan admin. Hubungi owner untuk mengaktifkan lagi.', 'akun dinonaktifkan admin', 100);
-    if (st === 'kedaluwarsa') return loginError(res, 403, 'KEDALUWARSA', 'Durasi akun kamu sudah habis. Minta perpanjangan durasi ke owner.', 'durasi akun habis', 100);
+    if (st === 'nonaktif') return loginError(res, 403, 'NONAKTIF', 'Akun kamu sedang dinonaktifkan admin. Hubungi owner untuk mengaktifkan lagi.', 100, 100);
+    if (st === 'kedaluwarsa') return loginError(res, 403, 'KEDALUWARSA', 'Durasi akun kamu sudah habis. Minta perpanjangan durasi ke owner.', 100, 100);
     const token = newSession(m.username, 'member');
     return sendJson(res, 200, { username: m.username, role: 'member', remainingMs: Math.max(0, m.remainingMs || 0), runtimeTotalMs: m.runtimeTotalMs || 0, runtimeState: 'pause', expiresAt: null, createdAt: m.createdAt, serverTime: now },
       { 'set-cookie': `botmd_session=${token}; HttpOnly; Path=/; SameSite=Lax; Max-Age=${SESSION_TTL_MS / 1000}` });
