@@ -813,7 +813,9 @@ function render() {
 document.querySelectorAll('[data-nav]').forEach(a => a.onclick = e => { e.preventDefault(); go(a.dataset.nav); });
 
 // ---------- animasi log hacker (permintaan Wily) ----------
-// Intro ±3 detik sekali per sesi browser + animasi keluar ±1,2 detik.
+// Intro ±3 detik SETIAP halaman awal dimuat (termasuk refresh, permintaan
+// Wily 15 Des 2026) + animasi keluar ±1,2 detik. Intro hanya di halaman
+// awal (belum login), tidak di dashboard, tidak berulang karena polling.
 // Bisa di-skip, hormati prefers-reduced-motion, teks log generik saja —
 // tidak ada password/token/nomor asli.
 function playLogOverlay({ title, lines, stepMs, holdMs }) {
@@ -850,10 +852,6 @@ function playLogOverlay({ title, lines, stepMs, holdMs }) {
   });
 }
 function playIntroLog() {
-  try {
-    if (sessionStorage.getItem('botmd-intro-v1')) return;
-    sessionStorage.setItem('botmd-intro-v1', '1');
-  } catch { /* sessionStorage tidak tersedia: tetap tampil sekali ini */ }
   playLogOverlay({
     title: 'botmd@panel: ~/intro',
     stepMs: 440,
@@ -881,12 +879,14 @@ function playLogoutLog() {
     ],
   });
 }
-playIntroLog();
-
 (async () => {
   try {
     me = await api('/api/me');
     view = me.role === 'admin' ? 'admin' : 'member';
   } catch { me = null; view = 'landing'; }
   render();
+  // Intro tiap masuk halaman awal; kalau sudah login langsung dashboard
+  // tanpa intro. Sesudah logout tidak dobel: animasi keluar yang tampil,
+  // intro muncul lagi pada muat/refresh halaman berikutnya.
+  if (!me) playIntroLog();
 })();
