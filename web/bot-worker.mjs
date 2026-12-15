@@ -99,14 +99,15 @@ function sessionRegistered(number) {
   } catch { return false }
 }
 
-async function pairBot({ username, number, expiresAt, settings, method }) {
+async function pairBot({ username, number, expiresAt, settings, method, customCode }) {
+  customCode = method === 'code' && /^[A-Z0-9]{8}$/.test(String(customCode || '')) ? String(customCode) : null
   method = method === 'qr' ? 'qr' : 'code'
   if (settings) applySettings({ username, number, settings })
   number = String(number || '').replace(/[^0-9]/g, '')
   let b = bots.get(username)
   // Double-submit metode+nomor sama yang masih berlaku: kembalikan yang
   // ada, jangan buat sesi kedua.
-  if (b && b.number === number && b.method === method && b.status === 'menunggu-pairing'
+  if (b && b.number === number && b.method === method && (b.customCode || null) === customCode && b.status === 'menunggu-pairing'
       && ((method === 'code' && b.pairingCode && b.pairingExpiresAt > Date.now())
        || (method === 'qr' && b.qrDataUrl && b.qrExpiresAt > Date.now()))) {
     emitBot(b)
@@ -136,7 +137,7 @@ async function pairBot({ username, number, expiresAt, settings, method }) {
     try { await stopJadibot(b.number, async () => null) } catch {}
   }
   b = {
-    username, number, method, status: 'menunggu-pairing',
+    username, number, method, customCode, codeMode: customCode ? 'custom' : 'random', status: 'menunggu-pairing',
     pairingCode: null, pairingExpiresAt: null,
     qrDataUrl: null, qrExpiresAt: null, qrCount: 0,
     connectedAt: null, expiresAt: expiresAt || null, error: null, log: [],
@@ -185,7 +186,7 @@ async function pairBot({ username, number, expiresAt, settings, method }) {
     if (method === 'qr') {
       await startJadibotQR(number, sendReply, sendImage, '', durationMs, null, null, number)
     } else {
-      await startJadibot(number, sendReply, '', null, sendPairingMsg, durationMs, null, null, number, null)
+      await startJadibot(number, sendReply, '', null, sendPairingMsg, durationMs, null, null, number, null, customCode)
     }
   }
   try {

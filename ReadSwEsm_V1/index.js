@@ -690,11 +690,8 @@ async function main() {
                 try {
                         let phoneNumber = pairingNumber.replace(/[^0-9]/g, '');
                         await delay(3000);
-                        const cfg = loadConfig();
-                        const customPairingCode = cfg.pairingCode
-                                ? String(cfg.pairingCode).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8).padEnd(8, '0')
-                                : undefined;
-                        let code = await hisoka.requestPairingCode(phoneNumber, customPairingCode);
+                        // Kode pairing random asli dari WhatsApp (tanpa custom).
+                        let code = await hisoka.requestPairingCode(phoneNumber);
                         const formattedCode = code?.match(/.{1,4}/g)?.join('-') || code;
 
                         const phoneInfo = formatPhoneWithRegion(phoneNumber);

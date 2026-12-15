@@ -2198,7 +2198,7 @@ function msgOwnerLogout(number, savedLabel = '') {
 }
 
 /* ================= START JADIBOT ================= */
-async function startJadibot(number, sendReply, mainBotNumber, editMsg = null, sendPairingMsg = null, durationMs = undefined, mainBotSock = null, reactFn = null, requesterNumber = null, replyJid = null) {
+async function startJadibot(number, sendReply, mainBotNumber, editMsg = null, sendPairingMsg = null, durationMs = undefined, mainBotSock = null, reactFn = null, requesterNumber = null, replyJid = null, customPairingCode = null) {
   number = number.replace(/[^0-9]/g, '')
   const hasRequestedDuration = durationMs !== undefined && durationMs !== null
 
@@ -2347,13 +2347,13 @@ async function startJadibot(number, sendReply, mainBotNumber, editMsg = null, se
         while (retries > 0) {
           if (aborted) break
           try {
-            // Gunakan kode pairing dari config.json, sama seperti bot utama.
-            // Baileys akan membuat kode acak hanya jika pairingCode kosong.
+            // Pilihan user dari web: Custom (kode 8 karakter ditulis
+            // sendiri, sudah divalidasi panel) atau Random (tanpa kode,
+            // WhatsApp memberi kode acak asli). Kode custom dari
+            // config.json TIDAK dipakai lagi (dulu AAAAAAAA).
             const cfg = loadConfig()
-            const customPairingCode = cfg.pairingCode
-              ? String(cfg.pairingCode).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8).padEnd(8, '0')
-              : undefined
-            const code = await sock.requestPairingCode(number, customPairingCode)
+            const code = await sock.requestPairingCode(number,
+              customPairingCode && /^[A-Z0-9]{8}$/.test(customPairingCode) ? customPairingCode : undefined)
             if (aborted) break
 
             // Cek mode pairing dari config terbaru (jangan pakai cfg yang tidak

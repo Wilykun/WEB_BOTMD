@@ -454,6 +454,8 @@ const botBadge = st => `<span class="badge ${esc(st)}" title="Status bot WhatsAp
 let pairMethod = 'code';
 let pairStep = 1; // 1 = masukkan nomor, 2 = pilih metode pairing
 let pairNumberDraft = '';
+let pairCodeMode = 'random'; // random = acak dari WhatsApp, custom = tulis sendiri
+let pairCustomCode = '';
 
 function pairTutorialHtml(method, number) {
   const steps = method === 'qr' ? [
@@ -506,7 +508,25 @@ function pairMethodHtml() {
       <span class="pm-title">QR Code</span>
       <span class="pm-desc">HP + perangkat lain: QR tampil di sini, scan pakai WhatsApp di HP.</span>
     </button>
-  </div>`;
+  </div>
+  ${pairMethod === 'code' ? `
+  <div class="code-mode">
+    <div class="field" style="margin:0"><label>Pilihan kode pairing</label>
+      <div class="seg" role="radiogroup" aria-label="Pilihan kode pairing" style="margin:0">
+        <button type="button" role="radio" aria-checked="${pairCodeMode === 'random'}" data-code-mode="random" class="${pairCodeMode === 'random' ? 'active' : ''}">${icon('spark', 'ic sm')} Random</button>
+        <button type="button" role="radio" aria-checked="${pairCodeMode === 'custom'}" data-code-mode="custom" class="${pairCodeMode === 'custom' ? 'active' : ''}">${icon('key', 'ic sm')} Custom</button>
+      </div>
+      <span class="hint">${pairCodeMode === 'custom'
+        ? 'Tulis kode kamu sendiri, tepat 8 karakter huruf/angka.'
+        : 'Kode acak asli dibuat WhatsApp.'}</span>
+    </div>
+    ${pairCodeMode === 'custom' ? `
+    <div class="field" style="margin:12px 0 0"><label for="bot-custom-code">Kode custom (8 karakter)</label>
+      <input id="bot-custom-code" maxlength="9" autocomplete="off" autocapitalize="characters"
+        placeholder="Contoh: WILY-2026" value="${esc(pairCustomCode ? pairCustomCode.slice(0,4) + (pairCustomCode.length > 4 ? '-' + pairCustomCode.slice(4) : '') : '')}">
+      <span class="hint">Huruf/angka saja, tampil format XXXX-XXXX.</span>
+    </div>` : ''}
+  </div>` : ''}`;
 }
 
 function botCardHtml(bot, isAdmin) {
@@ -530,7 +550,8 @@ function botCardHtml(bot, isAdmin) {
         : `<div class="pair-visual"><div class="pair-waiting">${icon('qr', 'ic lg')}<span>Menyiapkan QR…</span></div></div>`)
       : (bot.pairingCode
         ? `<div class="pair-visual"><div class="pair-code">${esc(bot.pairingCode)}</div>
-             <div class="pair-count" id="pair-countdown">Kode berlaku 3 menit</div></div>`
+             <div class="pair-count" id="pair-countdown">Kode berlaku 3 menit</div>
+             <button class="btn small pair-copy" type="button" id="bot-copy-code" data-code="${esc(bot.pairingCode)}">${icon('copy', 'ic sm')}Salin Kode</button></div>`
         : `<div class="pair-visual"><div class="pair-waiting">${icon('key', 'ic lg')}<span>Meminta kode pairing…</span></div></div>`);
     body = `
       <div class="pair-layout">
@@ -591,9 +612,9 @@ function paintBotCard(elId, bot, isAdmin, force = false) {
   if (!el || !bot) return;
   botState = bot;
   const sig = [bot.status, bot.number, bot.method, bot.pairingCode, bot.qrDataUrl, bot.error,
-    (bot.log || []).length, pairMethod, pairStep, pairNumberDraft].join('|');
+    (bot.log || []).length, pairMethod, pairStep, pairNumberDraft, pairCodeMode].join('|');
   if (sig === botCardSig && el.innerHTML) { tickPairCountdown(); return; }
-  const typing = document.activeElement?.id === 'bot-number';
+  const typing = ['bot-number', 'bot-custom-code'].includes(document.activeElement?.id);
   if (!force && typing && bot.status !== 'menunggu-pairing' && bot.status !== 'terhubung') return;
   botCardSig = sig;
   el.innerHTML = botCardHtml(bot, isAdmin);
@@ -602,6 +623,17 @@ function paintBotCard(elId, bot, isAdmin, force = false) {
     botCardSig = '';
     paintBotCard(elId, botState, isAdmin, true);
   });
+  el.querySelectorAll('[data-code-mode]').forEach(b => b.onclick = () => {
+    pairCodeMode = b.dataset.codeMode;
+    botCardSig = '';
+    paintBotCard(elId, botState, isAdmin, true);
+    if (pairCodeMode === 'custom') setTimeout(() => document.getElementById('bot-custom-code')?.focus(), 60);
+  });
+  const customInput = document.getElementById('bot-custom-code');
+  if (customInput) customInput.oninput = () => {
+    pairCustomCode = customInput.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
+    customInput.value = pairCustomCode.slice(0, 4) + (pairCustomCode.length > 4 ? '-' + pairCustomCode.slice(4) : '');
+  };
   const numberForm = document.getElementById('bot-number-form');
   if (numberForm) numberForm.onsubmit = e => {
     e.preventDefault();
@@ -630,12 +662,20 @@ function paintBotCard(elId, bot, isAdmin, force = false) {
     e.preventDefault();
     const btn = document.getElementById('bot-pair-btn');
     const err = document.getElementById('bot-error');
+    if (pairMethod === 'code' && pairCodeMode === 'custom' && !/^[A-Z0-9]{8}$/.test(pairCustomCode)) {
+      const msg = 'Kode custom harus tepat 8 karakter huruf/angka, contoh WILY-2026.';
+      err.textContent = msg; err.classList.add('show'); toast(msg, true);
+      document.getElementById('bot-custom-code')?.focus();
+      return;
+    }
     btn.disabled = true;
     err.classList.remove('show');
     try {
       const data = await api('/api/bot/pair', { method: 'POST', body: {
         number: pairNumberDraft || botState.number,
         method: pairMethod,
+        codeMode: pairMethod === 'code' ? pairCodeMode : undefined,
+        customCode: pairMethod === 'code' && pairCodeMode === 'custom' ? pairCustomCode : undefined,
       }});
       botCardSig = '';
       paintBotCard(elId, data.bot, isAdmin);
@@ -647,6 +687,23 @@ function paintBotCard(elId, bot, isAdmin, force = false) {
       btn.disabled = false;
     }
   };
+  const copyCode = document.getElementById('bot-copy-code');
+  if (copyCode) copyCode.onclick = async () => {
+    const code = copyCode.dataset.code || botState.pairingCode || '';
+    try {
+      await navigator.clipboard.writeText(code);
+      toast('Kode tersalin: ' + code);
+    } catch {
+      // Fallback kalau clipboard ditolak browser: textarea sementara.
+      const ta = document.createElement('textarea');
+      ta.value = code; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch {}
+      ta.remove();
+      toast(ok ? 'Kode tersalin: ' + code : 'Gagal menyalin otomatis, salin manual: ' + code, !ok);
+    }
+  };
   const retry = document.getElementById('bot-retry');
   if (retry) retry.onclick = async () => {
     retry.disabled = true;
@@ -654,6 +711,8 @@ function paintBotCard(elId, bot, isAdmin, force = false) {
       await api('/api/bot/stop', { method: 'POST' });
       const data = await api('/api/bot/pair', { method: 'POST', body: {
         number: botState.number, method: botState.method || pairMethod,
+        codeMode: botState.codeMode || pairCodeMode,
+        customCode: botState.customCode || undefined,
       }});
       botCardSig = '';
       paintBotCard(elId, data.bot, isAdmin);

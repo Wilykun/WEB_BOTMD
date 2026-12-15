@@ -251,6 +251,8 @@ function publicBot(username, savedNumber, expiresAt) {
     number: b?.number || savedNumber || null,
     status: b?.status || (savedNumber ? 'terputus' : 'belum'),
     method: b?.method || 'code',
+    codeMode: b?.codeMode || 'random',
+    customCode: b?.customCode || null,
     pairingCode: b?.pairingCode || null,
     pairingExpiresAt: b?.pairingExpiresAt || null,
     qrDataUrl: b?.qrDataUrl || null,
@@ -701,9 +703,18 @@ async function handleApi(req, res, url) {
       return sendJson(res, 403, { error: 'Durasi akun kamu sudah habis. Minta perpanjangan ke owner.' });
     }
     const method = b.method === 'qr' ? 'qr' : 'code';
+    // Pilihan kode pairing: Random (bawaan, acak dari WhatsApp) atau
+    // Custom (8 karakter huruf/angka ditulis member/admin sendiri).
+    let customCode = null;
+    if (method === 'code' && b.codeMode === 'custom') {
+      customCode = String(b.customCode || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+      if (!/^[A-Z0-9]{8}$/.test(customCode)) {
+        return sendJson(res, 400, { error: 'Kode custom harus tepat 8 karakter huruf/angka, contoh WILY2026.' });
+      }
+    }
     // Double-submit metode+nomor sama yang masih berlaku: kembalikan yang ada.
     const cur = botStates.get(u.username);
-    if (cur && cur.number === number && cur.method === method && cur.status === 'menunggu-pairing'
+    if (cur && cur.number === number && cur.method === method && (cur.customCode || null) === customCode && cur.status === 'menunggu-pairing'
         && ((method === 'code' && cur.pairingCode && cur.pairingExpiresAt > now)
          || (method === 'qr' && cur.qrDataUrl && cur.qrExpiresAt > now))) {
       return sendJson(res, 200, { serverTime: now, bot: ownBot(u) });
@@ -729,7 +740,7 @@ async function handleApi(req, res, url) {
       m.botNumber = number;
     }
     saveStore(store);
-    botSend({ cmd: 'pair', username: u.username, number, expiresAt, method, settings: loadBotSettings(u) });
+    botSend({ cmd: 'pair', username: u.username, number, expiresAt, method, customCode, settings: loadBotSettings(u) });
     return sendJson(res, 202, { serverTime: now, bot: ownBot(u) });
   }
   if (p === '/api/bot/stop' && req.method === 'POST') {
