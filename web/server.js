@@ -34,15 +34,16 @@ function verifyPassword(pw, stored) {
 // Data akses web di folder AKSES_WEB (permintaan Wily), dipisah per peran:
 //   AKSES_WEB/akses.json           — data akses web (admin + member + permintaan)
 //   AKSES_WEB/admin/account.json   — akun admin (WILYKUN), cermin per peran
-//   AKSES_WEB/member/<username>/<username>.json — folder sendiri per member,
+//   AKSES_WEB/MEMBER/<username>/<username>.json — folder sendiri per member,
 //                                     JSON akunnya di dalam folder itu
-//   AKSES_WEB/member/<username>/settings.json   — pengaturan bot member itu
-//   AKSES_WEB/member/sessions.json — sesi login member
+//   AKSES_WEB/MEMBER/<username>/settings.json   — pengaturan bot member itu
+//   AKSES_WEB/MEMBER/sessions.json — sesi login member
 // Password hanya HASH. Folder ini TIDAK ikut upload GitHub (kecuali versi
 // sensor yang diminta Wily: username tampil, sandi/hash/nomor bintang).
 // Format lama (data/store.json, data/admin+member) dimigrasi otomatis.
 const ADMIN_DIR = path.join(DATA_DIR, 'admin');
-const MEMBER_DIR = path.join(DATA_DIR, 'member');
+const MEMBER_DIR = path.join(DATA_DIR, 'MEMBER'); // folder member huruf besar (permintaan Wily)
+const LEGACY_MEMBER_DIR = path.join(DATA_DIR, 'member'); // folder lama, dimigrasi ke MEMBER/
 const ADMIN_FILE = path.join(ADMIN_DIR, 'account.json');
 const REQUESTS_FILE = path.join(DATA_DIR, 'requests.json');
 const AKSES_FILE = path.join(DATA_DIR, 'akses.json');
@@ -55,7 +56,7 @@ function writeJsonAtomic(file, obj) {
   fs.writeFileSync(tmp, JSON.stringify(obj, null, 2), { mode: 0o600 });
   fs.renameSync(tmp, file);
 }
-// Folder sendiri per member: AKSES_WEB/member/<username>/<username>.json
+// Folder sendiri per member: AKSES_WEB/MEMBER/<username>/<username>.json
 function memberDir(username) {
   return path.join(MEMBER_DIR, String(username).toLowerCase());
 }
@@ -63,10 +64,40 @@ function memberAccountFile(username) {
   const name = String(username).toLowerCase();
   return path.join(MEMBER_DIR, name, name + '.json');
 }
-// Migrasi format lama member/<username>.json (+ <username>.settings.json)
+// Migrasi folder lama member/ ke MEMBER/, lalu format lama
+// MEMBER/<username>.json (+ <username>.settings.json)
 // ke folder per member, tanpa kehilangan data. File tujuan yang sudah ada
 // tidak ditimpa di sini — saveStore menulis ulang dari store (akses.json).
 function migrateMemberFolders() {
+  // Folder lama AKSES_WEB/member/ -> AKSES_WEB/MEMBER/ (huruf besar).
+  if (fs.existsSync(LEGACY_MEMBER_DIR) && LEGACY_MEMBER_DIR !== MEMBER_DIR) {
+    if (!fs.existsSync(MEMBER_DIR)) {
+      fs.renameSync(LEGACY_MEMBER_DIR, MEMBER_DIR);
+      console.log('Folder member/ dipindah menjadi MEMBER/.');
+    } else {
+      for (const entry of fs.readdirSync(LEGACY_MEMBER_DIR)) {
+        const from = path.join(LEGACY_MEMBER_DIR, entry);
+        const to = path.join(MEMBER_DIR, entry);
+        if (fs.statSync(from).isDirectory()) {
+          fs.mkdirSync(to, { recursive: true });
+          for (const f of fs.readdirSync(from)) {
+            const target = path.join(to, f);
+            if (!fs.existsSync(target)) fs.renameSync(path.join(from, f), target);
+          }
+        } else if (entry === 'sessions.json' && fs.existsSync(to)) {
+          // Gabung sesi lama + baru supaya sesi login tidak hilang.
+          try {
+            const merged = { ...JSON.parse(fs.readFileSync(from, 'utf8')), ...JSON.parse(fs.readFileSync(to, 'utf8')) };
+            writeJsonAtomic(to, merged);
+          } catch { /* sesi rusak diabaikan, file baru dipertahankan */ }
+        } else if (!fs.existsSync(to)) {
+          fs.renameSync(from, to);
+        }
+      }
+      fs.rmSync(LEGACY_MEMBER_DIR, { recursive: true, force: true });
+      console.log('Folder member/ lama digabung ke MEMBER/ lalu dibersihkan.');
+    }
+  }
   fs.mkdirSync(MEMBER_DIR, { recursive: true });
   for (const f of fs.readdirSync(MEMBER_DIR)) {
     const full = path.join(MEMBER_DIR, f);
@@ -83,7 +114,7 @@ function migrateMemberFolders() {
     fs.mkdirSync(path.dirname(target), { recursive: true });
     if (!fs.existsSync(target)) fs.renameSync(full, target);
     else fs.unlinkSync(full);
-    console.log('Data member ' + name + ' dipindah ke folder member/' + name + '/.');
+    console.log('Data member ' + name + ' dipindah ke folder MEMBER/' + name + '/.');
   }
 }
 // Baca semua member dari folder per member (dipakai kalau akses.json hilang).
@@ -333,7 +364,7 @@ function botSessionRegistered(number) {
 }
 // Akuntansi runtime: sisa durasi member HANYA berkurang saat bot-nya
 // benar-benar terhubung; bot mati/pause = sisa tetap. Tersimpan di file
-// akun member masing-masing (AKSES_WEB/member/<username>/<username>.json).
+// akun member masing-masing (AKSES_WEB/MEMBER/<username>/<username>.json).
 let lastRuntimeTick = Date.now();
 setInterval(() => {
   const now = Date.now();
@@ -370,7 +401,7 @@ setInterval(() => {
 // ---------- sesi login PERSISTEN (bertahan restart/update panel) ----------
 // Token cookie tidak disimpan mentah: yang di disk hanya hash SHA-256-nya,
 // terpisah per peran di AKSES_WEB/admin/sessions.json dan
-// AKSES_WEB/member/sessions.json. Masa berlaku 7 hari (cookie + server).
+// AKSES_WEB/MEMBER/sessions.json. Masa berlaku 7 hari (cookie + server).
 const SESSION_FILES = {
   admin: path.join(ADMIN_DIR, 'sessions.json'),
   member: path.join(MEMBER_DIR, 'sessions.json'),
@@ -879,7 +910,7 @@ async function handleApi(req, res, url) {
       }
       botSend({ cmd: 'stop', username: m.username });
       // Waktu berhenti tersimpan di file akun member itu sendiri
-      // (AKSES_WEB/member/<username>/<username>.json lewat saveStore).
+      // (AKSES_WEB/MEMBER/<username>/<username>.json lewat saveStore).
       m.botStoppedAt = now;
       m.botStoppedBy = 'admin';
       saveStore(store);

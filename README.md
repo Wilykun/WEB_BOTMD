@@ -115,7 +115,7 @@ web-botmd/
 ├── AKSES_WEB/           ← data akses panel PRIVAT (tidak ikut GitHub)
 │   ├── akses.json
 │   ├── admin/           ← akun + sesi admin
-│   ├── member/          ← folder sendiri per member + sesi member
+│   ├── MEMBER/          ← folder sendiri per member + sesi member
 │   │   ├── <username>/<username>.json  ← JSON akun member itu
 │   │   ├── <username>/settings.json    ← pengaturan bot member itu
 │   │   └── sessions.json               ← sesi login member
