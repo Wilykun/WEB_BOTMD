@@ -599,7 +599,7 @@ table.members .m-sub{white-space:normal}
 .log-tag.warn{color:#fbbf24;border-color:rgba(251,191,36,.5);background:rgba(251,191,36,.11)}
 .log-tag.err{color:#fca5a5;border-color:rgba(252,165,165,.5);background:rgba(239,68,68,.13)}
 .log-tag.cmd{color:#67e8f9;border-color:rgba(103,232,249,.5);background:rgba(6,182,212,.13)}
-.log-text{overflow-wrap:anywhere;min-width:0}
+.log-text{flex:1;overflow-wrap:anywhere;min-width:0}
 .pair-log-line.info{color:#dbeafe}
 .pair-log-line.warn{color:#fde68a}
 .pair-log-resume{display:block;width:100%;text-align:center;font-size:12px;font-weight:700;color:#fbbf24;background:rgba(251,191,36,.1);border:0;border-top:1px solid rgba(251,191,36,.3);padding:8px;cursor:pointer}
@@ -639,10 +639,11 @@ table.members .m-sub{white-space:normal}
 .pair-log-cat.cat-cmd.active{background:#22d3ee;border-color:#22d3ee}
 .pair-log-cat.cat-readsw.active{background:#c084fc;border-color:#c084fc}
 .pair-log-cat.cat-sistem.active{background:#93c5fd;border-color:#93c5fd}
+.pair-log-cat.cat-restart.active{background:#fbbf24;border-color:#fbbf24}
 .pair-log-cat.cat-error.active{background:#f87171;border-color:#f87171}
 .pair-log-cat.active .cat-count{background:rgba(4,18,11,.22)}
 .log-cat{flex:none;font-size:9.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#8aa596}
-.log-cat.cat-cmd{color:#67e8f9}.log-cat.cat-readsw{color:#d8b4fe}.log-cat.cat-error{color:#fca5a5}.log-cat.cat-sistem{color:#93c5fd}
+.log-cat.cat-cmd{color:#67e8f9}.log-cat.cat-readsw{color:#d8b4fe}.log-cat.cat-error{color:#fca5a5}.log-cat.cat-sistem{color:#93c5fd}.log-cat.cat-restart{color:#fcd34d}
 .log-tag.readsw{color:#d8b4fe;border-color:rgba(216,180,254,.5);background:rgba(168,85,247,.14)}
 .pair-log-line.readsw{color:#e9d5ff}
 @media (max-width:760px){.pair-log-cats{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.pair-log-cat{flex:none}}

@@ -495,17 +495,24 @@ function logLevel(kind, text) {
   if (/\[!!\]|peringatan|kedaluwarsa|terputus/i.test(text || '')) return ['WARN', 'warn'];
   return ['INFO', 'info'];
 }
+const RESTART_LOG_RE = /\b(START|RESTART|STOP)\b|reconnect|menyambung lagi|bot dihentikan|bot berhenti|bot sudah jalan|sesi valid|WhatsApp terhubung|terhubung! Bot jalan|keluar sendiri|dipaksa keluar|sesi keluar|disconnect sementara|koneksi WhatsApp terputus|durasi habis, bot berhenti|kontrol bot gagal|belum ada sesi tersimpan|perintah kontrol sebelumnya|restart belum tersambung/i;
 function logCategory(l) {
+  // Kategori eksklusif: satu baris hanya dihitung di satu kategori
+  // (selain Semua), supaya jumlah chip tidak dobel.
+  if (['cmd','readsw','sistem','restart','error'].includes(l.cat)) return l.cat;
   if (l.kind === 'cmd') return 'cmd';
   if (l.kind === 'readsw') return 'readsw';
+  if (RESTART_LOG_RE.test(l.text || '')) return 'restart';
   if (l.kind === 'err' || /\[!!\]/.test(l.text || '')) return 'error';
   return 'sistem';
 }
+const LOG_CAT_LABELS = { cmd: 'CMD', readsw: 'ReadSW', sistem: 'Sistem', restart: 'Restart Bot', error: 'Error' };
 const LOG_CATEGORIES = [
   ['semua', 'gauge', 'Semua'],
   ['cmd', 'bolt', 'CMD Bot'],
   ['readsw', 'eye', 'ReadSW'],
   ['sistem', 'bot', 'Sistem/Pairing'],
+  ['restart', 'refresh', 'Restart Bot'],
   ['error', 'x', 'Error'],
 ];
 function logTime(t) {
@@ -520,7 +527,7 @@ function botLogHtml(bot) {
   const all = Array.isArray(bot?.log) ? bot.log : [];
   if (!all.length) return '';
   const waiting = bot.status === 'menunggu-pairing';
-  const counts = { semua: log.length, cmd: 0, readsw: 0, sistem: 0, error: 0 };
+  const counts = { semua: log.length, cmd: 0, readsw: 0, sistem: 0, restart: 0, error: 0 };
   for (const l of log) counts[logCategory(l)]++;
   const shown = botLogFilter === 'semua' ? log : log.filter(l => logCategory(l) === botLogFilter);
   const live = bot.status === 'terhubung' ? 'LIVE' : waiting ? 'PAIRING' : 'OFFLINE';
@@ -539,7 +546,8 @@ function botLogHtml(bot) {
     </div>
     <div class="pair-log-lines" id="bot-log-lines">${shown.length ? shown.map(l => {
       const [tag, cls] = logLevel(l.kind, l.text);
-      return `<div class="pair-log-line ${cls}"><span class="log-time">${logTime(l.t)}</span><span class="log-tag ${cls}">${tag}</span><span class="log-cat cat-${logCategory(l)}">${logCategory(l) === 'cmd' ? 'CMD' : logCategory(l) === 'readsw' ? 'ReadSW' : logCategory(l) === 'error' ? 'Error' : 'Sistem'}</span><span class="log-text">${esc(l.text)}</span></div>`;
+      const cat = logCategory(l);
+      return `<div class="pair-log-line ${cls}"><span class="log-time">${logTime(l.t)}</span><span class="log-tag ${cls}">${tag}</span><span class="log-cat cat-${cat}">${LOG_CAT_LABELS[cat]}</span><span class="log-text">${esc(l.text)}</span></div>`;
     }).join('') : '<div class="pair-log-line dim"><span class="log-text">Log dibersihkan — kejadian baru akan tampil di sini.</span></div>'}
       ${waiting ? '<div class="pair-log-line dim"><span class="log-time">' + logTime(Date.now()) + '</span><span class="log-tag info">INFO</span><span class="log-text">menunggu WhatsApp<span class="intro-cursor"></span></span></div>' : ''}
     </div>
@@ -727,6 +735,8 @@ function paintBotCard(elId, bot, isAdmin, force = false) {
     botLogPaused = false;
     botCardSig = '';
     paintBotCard(elId, botState, isAdmin, true);
+    // Mobile: chip aktif (mis. Restart Bot) digeser supaya terlihat.
+    el.querySelector('.pair-log-cat.active')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   });
   const logCopy = el.querySelector('#bot-log-copy');
   if (logCopy) logCopy.onclick = async () => {

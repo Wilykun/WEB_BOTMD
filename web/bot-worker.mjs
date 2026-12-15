@@ -79,9 +79,9 @@ function setStatus(b, status, extra = {}) {
 // Log proses pairing gaya terminal untuk web — isinya kejadian ASLI
 // worker/jadibot (permintaan masuk, koneksi, kode/QR siap, terhubung,
 // kedaluwarsa, gagal), bukan animasi palsu.
-function botLog(b, text, kind = 'info') {
+function botLog(b, text, kind = 'info', cat = null) {
   if (!Array.isArray(b.log)) b.log = []
-  b.log.push({ t: Date.now(), text, kind })
+  b.log.push({ t: Date.now(), text, kind, ...(cat ? { cat } : {}) })
   if (b.log.length > 80) b.log = b.log.slice(-80)
   emitBot(b)
 }
@@ -94,7 +94,7 @@ global.__panelBotSession = (number, state, kind, text) => {
     b.sessionState = state
     if (state === 'sesi-keluar') Object.assign(b, { connectedAt: null })
     if (state === 'dipaksa-keluar') Object.assign(b, { connectedAt: null })
-    botLog(b, String(text || '').slice(0, 200), kind || 'info')
+    botLog(b, String(text || '').slice(0, 200), kind || 'info', 'restart')
     // Status dashboard mengikuti keadaan sesi yang sebenarnya.
     if (state === 'sesi-keluar' && b.status !== 'menunggu-pairing') setStatus(b, 'sesi-keluar')
     else if (state === 'dipaksa-keluar' && b.status !== 'menunggu-pairing') setStatus(b, 'dipaksa-keluar')
@@ -141,7 +141,7 @@ async function pairBot({ username, number, expiresAt, settings, method, customCo
     return
   }
   if (b && b.number === number && jadibotMap.has(number)) {
-    botLog(b, '[OK] terhubung! Bot jalan memakai nomor ini.', 'ok'); setStatus(b, 'terhubung', { pairingCode: null, qrDataUrl: null, expiresAt })
+    botLog(b, '[OK] terhubung! Bot jalan memakai nomor ini.', 'ok', 'restart'); setStatus(b, 'terhubung', { pairingCode: null, qrDataUrl: null, expiresAt })
     return
   }
   // Sesi sama masih terdaftar (bot/server restart, jalan lagi): sambung
@@ -149,7 +149,7 @@ async function pairBot({ username, number, expiresAt, settings, method, customCo
   // lanjut, tidak reset. Pairing Code/QR baru hanya untuk sesi baru.
   if (b && b.number === number && sessionRegistered(number)) {
     Object.assign(b, { method, pairingCode: null, pairingExpiresAt: null, qrDataUrl: null, qrExpiresAt: null, expiresAt: expiresAt || null, error: null })
-    botLog(b, '[..] sesi lama ditemukan, menyambung lagi tanpa pairing ulang…')
+    botLog(b, '[..] sesi lama ditemukan, menyambung lagi tanpa pairing ulang…', 'info', 'restart')
     setStatus(b, 'terputus')
     const durationMs = expiresAt ? Math.max(1000, expiresAt - Date.now()) : 'permanent'
     try {
@@ -262,7 +262,7 @@ async function stopBot({ username }) {
   }
   try { await stopJadibot(b.number, async () => null) } catch {}
   Object.assign(b, { pairingCode: null, pairingExpiresAt: null, qrDataUrl: null, qrExpiresAt: null, connectedAt: null })
-  botLog(b, '[OK] bot dihentikan, sesi dibersihkan.', 'ok')
+  botLog(b, '[OK] bot dihentikan, sesi dibersihkan.', 'ok', 'restart')
   setStatus(b, 'berhenti')
 }
 
@@ -280,26 +280,26 @@ async function controlBot({ username, action, number, expiresAt, settings }) {
   }
   if (number) b.number = number
   if (expiresAt !== undefined) b.expiresAt = expiresAt
-  if (b.busy) { botLog(b, '[..] perintah kontrol sebelumnya masih berjalan, tunggu sebentar.'); return }
+  if (b.busy) { botLog(b, '[..] perintah kontrol sebelumnya masih berjalan, tunggu sebentar.', 'info', 'restart'); return }
   b.busy = true
   try {
     const startSame = async (label) => {
       if (!b.number || !sessionRegistered(b.number)) {
-        botLog(b, '[!!] belum ada sesi tersimpan — pairing dulu dari web.', 'err')
+        botLog(b, '[!!] belum ada sesi tersimpan — pairing dulu dari web.', 'err', 'restart')
         setStatus(b, 'belum')
         return
       }
       if (settings) applySettings({ username, number: b.number, settings })
-      botLog(b, `[..] ${label} bot dari sesi tersimpan (tanpa pairing ulang)…`)
+      botLog(b, `[..] ${label} bot dari sesi tersimpan (tanpa pairing ulang)…`, 'info', 'restart')
       setStatus(b, b.restartingAt ? 'restarting' : 'memulai', { pairingCode: null, qrDataUrl: null, error: null })
       const durationMs = b.expiresAt ? Math.max(1000, b.expiresAt - Date.now()) : 'permanent'
       await startJadibot(b.number, makeSendReply(b), '', null, async () => null, durationMs, null, null, b.number, null)
     }
     if (action === 'start') {
-      if (jadibotMap.has(b.number)) { botLog(b, '[OK] bot sudah jalan.', 'ok'); setStatus(b, 'terhubung') }
+      if (jadibotMap.has(b.number)) { botLog(b, '[OK] bot sudah jalan.', 'ok', 'restart'); setStatus(b, 'terhubung') }
       else await startSame('START')
     } else if (action === 'restart') {
-      botLog(b, '[..] RESTART bot — sesi yang sama, runtime tidak reset…')
+      botLog(b, '[..] RESTART bot — sesi yang sama, runtime tidak reset…', 'info', 'restart')
       b.restartingAt = Date.now()
       setStatus(b, 'restarting', { connectedAt: null })
       try { await pauseJadibot(b.number) } catch {}
@@ -308,11 +308,11 @@ async function controlBot({ username, action, number, expiresAt, settings }) {
     } else if (action === 'stop') {
       try { await pauseJadibot(b.number) } catch {}
       Object.assign(b, { pairingCode: null, pairingExpiresAt: null, qrDataUrl: null, qrExpiresAt: null, connectedAt: null, sessionState: 'keluar-sendiri' })
-      botLog(b, '[OK] STOP — bot berhenti, sesi tetap tersimpan. Tekan START untuk jalan lagi.', 'ok')
+      botLog(b, '[OK] STOP — bot berhenti, sesi tetap tersimpan. Tekan START untuk jalan lagi.', 'ok', 'restart')
       setStatus(b, 'berhenti')
     }
   } catch (e) {
-    botLog(b, '[!!] kontrol bot gagal: ' + (e?.message || e), 'err')
+    botLog(b, '[!!] kontrol bot gagal: ' + (e?.message || e), 'err', 'restart')
     setStatus(b, 'gagal', { error: 'Kontrol bot gagal: ' + (e?.message || e) })
   } finally { b.busy = false }
 }
@@ -375,13 +375,13 @@ setInterval(() => {
     const starting = activeOrStartingJadibot.has(b.number)
     if (connected && b.status !== 'terhubung') {
       Object.assign(b, { pairingCode: null, pairingExpiresAt: null, qrDataUrl: null, qrExpiresAt: null, connectedAt: b.connectedAt || now, error: null })
-      botLog(b, '[OK] WhatsApp terhubung, bot aktif.', 'ok')
+      botLog(b, '[OK] WhatsApp terhubung, bot aktif.', 'ok', 'restart')
       setStatus(b, 'terhubung')
     } else if (!connected && b.status === 'terhubung' && b.sessionState !== 'sesi-keluar' && b.sessionState !== 'dipaksa-keluar') {
       // Durasi habis → jadibot menghentikan & menghapus sesi sendiri.
       const expired = b.expiresAt && b.expiresAt <= now
       Object.assign(b, { connectedAt: null })
-      botLog(b, expired ? '[!!] durasi habis, bot berhenti.' : '[!!] koneksi WhatsApp terputus.', 'err')
+      botLog(b, expired ? '[!!] durasi habis, bot berhenti.' : '[!!] koneksi WhatsApp terputus.', 'err', 'restart')
       setStatus(b, expired ? 'kedaluwarsa' : 'terputus')
     } else if (b.status === 'menunggu-pairing' && b.pairingExpiresAt && b.pairingExpiresAt <= now && !connected) {
       Object.assign(b, { pairingCode: null, pairingExpiresAt: null })
@@ -398,7 +398,7 @@ setInterval(() => {
     }
     if ((b.status === 'restarting' || b.status === 'memulai') && b.restartingAt && now - b.restartingAt > 60000 && !connected) {
       b.restartingAt = null
-      botLog(b, '[!!] restart belum tersambung dalam 60 detik — sesi tetap tersimpan, tekan START untuk coba lagi.', 'err')
+      botLog(b, '[!!] restart belum tersambung dalam 60 detik — sesi tetap tersimpan, tekan START untuk coba lagi.', 'err', 'restart')
       setStatus(b, 'terputus')
     }
     if (connected) b.restartingAt = null
