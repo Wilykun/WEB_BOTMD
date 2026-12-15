@@ -1,0 +1,526 @@
+// Web Bot MD — panel admin/member (kode kita sendiri, zero-dependency).
+// Bot WhatsApp member dijalankan worker terpisah (bot-worker.mjs) yang
+// memakai sistem jadibot asli ReadSwEsm_V1. Pairing WAJIB lewat web ini:
+// nomor bot hanya dari input panel, tidak pernah dari .env/config.
+'use strict';
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+const { spawn } = require('child_process');
+
+const HOST = process.env.HOST || '127.0.0.1';
+const PORT = Number(process.env.PORT || 3003);
+const ROOT = path.resolve(__dirname, '..');
+const DATA_DIR = path.join(ROOT, 'data');
+const STORE_FILE = path.join(DATA_DIR, 'store.json');
+const PUBLIC_DIR = path.join(__dirname, 'public');
+const SESSION_TTL_MS = 7 * 24 * 3600 * 1000;
+const UNIT_MS = { menit: 60e3, jam: 3600e3, hari: 24 * 3600e3 };
+
+// ---------- store ----------
+function hashPassword(pw) {
+  const salt = crypto.randomBytes(16).toString('hex');
+  const hash = crypto.scryptSync(String(pw), salt, 64).toString('hex');
+  return salt + ':' + hash;
+}
+function verifyPassword(pw, stored) {
+  if (!stored || !stored.includes(':')) return false;
+  const [salt, hash] = stored.split(':');
+  const calc = crypto.scryptSync(String(pw), salt, 64);
+  const orig = Buffer.from(hash, 'hex');
+  return orig.length === calc.length && crypto.timingSafeEqual(orig, calc);
+}
+// Data panel dipisah rapi per peran (permintaan Wily):
+//   data/admin/account.json      — akun admin (WILYKUN)
+//   data/member/<username>.json  — satu file per member
+//   data/requests.json           — permintaan akses
+// Format lama data/store.json dimigrasi otomatis, lalu dihapus.
+const ADMIN_DIR = path.join(DATA_DIR, 'admin');
+const MEMBER_DIR = path.join(DATA_DIR, 'member');
+const ADMIN_FILE = path.join(ADMIN_DIR, 'account.json');
+const REQUESTS_FILE = path.join(DATA_DIR, 'requests.json');
+const ADMIN_USERNAME = 'WILYKUN';
+
+function writeJsonAtomic(file, obj) {
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  const tmp = file + '.tmp-' + process.pid;
+  fs.writeFileSync(tmp, JSON.stringify(obj, null, 2), { mode: 0o600 });
+  fs.renameSync(tmp, file);
+}
+function loadStore() {
+  fs.mkdirSync(ADMIN_DIR, { recursive: true });
+  fs.mkdirSync(MEMBER_DIR, { recursive: true });
+  let store;
+  if (fs.existsSync(ADMIN_FILE)) {
+    const admin = JSON.parse(fs.readFileSync(ADMIN_FILE, 'utf8'));
+    const members = fs.readdirSync(MEMBER_DIR)
+      .filter(f => f.endsWith('.json'))
+      .map(f => JSON.parse(fs.readFileSync(path.join(MEMBER_DIR, f), 'utf8')));
+    const requests = fs.existsSync(REQUESTS_FILE)
+      ? JSON.parse(fs.readFileSync(REQUESTS_FILE, 'utf8')) : [];
+    store = { admin, members, requests };
+  } else if (fs.existsSync(STORE_FILE)) {
+    store = JSON.parse(fs.readFileSync(STORE_FILE, 'utf8'));
+    saveStore(store);
+    fs.unlinkSync(STORE_FILE);
+    console.log('Data panel dimigrasi: data/admin/ + data/member/ (store.json lama dihapus).');
+  } else {
+    const adminPw = process.env.BOTMD_ADMIN_PASSWORD;
+    if (!adminPw) {
+      console.error('Data admin belum ada dan BOTMD_ADMIN_PASSWORD tidak diset — berhenti.');
+      process.exit(1);
+    }
+    store = {
+      admin: { username: ADMIN_USERNAME, passwordHash: hashPassword(adminPw), createdAt: Date.now(), botNumber: null },
+      members: [],
+      requests: [],
+    };
+    saveStore(store);
+    console.log('Data panel dibuat, admin ' + ADMIN_USERNAME + ' terdaftar (password tersimpan sebagai hash).');
+  }
+  // Koreksi Wily: username admin yang benar WILYKUN (bukan WILY).
+  if (store.admin.username !== ADMIN_USERNAME) {
+    store.admin.username = ADMIN_USERNAME;
+    saveStore(store);
+    console.log('Username admin diperbarui menjadi ' + ADMIN_USERNAME + '.');
+  }
+  return store;
+}
+function saveStore(store) {
+  writeJsonAtomic(ADMIN_FILE, store.admin);
+  const keep = new Set();
+  for (const m of store.members) {
+    const file = path.join(MEMBER_DIR, m.username.toLowerCase() + '.json');
+    keep.add(path.basename(file));
+    writeJsonAtomic(file, m);
+  }
+  for (const f of fs.readdirSync(MEMBER_DIR)) {
+    if (f.endsWith('.json') && !keep.has(f)) fs.unlinkSync(path.join(MEMBER_DIR, f));
+  }
+  writeJsonAtomic(REQUESTS_FILE, store.requests);
+}
+const store = loadStore();
+if (!store.admin.botNumber) store.admin.botNumber = null;
+
+// ---------- bot worker (jadibot ReadSwEsm_V1) ----------
+const BOT_DIR = path.join(ROOT, 'ReadSwEsm_V1');
+const botStates = new Map(); // username -> status bot dari worker
+let botWorker = null;
+let botWorkerReady = false;
+let botWorkerRestarts = 0;
+
+function botSend(cmd) {
+  if (botWorker && botWorker.stdin.writable) {
+    botWorker.stdin.write(JSON.stringify(cmd) + '\n');
+    return true;
+  }
+  return false;
+}
+function restoreList() {
+  const list = [];
+  if (store.admin.botNumber) list.push({ username: store.admin.username, number: store.admin.botNumber, expiresAt: null });
+  for (const m of store.members) {
+    if (m.botNumber && !m.disabled && m.expiresAt > Date.now()) {
+      list.push({ username: m.username, number: m.botNumber, expiresAt: m.expiresAt });
+    }
+  }
+  return list;
+}
+function startBotWorker() {
+  const logStream = fs.createWriteStream(path.join(__dirname, 'bot-worker.log'), { flags: 'a' });
+  botWorker = spawn(process.execPath, [path.join(__dirname, 'bot-worker.mjs')], {
+    cwd: BOT_DIR,
+    stdio: ['pipe', 'pipe', 'pipe'],
+    env: { ...process.env, BOT_NUMBER_PAIR: '' }, // pairing hanya dari web
+  });
+  botWorkerReady = false;
+  let buf = '';
+  botWorker.stdout.on('data', chunk => {
+    buf += chunk;
+    let i;
+    while ((i = buf.indexOf('\n')) >= 0) {
+      const line = buf.slice(0, i); buf = buf.slice(i + 1);
+      if (!line.trim()) continue;
+      try {
+        const msg = JSON.parse(line);
+        if (msg.type === 'ready') {
+          botWorkerReady = true;
+          botWorkerRestarts = 0;
+          botSend({ cmd: 'restore', bots: restoreList() });
+        } else if (msg.type === 'bot' && msg.bot?.username) {
+          botStates.set(msg.bot.username, msg.bot);
+        }
+      } catch { logStream.write('[stdout-nonjson] ' + line + '\n'); }
+    }
+  });
+  botWorker.stderr.pipe(logStream);
+  botWorker.on('exit', (code) => {
+    console.error(`bot-worker berhenti (code ${code})`);
+    botWorker = null;
+    botWorkerReady = false;
+    for (const [u, b] of botStates) {
+      if (b.status === 'terhubung' || b.status === 'menunggu-pairing') {
+        botStates.set(u, { ...b, status: 'terputus', pairingCode: null, pairingExpiresAt: null });
+      }
+    }
+    if (botWorkerRestarts < 20) {
+      botWorkerRestarts++;
+      setTimeout(startBotWorker, Math.min(30000, 2000 * botWorkerRestarts));
+    }
+  });
+  botWorker.on('error', e => console.error('bot-worker error:', e.message));
+}
+startBotWorker();
+
+function normalizeWaNumber(raw) {
+  let n = String(raw || '').replace(/[^0-9]/g, '');
+  if (n.startsWith('0')) n = '62' + n.slice(1);
+  if (!/^[1-9][0-9]{9,14}$/.test(n)) return null;
+  return n;
+}
+function botOwnerOf(number, exceptUsername) {
+  if (store.admin.botNumber === number && store.admin.username !== exceptUsername) return store.admin.username;
+  const m = store.members.find(x => x.botNumber === number && x.username !== exceptUsername);
+  return m ? m.username : null;
+}
+function publicBot(username, savedNumber, expiresAt) {
+  const b = botStates.get(username);
+  return {
+    username,
+    number: b?.number || savedNumber || null,
+    status: b?.status || (savedNumber ? 'terputus' : 'belum'),
+    pairingCode: b?.pairingCode || null,
+    pairingExpiresAt: b?.pairingExpiresAt || null,
+    connectedAt: b?.connectedAt || null,
+    expiresAt: expiresAt || null,
+    error: b?.error || null,
+    workerReady: botWorkerReady,
+  };
+}
+function ownBot(u) {
+  if (u.role === 'admin') return publicBot(store.admin.username, store.admin.botNumber, null);
+  const m = findMember(u.username);
+  return publicBot(u.username, m?.botNumber, m?.expiresAt);
+}
+// Durasi member habis/dinonaktifkan → masa run bot ikut berhenti.
+setInterval(() => {
+  const now = Date.now();
+  for (const m of store.members) {
+    if (!m.botNumber) continue;
+    const b = botStates.get(m.username);
+    if (!b || b.status === 'kedaluwarsa' || b.status === 'berhenti' || b.status === 'belum') continue;
+    if (m.disabled) botSend({ cmd: 'stop', username: m.username });
+    else if (m.expiresAt <= now) botSend({ cmd: 'set-expiry', username: m.username, expiresAt: m.expiresAt });
+  }
+}, 15000);
+
+// ---------- sesi ----------
+const sessions = new Map(); // token -> {username, role, expiresAt}
+function newSession(username, role) {
+  const token = crypto.randomBytes(32).toString('hex');
+  sessions.set(token, { username, role, expiresAt: Date.now() + SESSION_TTL_MS });
+  return token;
+}
+function parseCookies(req) {
+  const out = {};
+  for (const part of String(req.headers.cookie || '').split(';')) {
+    const i = part.indexOf('=');
+    if (i > 0) out[part.slice(0, i).trim()] = decodeURIComponent(part.slice(i + 1).trim());
+  }
+  return out;
+}
+function findMember(username) {
+  const u = String(username || '').toLowerCase();
+  return store.members.find(m => m.username.toLowerCase() === u) || null;
+}
+function memberStatus(m, now = Date.now()) {
+  if (m.disabled) return 'nonaktif';
+  if (m.expiresAt <= now) return 'kedaluwarsa';
+  return 'aktif';
+}
+function currentUser(req) {
+  const token = parseCookies(req).botmd_session;
+  if (!token) return null;
+  const s = sessions.get(token);
+  if (!s || s.expiresAt <= Date.now()) { sessions.delete(token); return null; }
+  if (s.role === 'admin') return { username: store.admin.username, role: 'admin' };
+  const m = findMember(s.username);
+  if (!m || memberStatus(m) !== 'aktif') { sessions.delete(token); return null; }
+  return { username: m.username, role: 'member', expiresAt: m.expiresAt, createdAt: m.createdAt };
+}
+
+// ---------- http helpers ----------
+function sendJson(res, code, obj, extraHeaders = {}) {
+  const body = JSON.stringify(obj);
+  res.writeHead(code, {
+    'content-type': 'application/json; charset=utf-8',
+    'cache-control': 'no-store',
+    'x-content-type-options': 'nosniff',
+    ...extraHeaders,
+  });
+  res.end(body);
+}
+function readBody(req) {
+  return new Promise((resolve, reject) => {
+    let data = '';
+    req.on('data', c => { data += c; if (data.length > 64 * 1024) req.destroy(); });
+    req.on('end', () => {
+      if (!data) return resolve({});
+      try { resolve(JSON.parse(data)); } catch { reject(new Error('JSON tidak valid')); }
+    });
+    req.on('error', reject);
+  });
+}
+const clean = (v, max = 120) => String(v == null ? '' : v).trim().slice(0, max);
+function validUsername(u) { return /^[A-Za-z0-9_.-]{3,32}$/.test(u); }
+function durationMs(value, unit) {
+  const v = Number(value);
+  if (!Number.isFinite(v) || v <= 0 || v > 36500) return null;
+  if (!UNIT_MS[unit]) return null;
+  return Math.round(v * UNIT_MS[unit]);
+}
+function publicMember(m, now = Date.now()) {
+  return {
+    username: m.username,
+    createdAt: m.createdAt,
+    expiresAt: m.expiresAt,
+    disabled: !!m.disabled,
+    status: memberStatus(m, now),
+    remainingMs: Math.max(0, m.expiresAt - now),
+    botNumber: m.botNumber || null,
+    botStatus: botStates.get(m.username)?.status || (m.botNumber ? 'terputus' : 'belum'),
+  };
+}
+
+// ---------- API ----------
+async function handleApi(req, res, url) {
+  const p = url.pathname;
+  const now = Date.now();
+
+  if (p === '/api/health') return sendJson(res, 200, { ok: true, serverTime: now, botWorker: botWorkerReady ? 'siap' : 'memuat' });
+
+  if (p === '/api/login' && req.method === 'POST') {
+    const b = await readBody(req);
+    const username = clean(b.username, 64);
+    const password = String(b.password || '');
+    const wantRole = b.role === 'admin' || b.role === 'member' ? b.role : null;
+    if (!username || !password) return sendJson(res, 400, { error: 'Username dan password wajib diisi.' });
+    const isAdminName = username.toLowerCase() === store.admin.username.toLowerCase();
+    const member = findMember(username);
+    // Error login akurat per konteks (ditampilkan notif custom di web).
+    if (wantRole === 'admin' && !isAdminName && member) {
+      return sendJson(res, 403, { code: 'SALAH_TAB', error: 'Akun ini akun member, bukan admin. Pindah ke tab MEMBER untuk masuk.' });
+    }
+    if (wantRole === 'member' && isAdminName) {
+      return sendJson(res, 403, { code: 'SALAH_TAB', error: 'Akun ini akun admin. Pindah ke tab ADMIN untuk masuk.' });
+    }
+    if (!isAdminName && !member) {
+      return sendJson(res, 404, { code: 'BELUM_TERDAFTAR', error: 'Username "' + username + '" belum terdaftar. Cek lagi ejaannya, atau minta akses ke owner.' });
+    }
+    if (isAdminName) {
+      if (!verifyPassword(password, store.admin.passwordHash))
+        return sendJson(res, 401, { code: 'SANDI_SALAH', error: 'Password admin salah. Coba lagi pelan-pelan ya.' });
+      const token = newSession(store.admin.username, 'admin');
+      return sendJson(res, 200, { username: store.admin.username, role: 'admin', serverTime: now },
+        { 'set-cookie': `botmd_session=${token}; HttpOnly; Path=/; SameSite=Lax; Max-Age=${SESSION_TTL_MS / 1000}` });
+    }
+    const m = member;
+    if (!verifyPassword(password, m.passwordHash))
+      return sendJson(res, 401, { code: 'SANDI_SALAH', error: 'Password salah untuk akun "' + m.username + '". Coba lagi, atau minta reset ke owner.' });
+    const st = memberStatus(m, now);
+    if (st === 'nonaktif') return sendJson(res, 403, { code: 'NONAKTIF', error: 'Akun kamu sedang dinonaktifkan admin. Hubungi owner untuk mengaktifkan lagi.' });
+    if (st === 'kedaluwarsa') return sendJson(res, 403, { code: 'KEDALUWARSA', error: 'Durasi akun kamu sudah habis. Minta perpanjangan durasi ke owner.' });
+    const token = newSession(m.username, 'member');
+    return sendJson(res, 200, { username: m.username, role: 'member', expiresAt: m.expiresAt, createdAt: m.createdAt, serverTime: now },
+      { 'set-cookie': `botmd_session=${token}; HttpOnly; Path=/; SameSite=Lax; Max-Age=${SESSION_TTL_MS / 1000}` });
+  }
+
+  if (p === '/api/logout' && req.method === 'POST') {
+    const token = parseCookies(req).botmd_session;
+    if (token) sessions.delete(token);
+    return sendJson(res, 200, { ok: true },
+      { 'set-cookie': 'botmd_session=; HttpOnly; Path=/; SameSite=Lax; Max-Age=0' });
+  }
+
+  if (p === '/api/me' && req.method === 'GET') {
+    const u = currentUser(req);
+    if (!u) return sendJson(res, 401, { error: 'Belum login.' });
+    return sendJson(res, 200, { ...u, serverTime: now, bot: ownBot(u) });
+  }
+
+  if (p === '/api/request-access' && req.method === 'POST') {
+    const b = await readBody(req);
+    const name = clean(b.name, 80), contact = clean(b.contact, 80), note = clean(b.note, 300);
+    if (!name || !contact) return sendJson(res, 400, { error: 'Nama dan kontak (nomor WA) wajib diisi.' });
+    const dup = store.requests.some(r => r.status === 'menunggu' && r.contact.toLowerCase() === contact.toLowerCase());
+    if (dup) return sendJson(res, 409, { error: 'Permintaan dengan kontak itu sudah masuk dan sedang menunggu persetujuan owner.' });
+    store.requests.push({ id: crypto.randomBytes(6).toString('hex'), name, contact, note, status: 'menunggu', createdAt: now });
+    saveStore(store);
+    return sendJson(res, 201, { ok: true, message: 'Permintaan akses terkirim. Tunggu persetujuan owner ya.' });
+  }
+
+  // ---- bot sendiri (admin & member): pairing WAJIB dari web ----
+  if (p === '/api/bot' && req.method === 'GET') {
+    const u = currentUser(req);
+    if (!u) return sendJson(res, 401, { error: 'Belum login.' });
+    return sendJson(res, 200, { serverTime: now, bot: ownBot(u) });
+  }
+  if (p === '/api/bot/pair' && req.method === 'POST') {
+    const u = currentUser(req);
+    if (!u) return sendJson(res, 401, { error: 'Belum login.' });
+    const b = await readBody(req);
+    const number = normalizeWaNumber(b.number);
+    if (!number) return sendJson(res, 400, { error: 'Nomor WhatsApp tidak valid. Masukkan nomor lengkap dengan kode negara, contoh 62812xxxxxxx.' });
+    const owner = botOwnerOf(number, u.username);
+    if (owner) return sendJson(res, 409, { error: 'Nomor itu sudah dipakai akun lain di panel ini.' });
+    const expiresAt = u.role === 'admin' ? null : findMember(u.username)?.expiresAt;
+    if (u.role !== 'admin' && (!expiresAt || expiresAt <= now)) {
+      return sendJson(res, 403, { error: 'Durasi akun kamu sudah habis. Minta perpanjangan ke owner.' });
+    }
+    // Double-submit: pairing sama sedang berjalan → kembalikan kode yang sama.
+    const cur = botStates.get(u.username);
+    if (cur && cur.number === number && cur.status === 'menunggu-pairing' && cur.pairingCode && cur.pairingExpiresAt > now) {
+      return sendJson(res, 200, { serverTime: now, bot: ownBot(u) });
+    }
+    if (!botWorkerReady) return sendJson(res, 503, { error: 'Mesin bot sedang memuat, coba lagi beberapa detik.' });
+    if (u.role === 'admin') store.admin.botNumber = number;
+    else findMember(u.username).botNumber = number;
+    saveStore(store);
+    botSend({ cmd: 'pair', username: u.username, number, expiresAt });
+    return sendJson(res, 202, { serverTime: now, bot: ownBot(u) });
+  }
+  if (p === '/api/bot/stop' && req.method === 'POST') {
+    const u = currentUser(req);
+    if (!u) return sendJson(res, 401, { error: 'Belum login.' });
+    botSend({ cmd: 'stop', username: u.username });
+    return sendJson(res, 202, { serverTime: now, bot: ownBot(u) });
+  }
+
+  // ---- admin only ----
+  if (p.startsWith('/api/admin/')) {
+    const u = currentUser(req);
+    if (!u || u.role !== 'admin') return sendJson(res, 403, { error: 'Khusus admin.' });
+
+    if (p === '/api/admin/overview' && req.method === 'GET') {
+      return sendJson(res, 200, {
+        serverTime: now,
+        bot: ownBot(u),
+        bots: [
+          publicBot(store.admin.username, store.admin.botNumber, null),
+          ...store.members.map(m => publicBot(m.username, m.botNumber, m.expiresAt)),
+        ],
+        members: store.members.map(m => publicMember(m, now)),
+        requests: store.requests.slice().sort((a, b) => b.createdAt - a.createdAt),
+      });
+    }
+
+    if (p === '/api/admin/members' && req.method === 'POST') {
+      const b = await readBody(req);
+      const username = clean(b.username, 32);
+      const password = String(b.password || '');
+      const ms = durationMs(b.durationValue, b.durationUnit);
+      if (!validUsername(username)) return sendJson(res, 400, { error: 'Username 3-32 karakter: huruf, angka, titik, strip, underscore.' });
+      if (username.toLowerCase() === store.admin.username.toLowerCase()) return sendJson(res, 400, { error: 'Username itu dipakai admin.' });
+      if (findMember(username)) return sendJson(res, 409, { error: 'Username sudah dipakai member lain.' });
+      if (password.length < 4) return sendJson(res, 400, { error: 'Password minimal 4 karakter.' });
+      if (!ms) return sendJson(res, 400, { error: 'Durasi tidak valid.' });
+      const m = { username, passwordHash: hashPassword(password), createdAt: now, expiresAt: now + ms, disabled: false };
+      store.members.push(m); saveStore(store);
+      return sendJson(res, 201, { member: publicMember(m, now) });
+    }
+
+    const memberMatch = p.match(/^\/api\/admin\/members\/(.+)$/);
+    if (memberMatch && req.method === 'PATCH') {
+      const m = findMember(decodeURIComponent(memberMatch[1]));
+      if (!m) return sendJson(res, 404, { error: 'Member tidak ditemukan.' });
+      const b = await readBody(req);
+      if (b.durationValue != null || b.durationUnit != null) {
+        const ms = durationMs(b.durationValue, b.durationUnit);
+        if (!ms) return sendJson(res, 400, { error: 'Durasi tidak valid.' });
+        if (b.mode === 'tambah') m.expiresAt = Math.max(now, m.expiresAt) + ms;
+        else m.expiresAt = now + ms; // mode 'atur': durasi baru dihitung dari sekarang
+      }
+      if (typeof b.disabled === 'boolean') m.disabled = b.disabled;
+      // Masa run bot mengikuti durasi panel secara realtime.
+      if (m.botNumber) {
+        if (m.disabled) botSend({ cmd: 'stop', username: m.username });
+        else botSend({ cmd: 'set-expiry', username: m.username, expiresAt: m.expiresAt });
+      }
+      if (b.password) {
+        if (String(b.password).length < 4) return sendJson(res, 400, { error: 'Password minimal 4 karakter.' });
+        m.passwordHash = hashPassword(String(b.password));
+      }
+      saveStore(store);
+      return sendJson(res, 200, { member: publicMember(m, now) });
+    }
+    if (memberMatch && req.method === 'DELETE') {
+      const idx = store.members.findIndex(m => m.username.toLowerCase() === decodeURIComponent(memberMatch[1]).toLowerCase());
+      if (idx < 0) return sendJson(res, 404, { error: 'Member tidak ditemukan.' });
+      botSend({ cmd: 'stop', username: store.members[idx].username });
+      botStates.delete(store.members[idx].username);
+      store.members.splice(idx, 1); saveStore(store);
+      return sendJson(res, 200, { ok: true });
+    }
+
+    const reqMatch = p.match(/^\/api\/admin\/requests\/(.+)$/);
+    if (reqMatch && req.method === 'POST') {
+      const r = store.requests.find(x => x.id === decodeURIComponent(reqMatch[1]));
+      if (!r) return sendJson(res, 404, { error: 'Permintaan tidak ditemukan.' });
+      const b = await readBody(req);
+      if (b.action === 'tolak') { r.status = 'ditolak'; saveStore(store); return sendJson(res, 200, { ok: true }); }
+      if (b.action === 'setujui') {
+        const username = clean(b.username, 32);
+        const password = String(b.password || '');
+        const ms = durationMs(b.durationValue, b.durationUnit);
+        if (!validUsername(username)) return sendJson(res, 400, { error: 'Username 3-32 karakter: huruf, angka, titik, strip, underscore.' });
+        if (username.toLowerCase() === store.admin.username.toLowerCase() || findMember(username))
+          return sendJson(res, 409, { error: 'Username sudah dipakai.' });
+        if (password.length < 4) return sendJson(res, 400, { error: 'Password minimal 4 karakter.' });
+        if (!ms) return sendJson(res, 400, { error: 'Durasi tidak valid.' });
+        const m = { username, passwordHash: hashPassword(password), createdAt: now, expiresAt: now + ms, disabled: false };
+        store.members.push(m);
+        r.status = 'disetujui'; r.memberUsername = username;
+        saveStore(store);
+        return sendJson(res, 201, { member: publicMember(m, now) });
+      }
+      return sendJson(res, 400, { error: 'Aksi tidak dikenal.' });
+    }
+  }
+
+  return sendJson(res, 404, { error: 'Tidak ditemukan.' });
+}
+
+// ---------- static ----------
+const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon' };
+function serveStatic(req, res, url) {
+  let rel = decodeURIComponent(url.pathname);
+  if (rel === '/') rel = '/index.html';
+  const file = path.normalize(path.join(PUBLIC_DIR, rel));
+  if (!file.startsWith(PUBLIC_DIR) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
+    // SPA fallback
+    const index = path.join(PUBLIC_DIR, 'index.html');
+    res.writeHead(200, { 'content-type': MIME['.html'], 'cache-control': 'no-cache', 'x-content-type-options': 'nosniff' });
+    return res.end(fs.readFileSync(index));
+  }
+  res.writeHead(200, {
+    'content-type': MIME[path.extname(file)] || 'application/octet-stream',
+    'cache-control': 'no-cache',
+    'x-content-type-options': 'nosniff',
+  });
+  res.end(fs.readFileSync(file));
+}
+
+const server = http.createServer(async (req, res) => {
+  try {
+    const url = new URL(req.url, 'http://localhost');
+    if (url.pathname.startsWith('/api/')) return await handleApi(req, res, url);
+    return serveStatic(req, res, url);
+  } catch (e) {
+    console.error(new Date().toISOString(), req.method, req.url, e.message);
+    if (!res.headersSent) sendJson(res, 500, { error: 'Terjadi kesalahan di server.' });
+  }
+});
+server.listen(PORT, HOST, () => {
+  console.log(`Web Bot MD jalan di http://${HOST}:${PORT} (data: ${STORE_FILE})`);
+});

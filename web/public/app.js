@@ -1,0 +1,698 @@
+'use strict';
+const app = document.getElementById('app');
+const topnav = document.getElementById('topnav');
+const bottomnav = document.getElementById('bottomnav');
+document.getElementById('year').textContent = new Date().getFullYear();
+
+let me = null;              // {username, role, expiresAt?}
+let view = 'landing';       // landing | request | member | admin
+let serverOffset = 0;       // serverTime - Date.now()
+let pollTimer = null, tickTimer = null;
+let adminData = { members: [], requests: [] };
+let approveOpenId = null;
+
+const icon = (n, cls = 'ic') => `<svg class="${cls}"><use href="#i-${n}"/></svg>`;
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const serverNow = () => Date.now() + serverOffset;
+
+async function api(path, opts = {}) {
+  const res = await fetch(path, {
+    method: opts.method || 'GET',
+    headers: { 'content-type': 'application/json' },
+    body: opts.body ? JSON.stringify(opts.body) : undefined,
+  });
+  const data = await res.json().catch(() => ({}));
+  if (data.serverTime) serverOffset = data.serverTime - Date.now();
+  if (!res.ok) throw new Error(data.error || 'Terjadi kesalahan.');
+  return data;
+}
+function toast(msg, err = false) {
+  const wrap = document.getElementById('toasts');
+  const el = document.createElement('div');
+  el.className = 'toast' + (err ? ' err' : '');
+  el.innerHTML = icon(err ? 'x' : 'check', 'ic sm') + '<span>' + esc(msg) + '</span>';
+  wrap.appendChild(el);
+  setTimeout(() => el.remove(), 4200);
+}
+// Konfirmasi custom buatan panel sendiri — bukan confirm() bawaan browser.
+function confirmModal(title, message, confirmLabel = 'Ya, Lanjutkan') {
+  return new Promise(resolve => {
+    const root = document.createElement('div');
+    root.innerHTML = `
+    <div class="modal-back">
+      <div class="card modal" role="alertdialog" aria-modal="true">
+        <h2>${icon('shield')}${esc(title)}</h2>
+        <p class="sub">${esc(message)}</p>
+        <button class="btn danger" data-yes style="width:100%">${icon('check')}${esc(confirmLabel)}</button>
+        <button class="btn ghost" data-no style="width:100%;margin-top:9px">Batal</button>
+      </div>
+    </div>`;
+    document.body.appendChild(root);
+    const done = v => { root.remove(); resolve(v); };
+    root.querySelector('[data-yes]').onclick = () => done(true);
+    root.querySelector('[data-no]').onclick = () => done(false);
+    root.querySelector('.modal-back').onclick = e => { if (e.target.classList.contains('modal-back')) done(false); };
+    root.querySelector('[data-no]').focus();
+  });
+}
+function fmtRemaining(ms) {
+  if (ms <= 0) return 'Habis';
+  const s = Math.floor(ms / 1000);
+  const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), sec = s % 60;
+  if (d > 0) return `${d} hari ${h} jam ${m} mnt`;
+  if (h > 0) return `${h} jam ${m} mnt ${sec} dtk`;
+  if (m > 0) return `${m} mnt ${sec} dtk`;
+  return `${sec} dtk`;
+}
+function fmtDate(ts) {
+  return new Date(ts).toLocaleString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) + ' WIB';
+}
+const statusBadge = st => `<span class="badge ${esc(st)}"><span class="dot"></span>${esc(st)}</span>`;
+
+// ---------- navigasi ----------
+function renderNav() {
+  const items = [];
+  if (!me) {
+    items.push(['landing', 'home', 'Beranda'], ['login', 'login', 'Masuk'], ['request', 'mail', 'Minta Akses']);
+  } else if (me.role === 'admin') {
+    items.push(['admin', 'shield', 'Panel Admin'], ['landing', 'home', 'Beranda']);
+  } else {
+    items.push(['member', 'gauge', 'Dashboard'], ['landing', 'home', 'Beranda']);
+  }
+  const isActive = v => view === v;
+  topnav.innerHTML = items.map(([v, i, label]) =>
+    `<button class="nav-btn ${isActive(v) ? 'active' : ''} ${v === 'login' ? 'primary' : ''}" data-go="${v}">${icon(i, 'ic sm')}${label}</button>`).join('')
+    + (me ? `<span class="user-chip">${icon('user', 'ic sm')}${esc(me.username)}<span class="role">${esc(me.role)}</span></span>
+             <button class="nav-btn" id="logout-btn">${icon('logout', 'ic sm')}Keluar</button>` : '');
+  bottomnav.innerHTML = items.map(([v, i, label]) =>
+    `<button class="${isActive(v) ? 'active' : ''}" data-go="${v}">${icon(i)}${label}</button>`).join('')
+    + (me ? `<button id="logout-btn-m">${icon('logout')}Keluar</button>` : '');
+  document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
+  const lo = document.getElementById('logout-btn'), lom = document.getElementById('logout-btn-m');
+  if (lo) lo.onclick = logout;
+  if (lom) lom.onclick = logout;
+}
+function go(v) {
+  stopLoops();
+  botCardSig = '';
+  if (v === 'login') { view = 'landing'; render(); setTimeout(() => document.getElementById('login-username')?.focus(), 60); return; }
+  view = v; render();
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+async function logout() {
+  stopLoops();
+  await api('/api/logout', { method: 'POST' }).catch(() => {});
+  me = null; view = 'landing'; render();
+  toast('Sudah keluar. Sampai jumpa!');
+}
+function stopLoops() {
+  if (pollTimer) clearInterval(pollTimer);
+  if (tickTimer) clearInterval(tickTimer);
+  pollTimer = tickTimer = null;
+}
+
+// ---------- landing + login ----------
+function renderLanding() {
+  app.innerHTML = `
+  <section class="hero">
+    <div>
+      <span class="eyebrow">${icon('bolt', 'ic sm')} Bot MD Panel</span>
+      <h1>Bot WhatsApp kamu,<br><span class="grad">diatur dari satu panel.</span></h1>
+      <p class="lead">Member masuk dengan akun dari owner, durasi run-nya jelas dan realtime — menit, jam, atau hari. Admin mengatur semuanya dari halaman admin, tanpa ribet.</p>
+      <div class="hero-cta">
+        <button class="btn primary" id="cta-login">${icon('login')}Masuk ke Panel</button>
+        <button class="btn" data-go="request">${icon('mail')}Minta Akses ke Owner</button>
+      </div>
+      <div class="hero-stats">
+        <div><b>Realtime</b><span>Sisa durasi</span></div>
+        <div><b>Menit–Hari</b><span>Satuan durasi</span></div>
+        <div><b>Admin</b><span>Kontrol penuh</span></div>
+      </div>
+    </div>
+    <form class="card login-card" id="login-form">
+      <h2>${icon('key')}Masuk</h2>
+      <p class="sub">Pilih tab sesuai akunmu, lalu masuk.</p>
+      <div class="seg login-tabs" role="tablist" aria-label="Jenis akun">
+        <button type="button" role="tab" data-login-tab="member" class="active">${icon('user', 'ic sm')}MEMBER</button>
+        <button type="button" role="tab" data-login-tab="admin">${icon('shield', 'ic sm')}ADMIN</button>
+      </div>
+      <div class="form-error" id="login-error"></div>
+      <div class="field"><label for="login-username">Username</label>
+        <input id="login-username" autocomplete="username" placeholder="Username kamu" required></div>
+      <div class="field"><label for="login-password">Password</label>
+        <input id="login-password" type="password" autocomplete="current-password" placeholder="Password kamu" required></div>
+      <button class="btn primary" type="submit">${icon('login')}Masuk Sekarang</button>
+    </form>
+  </section>
+  <section class="features">
+    <article class="card feature"><div class="f-ic">${icon('clock', 'ic lg')}</div>
+      <div><h3>Durasi akurat</h3><p>Masa run member dihitung dari waktu server — 30 hari, 12 jam, atau 45 menit, sisa waktunya tampil realtime sampai detik.</p></div></article>
+    <article class="card feature"><div class="f-ic">${icon('shield', 'ic lg')}</div>
+      <div><h3>Admin yang pegang kendali</h3><p>Akun member dibuatkan admin, durasinya bisa diedit kapan pun, dan permintaan akses masuk langsung ke halaman admin.</p></div></article>
+    <article class="card feature"><div class="f-ic">${icon('bot', 'ic lg')}</div>
+      <div><h3>Pairing dari web</h3><p>Masukkan nomor WhatsApp di dashboard, kode pairing tampil di web dengan hitung mundur — status bot berubah realtime.</p></div></article>
+  </section>`;
+  document.querySelectorAll('[data-go]').forEach(b => b.onclick = e => { e.preventDefault(); go(b.dataset.go); });
+  document.getElementById('cta-login').onclick = () => document.getElementById('login-username').focus();
+  let loginRole = 'member';
+  document.querySelectorAll('[data-login-tab]').forEach(b => b.onclick = () => {
+    loginRole = b.dataset.loginTab;
+    document.querySelectorAll('[data-login-tab]').forEach(x => {
+      x.classList.toggle('active', x === b);
+      x.setAttribute('aria-selected', x === b ? 'true' : 'false');
+    });
+    document.getElementById('login-error').classList.remove('show');
+    document.getElementById('login-username').placeholder =
+      loginRole === 'admin' ? 'Username admin' : 'Username member';
+    document.getElementById('login-username').focus();
+  });
+  document.getElementById('login-form').onsubmit = async e => {
+    e.preventDefault();
+    const err = document.getElementById('login-error');
+    err.classList.remove('show');
+    try {
+      const data = await api('/api/login', { method: 'POST', body: {
+        username: document.getElementById('login-username').value,
+        password: document.getElementById('login-password').value,
+        role: loginRole,
+      }});
+      me = data;
+      view = data.role === 'admin' ? 'admin' : 'member';
+      render();
+      toast('Selamat datang, ' + data.username + '!');
+    } catch (ex) { err.textContent = ex.message; err.classList.add('show'); toast(ex.message, true); }
+  };
+}
+
+// ---------- minta akses ----------
+function renderRequest() {
+  app.innerHTML = `
+  <section class="center-wrap">
+    <form class="card" id="request-form">
+      <h1>${icon('mail', 'ic lg')}Minta Akses</h1>
+      <p class="sub">Isi nama dan nomor WhatsApp kamu. Permintaan ini masuk ke halaman admin — owner yang akan membuatkan akun dan mengatur durasimu.</p>
+      <div class="form-error" id="request-error"></div>
+      <div class="field"><label for="req-name">Nama kamu</label>
+        <input id="req-name" placeholder="Nama panggilan" required maxlength="80"></div>
+      <div class="field"><label for="req-contact">Nomor WhatsApp</label>
+        <input id="req-contact" inputmode="tel" placeholder="Contoh: 62812xxxxxxx" required maxlength="80"></div>
+      <div class="field"><label for="req-note">Catatan untuk owner (boleh kosong)</label>
+        <textarea id="req-note" placeholder="Misal: minta durasi 30 hari" maxlength="300"></textarea></div>
+      <button class="btn primary" type="submit">${icon('mail')}Kirim Permintaan</button>
+      <p class="switch-note">Sudah punya akun? <a href="#" data-go="login">Masuk di sini</a></p>
+    </form>
+  </section>`;
+  document.querySelectorAll('[data-go]').forEach(b => b.onclick = e => { e.preventDefault(); go(b.dataset.go); });
+  document.getElementById('request-form').onsubmit = async e => {
+    e.preventDefault();
+    const err = document.getElementById('request-error');
+    err.classList.remove('show');
+    try {
+      const data = await api('/api/request-access', { method: 'POST', body: {
+        name: document.getElementById('req-name').value,
+        contact: document.getElementById('req-contact').value,
+        note: document.getElementById('req-note').value,
+      }});
+      toast(data.message);
+      e.target.reset();
+    } catch (ex) { err.textContent = ex.message; err.classList.add('show'); }
+  };
+}
+
+// ---------- kartu bot: pairing nomor WAJIB lewat web ----------
+let botState = null;
+let botCardSig = '';
+const BOT_STATUS_LABEL = {
+  'belum': 'Belum pairing',
+  'menunggu-pairing': 'Menunggu pairing',
+  'terhubung': 'Terhubung',
+  'terputus': 'Terputus',
+  'pairing-kedaluwarsa': 'Kode kedaluwarsa',
+  'kedaluwarsa': 'Kedaluwarsa',
+  'berhenti': 'Berhenti',
+  'gagal': 'Gagal',
+};
+const botBadge = st => `<span class="badge ${esc(st)}"><span class="dot"></span>${esc(BOT_STATUS_LABEL[st] || st)}</span>`;
+
+function botCardHtml(bot, isAdmin) {
+  const st = bot?.status || 'belum';
+  const number = bot?.number || '';
+  let body = '';
+  if (st === 'terhubung') {
+    body = `
+      <p class="bot-meta">Bot WhatsApp <b>+${esc(number)}</b> sedang terhubung dan berjalan
+      ${isAdmin ? 'sebagai bot admin.' : 'selama durasi akunmu masih aktif.'}</p>
+      <div class="bot-actions" style="margin-top:15px">
+        <button class="btn danger" id="bot-stop">${icon('pause')}Stop Bot &amp; Hapus Sesi</button>
+      </div>`;
+  } else if (st === 'menunggu-pairing' && bot.pairingCode) {
+    body = `
+      <div class="pair-code-wrap">
+        <div class="pair-code">${esc(bot.pairingCode)}</div>
+        <div class="pair-count" id="pair-countdown">Kode berlaku 3 menit</div>
+      </div>
+      <ol class="pair-steps">
+        <li>Buka <b>WhatsApp</b> di HP nomor <b>+${esc(number)}</b></li>
+        <li>Ketuk <b>titik tiga</b> kanan atas, pilih <b>Perangkat Tertaut</b></li>
+        <li>Ketuk <b>Tautkan Perangkat</b>, lalu <b>Tautkan dengan nomor telepon</b></li>
+        <li>Masukkan kode di atas sebelum kedaluwarsa</li>
+      </ol>
+      <div class="bot-actions">
+        <button class="btn" id="bot-retry">${icon('key')}Minta Kode Baru</button>
+        <button class="btn danger" id="bot-stop">${icon('x')}Batalkan</button>
+      </div>`;
+  } else if (st === 'menunggu-pairing') {
+    body = `<p class="bot-meta">Meminta kode pairing untuk <b>+${esc(number)}</b>… tunggu sebentar, kodenya muncul di sini.</p>
+      <div class="bot-actions" style="margin-top:15px">
+        <button class="btn danger" id="bot-stop">${icon('x')}Batalkan</button>
+      </div>`;
+  } else {
+    const notes = {
+      'belum': 'Masukkan nomor WhatsApp kamu, lalu minta kode pairing. Bot jalan memakai nomor itu' + (isAdmin ? '.' : ' selama durasi akunmu aktif.'),
+      'terputus': 'Bot nomor +' + number + ' sedang terputus. Minta kode pairing lagi untuk menyambungkan ulang.',
+      'pairing-kedaluwarsa': 'Kode pairing untuk +' + number + ' sudah kedaluwarsa. Minta kode baru di bawah ini.',
+      'kedaluwarsa': 'Durasi akun habis, bot +' + number + ' sudah berhenti. Minta perpanjangan ke owner, lalu pairing lagi.',
+      'berhenti': 'Bot +' + number + ' berhenti dan sesinya sudah dihapus. Pairing lagi kalau mau menjalankan.',
+      'gagal': bot?.error || 'Pairing gagal. Pastikan nomor terdaftar di WhatsApp, lalu coba lagi.',
+    };
+    body = `
+      <p class="bot-meta">${esc(notes[st] || notes.belum)}</p>
+      <form class="pair-form" id="bot-pair-form" style="margin-top:15px">
+        <div class="field"><label for="bot-number">Nomor WhatsApp</label>
+          <input id="bot-number" inputmode="tel" autocomplete="tel" placeholder="Contoh: 62812xxxxxxx"
+            value="${esc(number)}" required maxlength="20"></div>
+        <button class="btn primary" type="submit" id="bot-pair-btn">${icon('key')}Minta Kode Pairing</button>
+      </form>
+      <div class="form-error" id="bot-error" style="margin-top:12px"></div>`;
+  }
+  return `
+    <div class="bot-head">
+      <div><h2>${icon('bot')}Bot WhatsApp Saya</h2>
+      <p class="sub" style="margin:0">Pairing nomor dilakukan dari web ini — masukkan nomor, kode pairing tampil di sini.</p></div>
+      ${botBadge(st)}
+    </div>
+    <div style="margin-top:16px">${body}</div>`;
+}
+
+function paintBotCard(elId, bot, isAdmin) {
+  const el = document.getElementById(elId);
+  if (!el || !bot) return;
+  botState = bot;
+  const sig = [bot.status, bot.number, bot.pairingCode, bot.error].join('|');
+  if (sig === botCardSig && el.innerHTML) { tickPairCountdown(); return; }
+  botCardSig = sig;
+  el.innerHTML = botCardHtml(bot, isAdmin);
+  const form = document.getElementById('bot-pair-form');
+  if (form) form.onsubmit = async e => {
+    e.preventDefault();
+    const btn = document.getElementById('bot-pair-btn');
+    const err = document.getElementById('bot-error');
+    btn.disabled = true;
+    err.classList.remove('show');
+    try {
+      const data = await api('/api/bot/pair', { method: 'POST', body: {
+        number: document.getElementById('bot-number').value,
+      }});
+      botCardSig = '';
+      paintBotCard(elId, data.bot, isAdmin);
+      toast('Meminta kode pairing…');
+    } catch (ex) {
+      err.textContent = ex.message;
+      err.classList.add('show');
+      btn.disabled = false;
+    }
+  };
+  const retry = document.getElementById('bot-retry');
+  if (retry) retry.onclick = async () => {
+    retry.disabled = true;
+    try {
+      await api('/api/bot/stop', { method: 'POST' });
+      const data = await api('/api/bot/pair', { method: 'POST', body: { number: botState.number } });
+      botCardSig = '';
+      paintBotCard(elId, data.bot, isAdmin);
+    } catch (ex) { toast(ex.message, true); retry.disabled = false; }
+  };
+  const stop = document.getElementById('bot-stop');
+  if (stop) stop.onclick = async () => {
+    if (botState.status === 'terhubung' &&
+        !(await confirmModal('Stop Bot?', 'Bot +' + botState.number + ' dihentikan dan sesinya dihapus. Nanti harus pairing ulang dari web.', 'Ya, Stop Bot'))) return;
+    stop.disabled = true;
+    try {
+      await api('/api/bot/stop', { method: 'POST' });
+      botCardSig = '';
+      const data = await api('/api/bot');
+      paintBotCard(elId, data.bot, isAdmin);
+      toast('Bot dihentikan.');
+    } catch (ex) { toast(ex.message, true); stop.disabled = false; }
+  };
+  tickPairCountdown();
+}
+function tickPairCountdown() {
+  const el = document.getElementById('pair-countdown');
+  if (!el || !botState?.pairingExpiresAt) return;
+  const remain = botState.pairingExpiresAt - serverNow();
+  el.textContent = remain > 0
+    ? 'Kode kedaluwarsa dalam ' + fmtRemaining(remain)
+    : 'Kode sudah kedaluwarsa, minta kode baru.';
+}
+
+// ---------- dashboard member ----------
+function renderMember() {
+  app.innerHTML = `
+  <div class="dash-head">
+    <div><h1>Halo, ${esc(me.username)}</h1><p>Ini dashboard akun Bot MD kamu.</p></div>
+    ${statusBadge('aktif')}
+  </div>
+  <section class="stat-grid">
+    <article class="card stat">
+      <div class="s-label">${icon('clock', 'ic sm')}Sisa Durasi</div>
+      <div class="s-value countdown" id="member-countdown">—</div>
+      <p class="s-note" id="member-expires"></p>
+    </article>
+    <article class="card stat">
+      <div class="s-label">${icon('user', 'ic sm')}Status Akun</div>
+      <div class="s-value" id="member-status">Aktif</div>
+      <p class="s-note">Akun dibuat ${me.createdAt ? fmtDate(me.createdAt) : '—'}.</p>
+    </article>
+    <article class="card stat">
+      <div class="s-label">${icon('bot', 'ic sm')}Status Bot</div>
+      <div class="s-value" id="bot-status">Memuat…</div>
+      <p class="s-note" id="bot-note"></p>
+    </article>
+  </section>
+  <section class="card bot-card" id="member-bot-card"></section>`;
+  const update = () => {
+    const remain = me.expiresAt - serverNow();
+    const cd = document.getElementById('member-countdown');
+    if (!cd) return;
+    cd.textContent = fmtRemaining(remain);
+    document.getElementById('member-expires').textContent = 'Berakhir ' + fmtDate(me.expiresAt);
+    if (remain <= 0) {
+      document.getElementById('member-status').textContent = 'Kedaluwarsa';
+      toast('Durasi akun kamu sudah habis.', true);
+      logout();
+    }
+  };
+  const poll = async () => {
+    try {
+      const data = await api('/api/me');
+      me.expiresAt = data.expiresAt;
+      const bs = document.getElementById('bot-status');
+      if (bs && data.bot) {
+        bs.textContent = BOT_STATUS_LABEL[data.bot.status] || data.bot.status;
+        document.getElementById('bot-note').textContent = data.bot.number
+          ? 'Nomor bot: +' + data.bot.number
+          : 'Pairing nomor kamu dari kartu di bawah ini.';
+        paintBotCard('member-bot-card', data.bot, false);
+      }
+      update();
+    } catch { logout(); }
+  };
+  update(); poll();
+  tickTimer = setInterval(() => { update(); tickPairCountdown(); }, 1000);
+  pollTimer = setInterval(poll, 2000);
+}
+
+// ---------- panel admin ----------
+const durationFields = (prefix, value = 30, unit = 'hari') => `
+  <div class="row keep">
+    <div class="field"><label>Durasi</label>
+      <input id="${prefix}-value" type="number" min="1" max="36500" value="${value}" required></div>
+    <div class="field"><label>Satuan</label>
+      <select id="${prefix}-unit">
+        <option value="menit" ${unit === 'menit' ? 'selected' : ''}>Menit</option>
+        <option value="jam" ${unit === 'jam' ? 'selected' : ''}>Jam</option>
+        <option value="hari" ${unit === 'hari' ? 'selected' : ''}>Hari</option>
+      </select></div>
+  </div>`;
+
+function renderAdmin() {
+  app.innerHTML = `
+  <div class="dash-head">
+    <div><h1>Panel Admin</h1><p>Buat akun member, atur durasi, dan kelola permintaan akses — semua realtime.</p></div>
+    <span class="user-chip">${icon('shield', 'ic sm')}${esc(me.username)}<span class="role">admin</span></span>
+  </div>
+  <section class="stat-grid" id="admin-stats"></section>
+  <section class="card bot-card" id="admin-bot-card"></section>
+  <section class="card panel" style="margin-bottom:22px">
+    <h2>${icon('bot')}Bot Member yang Jalan</h2>
+    <p class="sub">Nomor bot tiap member, statusnya, dan sisa durasi run-nya — realtime.</p>
+    <div class="bots-list" id="bots-list"></div>
+  </section>
+  <div class="admin-grid">
+    <div>
+      <form class="card panel" id="create-member-form">
+        <h2>${icon('plus')}Buat Akun Member</h2>
+        <p class="sub">Member langsung bisa login dengan username dan password ini, durasinya jalan sejak dibuat.</p>
+        <div class="form-error" id="create-error"></div>
+        <div class="field"><label>Username member</label>
+          <input id="cm-username" placeholder="Contoh: budi01" required maxlength="32"></div>
+        <div class="field"><label>Password member</label>
+          <input id="cm-password" placeholder="Minimal 4 karakter" required></div>
+        ${durationFields('cm')}
+        <button class="btn primary" type="submit">${icon('user')}Buat Member</button>
+      </form>
+      <section class="card panel">
+        <h2>${icon('inbox')}Permintaan Akses</h2>
+        <p class="sub">Orang yang minta akses dari halaman awal muncul di sini.</p>
+        <div id="requests-list"></div>
+      </section>
+    </div>
+    <section class="card panel">
+      <h2>${icon('users')}Daftar Member</h2>
+      <p class="sub">Sisa durasi berhitung mundur realtime. Edit durasi, nonaktifkan, atau hapus dari sini.</p>
+      <div id="members-wrap"></div>
+    </section>
+  </div>
+  <div id="modal-root"></div>`;
+
+  document.getElementById('create-member-form').onsubmit = async e => {
+    e.preventDefault();
+    const err = document.getElementById('create-error');
+    err.classList.remove('show');
+    try {
+      await api('/api/admin/members', { method: 'POST', body: {
+        username: document.getElementById('cm-username').value,
+        password: document.getElementById('cm-password').value,
+        durationValue: document.getElementById('cm-value').value,
+        durationUnit: document.getElementById('cm-unit').value,
+      }});
+      toast('Member berhasil dibuat.');
+      e.target.reset();
+      document.getElementById('cm-value').value = 30;
+      refreshAdmin();
+    } catch (ex) { err.textContent = ex.message; err.classList.add('show'); }
+  };
+
+  const refreshAdmin = async () => {
+    try {
+      adminData = await api('/api/admin/overview');
+      paintAdmin();
+    } catch { /* sesi habis */ logout(); }
+  };
+  refreshAdmin();
+  pollTimer = setInterval(refreshAdmin, 3000);
+  tickTimer = setInterval(() => { paintAdminCountdowns(); tickPairCountdown(); }, 1000);
+}
+
+function paintAdmin() {
+  const stats = document.getElementById('admin-stats');
+  if (!stats) return;
+  const aktif = adminData.members.filter(m => m.status === 'aktif').length;
+  const menunggu = adminData.requests.filter(r => r.status === 'menunggu').length;
+  stats.innerHTML = `
+    <article class="card stat"><div class="s-label">${icon('users', 'ic sm')}Member Aktif</div>
+      <div class="s-value">${aktif}<span style="color:var(--faint);font-size:18px"> / ${adminData.members.length}</span></div>
+      <p class="s-note">Total akun member terdaftar.</p></article>
+    <article class="card stat"><div class="s-label">${icon('inbox', 'ic sm')}Permintaan Menunggu</div>
+      <div class="s-value">${menunggu}</div>
+      <p class="s-note">Permintaan akses yang belum diproses.</p></article>
+    <article class="card stat"><div class="s-label">${icon('bot', 'ic sm')}Bot Terhubung</div>
+      <div class="s-value">${(adminData.bots || []).filter(b => b.status === 'terhubung').length}</div>
+      <p class="s-note">Bot member + admin yang sedang terhubung.</p></article>`;
+  paintBotCard('admin-bot-card', adminData.bot, true);
+  const bl = document.getElementById('bots-list');
+  if (bl) {
+    const bots = (adminData.bots || []).filter(b => b.number);
+    bl.innerHTML = bots.length ? bots.map(b => `
+      <div class="bot-row">
+        <div><div class="m-name">${esc(b.username)} · +${esc(b.number)}</div>
+          <div class="m-sub">${b.expiresAt ? 'Sisa durasi ' + fmtRemaining(b.expiresAt - serverNow()) + ' · berakhir ' + fmtDate(b.expiresAt) : 'Bot admin (tanpa batas durasi)'}</div></div>
+        ${botBadge(b.status)}
+      </div>`).join('')
+      : `<div class="empty">${icon('bot')}<p>Belum ada bot yang pairing.<br>Member pairing nomornya dari dashboard mereka.</p></div>`;
+  }
+
+  const wrap = document.getElementById('members-wrap');
+  if (!adminData.members.length) {
+    wrap.innerHTML = `<div class="empty">${icon('users')}<p>Belum ada member.<br>Buat akun pertama dari form di sebelah.</p></div>`;
+  } else {
+    wrap.innerHTML = `<table class="members"><thead><tr>
+      <th>Member</th><th>Status</th><th>Sisa Durasi</th><th>Berakhir</th><th>Aksi</th></tr></thead>
+      <tbody>${adminData.members.map(m => `
+      <tr>
+        <td class="cell-name"><div><div class="m-name">${esc(m.username)}</div>
+          <div class="m-sub">Dibuat ${fmtDate(m.createdAt)}</div></div></td>
+        <td data-label="Status">${statusBadge(m.status)}</td>
+        <td data-label="Sisa durasi"><span class="m-remain" data-remain="${m.expiresAt}">${fmtRemaining(m.expiresAt - serverNow())}</span></td>
+        <td data-label="Berakhir">${fmtDate(m.expiresAt)}</td>
+        <td class="cell-actions"><div class="m-actions">
+          <button class="icon-btn" data-edit="${esc(m.username)}">${icon('clock', 'ic sm')}Durasi</button>
+          <button class="icon-btn" data-toggle="${esc(m.username)}" data-disabled="${m.disabled ? '0' : '1'}">
+            ${icon(m.disabled ? 'play' : 'pause', 'ic sm')}${m.disabled ? 'Aktifkan' : 'Nonaktifkan'}</button>
+          <button class="icon-btn danger" data-delete="${esc(m.username)}">${icon('trash', 'ic sm')}Hapus</button>
+        </div></td>
+      </tr>`).join('')}</tbody></table>`;
+    wrap.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => openEditDuration(b.dataset.edit));
+    wrap.querySelectorAll('[data-toggle]').forEach(b => b.onclick = async () => {
+      try {
+        await api('/api/admin/members/' + encodeURIComponent(b.dataset.toggle),
+          { method: 'PATCH', body: { disabled: b.dataset.disabled === '1' } });
+        toast(b.dataset.disabled === '1' ? 'Member dinonaktifkan.' : 'Member diaktifkan lagi.');
+        adminData = await api('/api/admin/overview'); paintAdmin();
+      } catch (ex) { toast(ex.message, true); }
+    });
+    wrap.querySelectorAll('[data-delete]').forEach(b => b.onclick = async () => {
+      if (!(await confirmModal('Hapus Member?', 'Member "' + b.dataset.delete + '" dihapus permanen: akun tidak bisa login lagi dan bot-nya dihentikan.', 'Ya, Hapus Member'))) return;
+      try {
+        await api('/api/admin/members/' + encodeURIComponent(b.dataset.delete), { method: 'DELETE' });
+        toast('Member dihapus.');
+        adminData = await api('/api/admin/overview'); paintAdmin();
+      } catch (ex) { toast(ex.message, true); }
+    });
+  }
+
+  const list = document.getElementById('requests-list');
+  const pending = adminData.requests.filter(r => r.status === 'menunggu');
+  const done = adminData.requests.filter(r => r.status !== 'menunggu').slice(0, 5);
+  if (!adminData.requests.length) {
+    list.innerHTML = `<div class="empty">${icon('inbox')}<p>Belum ada permintaan akses.</p></div>`;
+  } else {
+    list.innerHTML = [...pending, ...done].map(r => `
+    <div class="request-item">
+      <div class="request-top">
+        <div><div class="request-name">${esc(r.name)}</div>
+          <div class="request-meta">${esc(r.contact)} · ${fmtDate(r.createdAt)}${r.note ? '<br>' + esc(r.note) : ''}
+          ${r.memberUsername ? '<br>Akun: <b>' + esc(r.memberUsername) + '</b>' : ''}</div></div>
+        ${statusBadge(r.status)}
+      </div>
+      ${r.status === 'menunggu' ? `
+      <div class="m-actions" style="margin-top:13px">
+        <button class="icon-btn ok" data-approve="${r.id}">${icon('check', 'ic sm')}Setujui &amp; Buatkan Akun</button>
+        <button class="icon-btn danger" data-reject="${r.id}">${icon('x', 'ic sm')}Tolak</button>
+      </div>
+      ${approveOpenId === r.id ? `
+      <form class="approve-form" id="approve-form">
+        <div class="form-error" id="approve-error"></div>
+        <div class="field"><label>Username untuk ${esc(r.name)}</label>
+          <input id="ap-username" required maxlength="32" placeholder="Username login member"></div>
+        <div class="field"><label>Password awal</label>
+          <input id="ap-password" required placeholder="Minimal 4 karakter"></div>
+        ${durationFields('ap')}
+        <button class="btn primary small" type="submit">${icon('check', 'ic sm')}Buatkan Akun Sekarang</button>
+      </form>` : ''}` : ''}
+    </div>`).join('');
+    list.querySelectorAll('[data-approve]').forEach(b => b.onclick = () => {
+      approveOpenId = approveOpenId === b.dataset.approve ? null : b.dataset.approve;
+      paintAdmin();
+    });
+    list.querySelectorAll('[data-reject]').forEach(b => b.onclick = async () => {
+      try {
+        await api('/api/admin/requests/' + b.dataset.reject, { method: 'POST', body: { action: 'tolak' } });
+        toast('Permintaan ditolak.');
+        adminData = await api('/api/admin/overview'); paintAdmin();
+      } catch (ex) { toast(ex.message, true); }
+    });
+    const form = document.getElementById('approve-form');
+    if (form) form.onsubmit = async e => {
+      e.preventDefault();
+      const err = document.getElementById('approve-error');
+      err.classList.remove('show');
+      try {
+        await api('/api/admin/requests/' + approveOpenId, { method: 'POST', body: {
+          action: 'setujui',
+          username: document.getElementById('ap-username').value,
+          password: document.getElementById('ap-password').value,
+          durationValue: document.getElementById('ap-value').value,
+          durationUnit: document.getElementById('ap-unit').value,
+        }});
+        approveOpenId = null;
+        toast('Akun member dibuat dari permintaan akses.');
+        adminData = await api('/api/admin/overview'); paintAdmin();
+      } catch (ex) { err.textContent = ex.message; err.classList.add('show'); }
+    };
+  }
+}
+function paintAdminCountdowns() {
+  document.querySelectorAll('[data-remain]').forEach(el => {
+    el.textContent = fmtRemaining(Number(el.dataset.remain) - serverNow());
+  });
+}
+
+function openEditDuration(username) {
+  const m = adminData.members.find(x => x.username === username);
+  const root = document.getElementById('modal-root');
+  let mode = 'atur';
+  root.innerHTML = `
+  <div class="modal-back" id="modal-back">
+    <form class="card modal" id="edit-form">
+      <h2>${icon('clock')}Durasi ${esc(username)}</h2>
+      <p class="sub">Sisa sekarang: <b>${m ? fmtRemaining(m.expiresAt - serverNow()) : '—'}</b>${m ? ' (berakhir ' + fmtDate(m.expiresAt) + ')' : ''}.</p>
+      <div class="seg" role="tablist">
+        <button type="button" data-mode="atur" class="active">Atur Ulang</button>
+        <button type="button" data-mode="tambah">Tambah Durasi</button>
+      </div>
+      <div class="form-error" id="edit-error"></div>
+      ${durationFields('ed')}
+      <div class="field"><label>Password baru (kosongkan kalau tidak diganti)</label>
+        <input id="ed-password" placeholder="Password baru member"></div>
+      <button class="btn primary" type="submit">${icon('check')}Simpan Perubahan</button>
+      <button class="btn ghost" type="button" id="edit-cancel" style="margin-top:9px">Batal</button>
+    </form>
+  </div>`;
+  root.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => {
+    mode = b.dataset.mode;
+    root.querySelectorAll('[data-mode]').forEach(x => x.classList.toggle('active', x === b));
+  });
+  const close = () => { root.innerHTML = ''; };
+  document.getElementById('edit-cancel').onclick = close;
+  document.getElementById('modal-back').onclick = e => { if (e.target.id === 'modal-back') close(); };
+  document.getElementById('edit-form').onsubmit = async e => {
+    e.preventDefault();
+    const err = document.getElementById('edit-error');
+    err.classList.remove('show');
+    const body = {
+      mode,
+      durationValue: document.getElementById('ed-value').value,
+      durationUnit: document.getElementById('ed-unit').value,
+    };
+    const pw = document.getElementById('ed-password').value;
+    if (pw) body.password = pw;
+    try {
+      await api('/api/admin/members/' + encodeURIComponent(username), { method: 'PATCH', body });
+      close();
+      toast('Durasi ' + username + ' diperbarui.');
+      adminData = await api('/api/admin/overview'); paintAdmin();
+    } catch (ex) { err.textContent = ex.message; err.classList.add('show'); }
+  };
+}
+
+// ---------- render utama ----------
+function render() {
+  document.body.classList.toggle('no-topbar', !me && (view === 'landing' || view === 'request'));
+  renderNav();
+  if (view === 'request') return renderRequest();
+  if (view === 'member' && me?.role === 'member') return renderMember();
+  if (view === 'admin' && me?.role === 'admin') return renderAdmin();
+  view = 'landing';
+  renderLanding();
+}
+document.querySelectorAll('[data-nav]').forEach(a => a.onclick = e => { e.preventDefault(); go(a.dataset.nav); });
+
+(async () => {
+  try {
+    me = await api('/api/me');
+    view = me.role === 'admin' ? 'admin' : 'member';
+  } catch { me = null; view = 'landing'; }
+  render();
+})();

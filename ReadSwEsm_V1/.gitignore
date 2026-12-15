@@ -1,0 +1,50 @@
+dist
+.DS_Store
+server/public
+vite.config.ts.*
+*.tar.gz
+.upm
+tmp/
+bin/
+.local
+.cache
+.cache/
+.config
+data
+index.d.ts
+
+# Force-include .replit
+!.replit
+
+# File tidak perlu di-push
+test_preview.pdf
+zipFile.zip
+*.zip
+*.pdf
+
+# Folder asset AI Replit — jangan di-push ke GitHub
+attached_assets/
+
+
+
+.token
+.token.secret
+.repo.last
+.autopr
+.ruleset_*.ok
+.push_shortcut_history.txt
+
+# node_modules — exclude semua (install ulang via npm install)
+node_modules/
+
+# Variant environment tetap lokal; root .env dipakai untuk backup konfigurasi bot.
+.env.*
+!/.env
+!.env.example
+
+# PM2 logs — jangan di-push ke git
+logs/*.log
+!logs/.gitkeep
+
+# Cookies YouTube (berisi session login!) — JANGAN PERNAH di-push ke repo publik
+cookies.txt

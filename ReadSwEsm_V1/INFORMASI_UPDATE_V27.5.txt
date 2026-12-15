@@ -1,0 +1,366 @@
+📜 *ReadSwDika*
+🔰 *Base Script:* `Dika Ardnt`
+🛠️ *Recode By:* `Bang Wily`
+
+📢 *INFORMASI RILIS*
+_📅 Jumat, 23 Oktober 2026_
+━━━━━━━━━━━━━━━━━━━━━━
+🤖 *WILY BOT* — `V27.5`
+✨ *13 Fitur Baru*
+🐛 *21 Fix Bug*
+🛠️ *5 Fix Error*
+🚀 *18 Perubahan*
+⚠️ *1 Hapus Fitur*
+━━━━━━━━━━━━━━━━━━━━━━
+✨ *FITUR BARU*
+━━━━━━━━━━━━━━━━━━━━━━
+1. *.iqc — iPhone Quoted Chat*
+   • Ketik `.iqc <teks>` → langsung jadi gambar screenshot ala iPhone.
+   • `.iqc` tanpa teks → ambil pesan terakhir di chat (teks/sticker) atau quote acak.
+   • Reply pesan teks/sticker lalu `.iqc` → screenshot dari pesan itu.
+   • Pakai library `iqc-canvas` (Hann Universe): bar reaksi emoji warna, menu Beri Bintang/Balas/Teruskan/Salin.
+> _Hasil: screenshot chat ala iPhone langsung dari bot, akurat._
+
+2. *.stickerai — Sticker dari Prompt AI*
+   • Ketik `.stickerai <prompt>` → bot buat gambar AI (model flux via Pollinations, tanpa API key) lalu otomatis jadi sticker die-cut gaya chibi/anime.
+   • Alias: `.aisticker`, `.aistiker`, `.stikerai`. Brand pack/author mengikuti `config.json` seperti `.sticker`.
+   • Prompt dibungkus blok negatif eksplisit (tanpa teks/logo/watermark/tangan) + gambar di-crop tengah 86% sebelum konversi — hasil bersih dari teks acak & watermark palsu yang kadang digambar model.
+   • Reaksi proses ⏳/✅/❌ seperti `.sticker`, timeout generate 120 detik + retry 1x dengan seed baru bila gagal.
+> _Hasil: sticker AI custom dari teks prompt, bersih dan siap pakai._
+
+3. *.animasu jadwal — Jadwal Rilis Per Hari & Seminggu*
+   • Perintah baru `.animasu jadwal` — jadwal rilis seminggu penuh (Senin–Minggu, 74 anime) dalam 1 pesan, hari ini ditandai 👈 *HARI INI* + tanggal, antar hari dipisah garis simple.
+   • `.animasu jadwal <hari>` — jadwal 1 hari (senin–minggu; `jumat` tanpa apostrof diterima; hari tak dikenal langsung dibalas daftar hari tanpa fetch).
+   • Sumber realtime dari animasu.love/jadwal (fetch segar tiap panggil); pesan 1 hari maks 1000 karakter, pesan seminggu maks 4000 karakter (bila data membesar, otomatis jadi ringkasan hitungan per hari).
+   • Tanpa jam rilis & badge kartu (tidak terverifikasi dari halaman); section "Update Acak" tidak masuk hari manapun.
+> _Hasil: cek jadwal rilis anime harian & semingguan dari chat, realtime, rapih, 1 pesan._
+
+4. *.buatgc — Buat Grup WhatsApp dari Bot*
+   • `.buatgc Nama | nomor1, nomor2` → bot bikin grup, jadi admin, anggota langsung masuk.
+   • Icon grup selalu acak dari 110 URL anime. Khusus owner.
+> _Hasil: bikin grup WA dari bot dalam 1 perintah._
+
+5. *.listgc — Daftar Grup + Ganti Icon via Reply*
+   • Daftar semua grup realtime: nama, anggota, peran bot (👑/⭐/👤), tanggal dibuat.
+   • Ganti icon: reply `<nomor> | <kode>` atau kirim gambar + reply nomor. Icon 110 URL anime acak.
+   • Format rapih pakai toolkit WA; pesan daftar auto-hapus setelah pilih.
+> _Hasil: kelola & ganti icon semua grup dari 1 pesan._
+
+6. *.notif / .notifuser — Notifikasi Event WhatsApp*
+   • `.notif woi|3` → kirim notifikasi event ke semua anggota grup (maks 500x per perintah).
+   • `.notifuser 62858xxx|woi|5` → notifikasi event ke user tertentu — nomor 62xxx wajib (0858xxx otomatis jadi 62xxx).
+   • Selesai jalan, bot balas ringkasan realtime: jumlah berhasil/gagal, per target, total & durasi — format WA lengkap (tebal, miring, coret, kode, daftar, kutip).
+   • Event dibuat lalu langsung dihapus — yang sampai ke target hanya notifikasinya. Khusus owner, bot utama saja.
+> _Hasil: panggil anggota grup & user pakai notifikasi event._
+
+7. *.readch — Auto-Reaction Postingan Channel*
+   • `.readch on` → fitur NYALA (tersimpan di config.json), habis itu tiap postingan baru di channel yang bot follow langsung di-react otomatis (delay acak 1–20 detik).
+   • `.readch on <link channel>` → nyalain + follow dan daftarin channel itu; `.readch off` → fitur MATI; `.readch list` → status + daftar channel; `.readch test <link postingan> [emoji]` → react sekali buat ngetes.
+   • Emoji channel cuma 6 resmi: 👍 ❤️ 😂 😮 😢 🙏, default acak dari 6 itu tiap postingan. Balasan bot pakai format WA lengkap sesuai konteks (tebal, miring, coret, kode, daftar bernomor/berpoint, kutip). Khusus owner, bot utama saja.
+   • Perbaikan 11 Nov 21:14: link channel berisi invite token, BUKAN JID — JID angka aslinya di-resolve lewat newsletterMetadata('invite', kode) seperti .cekjidch, baru follow/react jalan (sebelumnya ditolak server, bot bengong). `.readch list` nunjukin saluran yang bot ikutin secara realtime (yang didaftarin lewat bot + yang postingannya pernah masuk, nama diambil realtime dari WhatsApp, data tersimpan di config.json). Mode debug baru: `.readch debug on|off` — tiap postingan masuk dikirim detailnya (ID channel + ID pesan + hasil react) ke DM owner dan tercatat di log bot.
+   • Perbaikan 11 Nov 21:29: auto-react HARUS pakai ID ANGKA postingan (ujung link, mis. 175) — ID hex dari m.key.id diterima server tapi tidak nempel di postingan (terbukti: `.readch test` yang pakai ID angka BERHASIL). Hook resolve ID angka dari m.key.server_id, fallback fetch pesan terbaru channel. DM debug kini berisi tipe + isi postingan, dikirim ke chat privat setelah delay acak 1–20 detik.
+   • Tampilan 11 Nov 21:42 (permintaan Wily): DM debug dan balasan `.readch test` dibedakan jadi 2 tampilan rapi — debug berisi Channel + JID + Postingan + Tipe + Isi + Hasil + Alasan + Emoji + Delay + Hari + Tanggal + Waktu, test berisi Channel + JID + Postingan + Emoji + Waktu. Nama channel diambil realtime dari metadata (tidak pernah kosong). Perbaikan 21:50: JID ditulis LENGKAP dengan @newsletter di baris sendiri (sebelumnya cuma angka, tidak akurat). Perbaikan 21:51: judul tampilan debug diganti dari "Debug .readch" jadi "Auto ReactionCh" (permintaan Wily). Perbaikan 21:56: GARIS KOTAK DIHAPUS TOTAL (garis ┌ ═ │ membungkus di layar HP Wily, kotaknya berantakan) — tampilannya sekarang tanpa garis, semua baris pendek maks 33 char biar pas dengan layar. Nama channel diperkuat: coba JID lengkap lalu angka saja + tiap percobaan dicatat ke log bot (21:52 nama TES BOT tidak ke-resolve, penyebabnya masih didiagnosa dari log). Perbaikan 22:03: baris debug di log console dipendekkan + dirapihkan — dari format panjang jadi satu baris pendek: channel → ID angka (sumber) tipe umur → HASIL emoji. Perbaikan 22:05: nama channel ternyata datang sebagai OBJEK dari metadata WhatsApp (bukan string), makanya DM menampilkan "[object Object]" — sekarang diekstrak string di dalamnya (name/text/title), dan JID lengkap dipindah jadi footer di bawah Waktu biar blok field-nya rapih. Perbaikan 22:10 (bukti log): nama channel TIDAK muncul karena meta.name = null dan nama aslinya bersarang di thread_metadata.name sebagai objek — ekstraksi nama sekarang rekursif + nama UTAMA diambil dari pesannya sendiri (m.pushName, realtime tanpa query), cadangan metadata; percobaan JID angka saja dihapus (terbukti selalu GraphQL Bad Request). Posisi dirapihkan sesuai konteks: JID kembali tepat di bawah Channel, Delay dipindah paling akhir (seperti contoh AutoReadStory). Perbaikan 22:45 (perintah Wily "debug hilangknan" + "pindah ke log console"): debug DM ke nomor sendiri DIHAPUS TOTAL (subcommand `.readch debug` + field config ikut dihapus) — info tiap postingan PINDAH ke log konsol sebagai KOTAK rapih ala AutoReadStory (judul, channel, JID, ID postingan, tipe, isi, hasil, alasan, emoji, hari/tanggal/waktu, delay), lebar kotak menyesuaikan baris terpanjang. 2 tampilan kini BERBEDA: balasan WA ("Reaction Terkirim") tetap monospace tanpa garis (biar tidak membungkus di HP), log konsol pakai kotak bergaris.
+> _Hasil: postingan baru di channel langsung dapat reaction otomatis dari bot._
+
+8. *.cfc — Riwayat Grup Custom (CFC-CCH)*
+   • Bikin pesan-pesan yang tampil sebagai *riwayat lama grup* di HP target — pengirim dan jamnya bebas diatur (teks, gambar dari URL, reaksi, plus balasan antar-pesan draft pakai `q<no>`).
+   • `.cfc tambah <nomor> | <teks> [| <menitLalu>] [| q<no>]` → tambah pesan teks; `.cfc gambar <nomor> | <url> [| <caption>]` → tambah gambar; `.cfc reaksi <no> | <emoji> | <nomor>` → reaksi ke pesan draft; `.cfc lihat` / `.cfc hapus <no>` / `.cfc batal` → kelola draft (tersimpan di data/cfc-draft.json, aman dari restart); `.cfc kirim <nomor target>` → kirim draft ke grup ini. `.cfc auto [jumlah] [menitAwal]` → isi draft otomatis (pesan + reaksi acak dari nomor acak, default 5; menitAwal = pesan pertama sekian menit lalu, default 10, contoh `auto 5 1`). Mode langsung (tanpa draft, real-time, tanpa nunggu, tanpa isi menit — cara README): `.cfc kirim <nomor target> | <teks>` → kirim 1 pesan langsung (pengirim anonim; jam otomatis dari waktu join/keluar target yang dicatat bot ke data/cfc-join.json — absen panjang = 1 menit sebelum join, absen sebentar = tengah masa absen, anggota baru = 1 menit sebelum join; kalau join belum tercatat, fallback 1 menit lalu; tambah `| <nomor>` sebelum teks buat pengirim custom, `| <menitLalu>` di akhir cuma buat atur manual). Log kirim kini catat target + jumlah + bundle id + upload + phash + ID pesan di logs/bot.log (`[cfc] kirim MULAI/OK/GAGAL`).
+   • Pengirim bisa nomor `62xxx`/`08xxx`, `bot` (= bot sendiri), atau `0` (= anonim); jam otomatis mulai 10 menit lalu, tiap pesan +1 menit, atau isi angka menit lalu. Target harus anggota grup dan jam pesan harus sebelum dia join (paling gampang: target baru join).
+   • Pakai library `CFC-CCH` v2.0.0 (popioo, single-file Baileys): bundle dibuat lokal lewat socket Baileys, tanpa API — tidak tergantung server pihak ketiga lagi (dulu lewat cch.piox.tech). Khusus owner, bot utama saja, cuma di grup.
+> _Hasil: riwayat grup custom terkirim sebagai bundle history ke target, teruji sim v2 20/20 (lib asli + plugin asli, mock sock, tanpa API) — rakit teks/gambar/reaksi/quote, kirim draft + kirim langsung 1 pesan (pengirim anonim/custom, draft utuh, jam otomatis dari waktu join/keluar: absen panjang → join−60 dtk, absen sebentar → tengah masa absen, belum tercatat → 1 menit lalu, manual tetap menang, dijaga ke creation+60 bila join mepet grup dibuat), draft bersih sesudah kirim draft._
+
+9. *.sticaudio — Audio Sticker (Stiker Bersuara)*
+   • Reply pesan *audio/voice note* lalu ketik `.sticaudio` → bot bikin stiker WebP *statis* yang di dalamnya disisipkan audio, jadi stikernya bersuara saat dibuka di HP. Sengaja statis: stiker animasi + audio TIDAK BISA diputar suaranya di HP (terbukti live 2x: video 29 dtk dan fox zoom 3 dtk sama-sama "Tidak bisa memutar suara stiker", sementara stiker statis + audio jalan) — percobaan animasi zoom sempat dipasang lalu DIBATALKAN dan dikembalikan statis.
+   • Reply *video* (mp4/gif/webp/mov/dll, maks 30 detik) lalu `.sticaudio` → video otomatis jadi *stiker animasi* 512x512 + suara videonya nempel; caption video + `.sticaudio` juga bisa; reply stiker animasi → stiker animasi (tanpa suara). Video tanpa suara tetap jadi stiker animasi biasa.
+   • `.sticaudio <link YouTube>` (Shorts / watch / youtu.be) → bot unduh videonya via yt-dlp lalu jadi *stiker animasi* + suara videonya nempel; reply pesan yang isinya link YouTube lalu `.sticaudio` juga bisa. Video lebih dari 30 detik TIDAK ditolak — dipotong ke 30 detik pertama (maks unduh 5 menit); unduh dicoba 2x karena YouTube kadang gagal sesaat.
+   • Gambar stiker (mode audio): gambar yang dilampirkan bareng perintah dulu, kalau tidak ada pakai *media/menu.jpg* bila ada, kalau tidak ada juga pakai placeholder bawaan (gradien ungu→pink + not musik ♪ + tulisan AUDIO — jelas kelihatan di mode gelap; placeholder lama kotak abu gelap #232323 tidak kelihatan, sudah diganti). Gambar diisi PENUH ke 512x512 (scale cover + crop tengah) supaya stikernya sebesar-besarnya — fit + pad dulu bikin gambar kecil di tengah bila videonya punya bar hitam di dalam frame-nya (Shorts 360x640 ternyata bar hitam atas-bawah di dalam videonya sendiri).
+   • Watermark HANYA di EXIF (metadata pack *Punya* + author *Bang Wily* dari config.json, sama seperti .sticker) — tampil sebagai "Punya • Bang Wily" di bawah stiker saat stiker diketuk. Teks "Bang Wily" yang sempat digambar di gambar stikernya SUDAH DIHAPUS (perintah Wily 24 Nov 17:36 — wm yang benar cuma di script/metadata, bukan tercetak di gambar).
+   • Stiker maks 30 detik (video maupun audio-nya dipotong ke 30 detik pertama bila lebih panjang; video di atas 5 menit ditolak); audio non-Opus di-convert ke Opus OGG 64k/48kHz mono via ffmpeg, gambar di-convert ke WebP statis 512x512 (cover + crop), video di-convert ke WebP animasi (fps 12, maks 500 KB, cover + crop). Keduanya di-upload terenkripsi ala WhatsApp, audio disisipkan ke pesan stiker lewat field proto custom 134 (future-proof body). Sumber: Pastebin iEnz (Baileys Sticker Audio), diadaptasi ke ESM + ctx bot ini.
+> _Hasil: audio sticker terkirim (field 134 terverifikasi live: stiker bersuara jalan di HP), teruji sim 19/19 (plugin asli + ffmpeg asli + yt-dlp asli, mock sock) — stiker 512x512 statis + audio Opus terdekode, upload terenkripsi terdekripsi cocok, passthrough OGG utuh, placeholder baru terang + banyak warna, penolakan tanpa audio/bukan audio/audio kepanjangan jalan, pesan normal tidak ikut kena field 134; EXIF pack "Punya" / author "Bang Wily" terbaca dan TIDAK ada teks watermark di gambar stikernya (dicek piksel + dilihat langsung render fox-nya); stiker isi PENUH terverifikasi (keempat sudut frame video isi gambar, bukan padding transparan; Shorts asli dirender ulang — gambar isi penuh 512x512, dilihat langsung); mode URL YouTube: Shorts qF7oCIQIkL4 dan 4r4sy5coS7s terunduh via yt-dlp lalu jadi stiker animasi 512x512 + suara Opus nempel; video 35 detik dipotong ke 30 detik (webp 30,0 dtk terverifikasi) — dulu ditolak; mode video: MP4 ber-audio → animasi + suara nempel, MP4 tanpa suara/GIF → animasi biasa tanpa relay, video dokumen + caption video jalan; video 29 dtk terverifikasi file-nya valid (stiker 433 KB, 348 frame, 29,0 dtk + audio Opus 301 KB, 29,0 dtk terdekode penuh) — bila di HP tidak bersuara, itu batas client HP untuk stiker animasi + audio, bukan file-nya._
+
+10. *.reacts — Sticker Reaction (Tempel Stiker ke Pesan, alias `.reactstiker`)*
+   • `.reacts` saja → tampilkan info (total stiker pack realtime + cara pakai, format WA lengkap: tebal, miring, coret, kode, daftar bernomor, daftar berpoint, kutip); reply pesan target lalu `.reacts 1` → tempel 1 stiker, `.reacts x15` → tempel 15 stiker sekaligus (maks 15, boleh tulis x15 atau 15 saja) sebagai reaction (messageAssociation associationType 11, mekanisme dari pastebin nixellv2 "sticker reaction"). Alias panjang `.reactstiker` tetap jalan.
+   • `.reacts add` → reply stiker buat daftarin ke pack bot (field url/mediaKey/hash/directPath disimpan di data/reactstiker.json, balasan menyebut total pack realtime); `.reacts list` / `.reacts hapus <no>` buat kelola pack, balasannya juga format WA lengkap + total realtime. Kalau pack kosong, bot menolak tempel dan minta daftarin stiker dulu (stiker Lottie bawaan dari paste sudah kedaluwarsa 23 Okt 2026, jadi tidak dipakai lagi). Owner-only.
+> _Hasil: teruji sim 22/22 (plugin asli, mock sock) + sim addauto 20/20 — alias `.reacts` terdaftar di regex command, tanpa argumen tampil info (total realtime + semua format WA), x1/x15 kirim relay dengan associationType 11 + parentMessageKey benar, add/list/hapus jalan + balasan sebut total, pack kosong ditolak (tanpa centang palsu), non-owner diblokir diam-diam. Fitur `.reacts addauto` (27 Nov 16:25): toggle auto-tambah stiker ke pack — `.reacts addauto` (menu tombol on/off) / `.reacts addauto on` / `.reacts addauto off`; status on/off tersimpan realtime di config.json seksi `reacts.addAuto` {enabled, sejak}, default mati. Bila aktif, stiker apa pun yang dikirim owner (di chat mana pun, grup atau pribadi) langsung masuk pack tanpa `.reacts add` manual, bot membalas konfirmasi (total pack + jenis stiker); stiker duplikat tidak ditambah dua kali; stiker bukan-owner dan jadibot diabaikan. Sistem anti-duplikat (27 Nov 16:34): stiker baru dicek dua lapis — mediaKey sama (referensi sama persis) ATAU fileSha256 sama (isi file sama, upload beda; mediaKey baru tiap upload, jadi hanya bandingkan mediaKey tidak cukup) — bila sama, bot menolak dan memberitahu nomor pack-nya ("sudah ada sebagai stiker #N", plus "isinya sama, upload beda" bila isi yang sama); berlaku di `.reacts add` manual maupun AddAuto. Balasan AddAuto kini di-QUOTE ke stikernya (bukan pesan lepas) supaya kelihatan rapi, fallback kirim langsung bila quote gagal. Perbaikan 27 Nov 15:43: tempel ke pesan kiriman sendiri gagal tampil padahal relay terkirim + balasan centang muncul — akar: parentMessageKey ikut membawa participant, padahal kunci asli Baileys untuk pesan sendiri (fromMe) tidak punya participant, jadi asosiasi tidak ketemu; kunci kini dirapikan (pesan sendiri → fromMe=true tanpa participant; target orang lain tetap bawa participant). Perbaikan 27 Nov 16:04: tempel ke target stiker/video/gambar tetap tidak tampil walau kunci sudah benar — akar: asosiasi tidak membawa `messageIndex` (nomor urut stiker di antara reaksi di pesan yang sama, field yang dikirim client resmi; snippet paste tidak menyebutkannya), jadi client tidak bisa menempatkan reaksinya; kini tiap stiker dikirim dengan messageIndex 0,1,2,... Media pack 4 stiker terverifikasi valid (unduhan HTTP 200 + HMAC mediaKey cocok semua). Tes live Wily pasca-fix: video, gambar, dan voice note JALAN — hanya target stiker yang belum tampil. Perbaikan 27 Nov 16:11: stiker pack ternyata semuanya WebP ANIMASI 512x512 (13/4/15/46 frame, terverifikasi lewat dekripsi mediaKey + baca header WebP), tapi relay selama ini mengirimnya tanpa ukuran dan tanpa penanda animasi; kini tiap stiker dikirim dengan `height`/`width` asli + `isAnimated`, dan `.reacts add` ikut menyimpan ketiganya. Tes live Wily 16:13 (stiker NYENGIR): ukuran+animasi ternyata TIDAK mengubah hasil — target stiker tetap tidak tampil, padahal relay sudah lengkap (kunci + messageIndex + ukuran + animasi + media valid). Kesimpulan: client WhatsApp tidak menampilkan reaksi stiker di pesan stiker — deskripsi resmi fitur selalu mengacu pada bubble pesan ("di bawah pesan", "di sudut bubble", "di sekeliling bubble") dan pesan stiker tidak punya bubble, jadi tidak ada tempat menempelnya. Perbaikan 27 Nov 16:17 (fallback): target pesan stiker kini DIBALAS (quoted) dengan stiker, bukan ditempel — relay tanpa asosiasi, stickerMessage.contextInfo berisi participant + stanzaId + quotedMessage isi parent (bentuk quoted reply Baileys), supaya hasilnya tetap kelihatan tepat di bawah target; balasan bot menyebut jujur "dikirim sebagai balasan", tanpa centang palsu. Catatan: alias `.rs` sempat dibuat 27 Nov 15:23 tapi TIDAK dikenal bot live (bot malah balas saran alias) karena perubahan regex command tidak kepakai hot-reload — baru berlaku sesudah restart bot 15:31; `.rs` dihapus, diganti `.reacts`._
+
+11. *.antisticker — Hapus Stiker Otomatis (mode biasa / audio / semua)*
+   • `.antisticker` saja → menu single-select (Semua stiker / Stiker biasa saja / Stiker audio saja / Nonaktifkan) + status saat ini
+   • `.antisticker on` / `.antisticker off` / `.antisticker semua` / `.antisticker biasa` / `.antisticker audio` → nyalakan/matikan + atur mode, tersimpan realtime di config.json seksi `antisticker` {enabled, mode, sejak}, default mati
+   • HANYA berlaku di grup (bukan private); stiker bot sendiri tidak dihapus
+   • Stiker biasa vs stiker audio dibedakan lewat DUA penanda: (1) field proto custom 134, tempat .sticaudio menyisipkan audio — Baileys tidak mendefinisikan field itu sehingga decoder Baileys membuangnya saat menerima pesan; plugin memasang patch decode (sekali, saat modul di-load) yang memindai byte mentah (jalan wire-format protobuf, tanpa false positive) dan menandai stickerMessage `isAudioSticker` bila field 134 ketemu, tanpa mengubah decode asli; (2) EXIF `sound-sha256` — stiker audio RESMI aplikasi WhatsApp tidak memakai field 134, audionya ditandai lewat EXIF file WebP-nya (istilah `audioStickerMessage` tidak ada di proto Baileys); hook mengunduh media stiker lalu membaca chunk EXIF/XMP-nya (hanya EXIF/XMP, tanpa false positive dari data gambar), dan cek ini hanya jalan bila mode butuh membedakan (audio/biasa) supaya mode 'semua' tetap cepat tanpa unduh
+   • Di grup: hanya bila bot jadi admin (dicek realtime via groupMetadata tiap stiker, fallback cache KV `botadmin/botadmin` + groups.read, pola yang sama seperti antilink)
+   • Log console `[antisticker]` di setiap keputusan (HAPUS / SKIP mode tidak cocok / SKIP bukan admin / SKIP stiker bot sendiri) supaya kelihatan work atau tidak
+> _Hasil: teruji sim 36/36 (plugin asli, mock sock) + sim EXIF 16/16 (parser EXIF sound-sha256 + hook mode audio/biasa/semua + fail-safe unduh gagal) — menu 4 baris + on/off/mode langsung + ganti mode saat ON + hapus sesuai mode (semua/biasa/audio) + grup-only + skip bukan admin / stiker sendiri / jadibot / OFF / teks + callback 4 tombol + round-trip patch decode (stiker + field 134 → penanda true, stiker tanpa field 134 → tanpa penanda, pesan teks utuh) + fallback cache admin + admin via LID + deteksi audio resmi via EXIF (WebP EXIF bawa sound-sha256 → audio, tanpa EXIF / EXIF tanpa kunci / string di data gambar → biasa, tanpa false positive). Teruji live: 14 stiker biasa kehapus di grup (mode semua, bot admin) sesudah restart; hapus stiker audio resmi di mode audio menunggu tes HP._
+
+12. *.buatakun — Buat Akun Muse.ai Otomatis (email → kode invite → OTP)*
+   • Ketik `.buatakun` → panduan lengkap contoh step (format WA penuh: tebal, miring, coret, kode, daftar bernomor/berpoint, kutip), lalu balas email → balas kode invite (contoh: `MOTLQX`) → balas kode OTP 6 digit dari email itu → akun jadi + redeem kode invite jadi 1B token.
+   • `.buatakun <email>` langsung: kode invite tetap ditanya dulu sebelum OTP dikirim; balas `pakai` untuk kode tersimpan, `lewati` untuk tanpa redeem.
+   • Mesin HTTP muse-protocol (fork snowfishgo) + relay Cloudflare Worker (muse.ai menolak proxy VM 403), tanpa browser. Auto-detek email baru vs sudah terdaftar dari jawaban server.
+   • Semua balasan wajib reply (quote) ke pesan pemicu, fallback kirim langsung; pesan-pesan alur (perintah, email/invite/OTP, prompt bot) dihapus otomatis sesudah akun jadi/dibatalkan, pesan hasil akhir dipertahankan. Owner-only.
+> _Hasil: teruji sim alur 12/12 + reply/auto-hapus 10/10 (driver palsu, tanpa OTP sungguhan) + tes live: akun pertama jadi, akun kedua redeem kode invite → 1B token masuk._
+
+13. *.gantiemail — Ganti Email Login Muse.ai (wizard)*
+   • Ketik `.gantiemail` → balas email lama → balas email baru → balas kode login 6 digit (dikirim ke email lama) → balas kode verifikasi 6 digit (dikirim ke email baru).
+   • Bot mengumpulkan data (email + kode) di data/gantiemail/job.json; langkah klik Accounts Center Meta (login, tambah email baru, jadikan default, hapus email lama) dikerjakan dari browser — script bot tidak bisa klik browser.
+   • Guard: email lama hanya dihapus sesudah email baru terverifikasi; email baru sama dengan email lama ditolak; pengirim lain diabaikan. Owner-only.
+> _Hasil: teruji sim wizard 13/13 (tahap, validasi email, tolak email baru = lama, OTP 5 digit tidak maju, pengirim lain diabaikan, status, batal, arg langsung, balasan ber-prefix diabaikan); tes HP menunggu._
+
+━━━━━━━━━━━━━━━━━━━━━━
+🐛 *BUG FIX*
+━━━━━━━━━━━━━━━━━━━━━━
+1. *ANTITAG — Penanganan Mention Massal*
+   • Mendeteksi `@semua` dan mention ke minimal 90% anggota, termasuk payload native Baileys.
+   • Memeriksa identitas PN/LID; pesan hanya dihapus jika pengirim terverifikasi sebagai member biasa dan bot admin.
+> _Hasil: mention massal ditangani akurat tanpa salah menghapus pesan admin._
+
+2. *.hentaidad — Query Handler & Gambar Konfirmasi*
+   • Handler sekarang pakai `query` dari plugin context (sebelumnya parse `m.args`/`m.text` yang tidak reliable).
+   • Download thumbnail sekarang retry 2x + timeout 15 detik (sebelumnya gagal diam-diam → konfirmasi tanpa gambar).
+   • Gambar konfirmasi sekarang pakai gambar asli pertama galeri (cover utuh) — sebelumnya pakai thumbnail listing 400x300 hasil crop situs sehingga kelihatan kepotong.
+> _Hasil: `.hentaidad <judul>` pencarian berfungsi akurat, thumbnail konfirmasi selalu muncul & gambar konfirmasi tampil utuh._
+
+3. *.stickerly/.stickerpack — Paket Blank & Kadang Kekirim Satuan*
+   • Paket terkirim tapi semua sticker tampil blank/abu-abu: file paket sebelumnya di-upload pakai kunci enkripsi media sticker biasa.
+   • Sekarang upload pakai jalur + kunci khusus sticker-pack WhatsApp (`/mms/sticker-pack`), thumbnail paket jalurnya sendiri, plus tray icon 252x252 di dalam paket.
+   • Keyword pendek (mis. `anime`) yang lolos pola ID pack sekarang otomatis fallback ke pencarian (sebelumnya error "tidak ditemukan").
+   • Upload paket juga kadang terputus di tengah jalan (`socket hang up`) dan dulu sekali gagal langsung jatuh ke kirim satuan — sekarang dicoba sampai *3x* (koneksi + kunci upload segar, jeda 2 & 4 detik, timeout upload 60 detik), status percobaan tampil di pesan loading; kirim satuan hanya jaring pengaman terakhir setelah 3x gagal.
+> _Hasil: sticker di dalam paket tampil normal dan paket terkirim utuh sebagai 1 paket, tidak lagi pecah satuan karena gangguan jaringan sesaat._
+
+4. *.animasu — Perbaikan Gambar, Detail & Status*
+   • Gambar pakai URL Photon asli; detail via translate.goog + retry; status/test baca homepage.
+   • Cache diperbaiki (read-then-write); rating kosong dihilangkan; sinopsis Inggris dihapus.
+   • Anti-duplikat: busy-flag per tick + tandai terkirim sebelum kirim (simulasi 8/8).
+   • Label episode 2 digit ("Episode 04", tanpa "/total").
+> _Hasil: gambar, detail & monitor animasu akurat dari sumber live._
+
+5. *.nekopoinotif — Parser & Sinopsis*
+   • Parser listing & detail diperbarui (nk-search-item, paragraf separator).
+   • Sinopsis kini tampil penuh (cap 350 karakter dihapus); bila caption >4000 karakter hanya sinopsis yang dipotong.
+> _Hasil: pencarian nekopoi akurat & sinopsis tampil penuh._
+
+6. *.autosholat — Ejaan Magrib*
+   • Ejaan `magrib` (tanpa h) kini dikenali sebagai Maghrib (sebelumnya jatuh ke Zuhur).
+> _Hasil: ejaan `magrib` dikenali sebagai Maghrib._
+
+7. *.tele — Audio Status Gagal Terkirim*
+   • Status berupa audio selalu gagal terkirim ke Telegram: kode memaksa kirim sebagai voice-note Telegram (wajib OGG/Opus) padahal data dari WhatsApp berupa MP3 → ditolak 400.
+   • Kini dikirim sebagai audio biasa (sendAudio) — entri mime audio yang sebelumnya tidak pernah terpakai kini hidup.
+> _Hasil: backup status audio terkirim normal ke Telegram._
+
+8. *.tt — Pesan Error Menyesatkan saat API Down*
+   • Saat API tikwm down, pesan error selalu "Video mungkin privat atau link tidak valid" — menyesatkan karena link-nya valid, yang rusak server tikwm-nya.
+   • Kini dibedakan: bila API return "Url parsing failed" → pesan "Server TikTok downloader sedang gangguan, coba lagi nanti"; bila link memang invalid → pesan link tidak valid seperti semula.
+> _Hasil: user tahu bedanya server gangguan vs link salah._
+
+9. *.cekauto — Memory Monitor Tampil Nonaktif Padahal Jalan*
+   • Memory Monitor selalu aktif (dinyalakan otomatis di index.js, tanpa flag config) tapi `.cekauto` membacanya dari `config.json` yang tidak punya field itu → selalu tampil 🔴 Nonaktif, menyesatkan.
+   • Kini dibaca dari status runtime asli (`global.memoryMonitor`) — tampil 🟢 bila monitor benar jalan, 🔴 bila memang mati.
+> _Hasil: status Memory Monitor di `.cekauto` akurat sesuai kondisi nyata._
+
+10. *.play — Waveform Voice Note Tidak Sesuai Gelombang Musik*
+   • Waveform VN dihitung pakai RMS (rata-rata daya) yang bikin visual flat/tidak mencerminkan dinamika lagu.
+   • Kini pakai PEAK (nilai absolut maksimum tiap segmen) — sesuai visual "gelombang" asli seperti DAW & WhatsApp.
+> _Hasil: waveform voice note `.play` akurat mengikuti keras-pelan musik._
+
+11. *Hot-Reload — 4 File SEMUA_FITUR Belum Terdaftar*
+   • Audit 4 Nov: 4 file di SEMUA_FITUR ternyata tidak di-watch hot-reload — `buatgc.js`, `savekontak.js`, `viewonce2.js`, `musikai.js` (cuma di-load via pluginLoader tanpa cache-busting).
+   • Akibatnya edit ke 4 file itu tidak live sampai bot di-restart — sekarang keempatnya sudah didaftarkan ke watcher hot-reload + bot di-restart agar watcher baru aktif.
+   • Status akhir: 146 file ter-cover — 132 di-watch, 13 memang disengaja butuh restart (static import), 1 via importLazy.
+> _Hasil: edit semua file SEMUA_FITUR kini langsung live tanpa restart (kecuali yang memang butuh restart)._
+
+12. *.alqanimenotif — Judul Terpotong & Notif Gagal Diam-Diam*
+   • Judul kadang terkirim kepotong (`[Kanojo no Tomodachi Uncen`): Jina reader memotong markdown tepat di tengah baris H1 — fetch "sukses" tanpa error sehingga retry lama tidak kepicu.
+   • Kini ada validasi kelengkapan: judul terpotong → fetch diulang 2x; masih terpotong → pakai judul lengkap dari card homepage. Judul berupa link markdown juga dibersihkan.
+   • Fetch detail yang gagal total kini dicoba ulang tiap tick 30 menit; bila tetap gagal → dikirim notif minimal (judul + link) alih-alih hilang diam-diam.
+   • Tampilan: header "Info Anime" hanya muncul bila ada isinya; baris "Episode Baru" yang dobel dengan "Episode 05" dihapus.
+> _Hasil: notif .alqanimenotif selalu terkirim dengan judul utuh — tidak ada lagi judul kepotong atau episode yang hilang tanpa kabar._
+
+13. *.rvo/.rvo2 — REWRITE ESM (17 Nov): "No valid media URL or directPath present in message"*
+   • Ditulis ulang penuh sebagai ESM murni (export/import, tanpa require/module.exports) — .rvo tadinya SUDAH ESM, jadi format modul bukan penyebab gagal.
+   • Salinan quote WhatsApp untuk view-once TIDAK membawa url/directPath, jadi download dari salinan itu selalu gagal kecuali media masih tersimpan di cache.
+   • Plugin lama menimpa media asli lengkap (m.quoted) dengan salinan strip itu — sekarang download pakai media asli bila masih ada (60 detik di cache pesan bot).
+   • Bila tidak ada kunci unduh di mana pun: re-upload langsung (tanpa coba download sia-sia) bila ada mediaKey, batas 60 detik.
+   • Bila media asli cuma punya thumbnailDirectPath (tanpa url), thumbnail itu yang dipakai — tetap kebuka walau resolusi kecil.
+   • Pembungkus viewOnceMessageV2Lid kini dikenali (defensif); diagnosa live [RVO-DIAG] diperkaya (tipe media + kunci pesan asli).
+   • Bila tidak ada kunci apa pun: balasan JUJUR — bot tidak menyimpan medianya (pesan masuk saat offline, atau WhatsApp hanya mengirim placeholder ke perangkat tertaut bot yang web-class) + solusi (.aturbrowser v11 lalu restart/pairing ulang, atau balas VO baru selagi bot online).
+   • BUKTI LIVE: diagnosa [RVO-DIAG] dari tes Wily menunjukkan pesan asli yang dipegang bot TIDAK punya kunci media sama sekali (url/path/thumbnail/mediaKey semua kosong) — bot hanya menerima placeholder, bukan medianya.
+   • Batas: salinan quote tanpa mediaKey + cache kosong tetap tidak bisa diselamatkan — re-upload tidak bisa diminta.
+> _Hasil: .rvo/.rvo2 versi ESM baru sudah live; bila VO tetap gagal, penyebabnya di perangkat tertaut bot (web) — bukan di plugin._
+
+14. *.ytmp4 — Shorts Vertikal Gagal Download ("Requested format is not available")*
+   • Penyebab: video Shorts itu 360x640 (vertikal) — `height`-nya 640, jadi selector `best[height<=360]` tidak cocok; sementara format video+audio terpisah tidak ada URL-nya karena eksperimen SABR-only YouTube di client android. yt-dlp menolak padahal format gabungan 18 (360p) tersedia.
+   • Fix: selector format ditambah fallback `/best` di ujungnya — `bestvideo[height<=360]+bestaudio/best[height<=360]/best` — video normal tetap pakai jalur 360p seperti biasa, Shorts jatuh ke format gabungan yang tersedia.
+> _Hasil: .ytmp4 Shorts https://youtube.com/shorts/qF7oCIQIkL4 terunduh (format 18, 360x640, 10,2 dtk, 297 KB) — terverifikasi langsung via yt-dlp di VM._
+
+15. *Fitur Alias ("Maksudmu...?") Merespon Bukan Owner di Grup*
+   • Penyebab: saat command salah ketik, inject.js membuat `_fuzzyInfo = { typed, matches }` TANPA field `matched`, sehingga `m.command` jadi `undefined`; guard self-mode bot utama (`if (m.command && !m.isRealOwner) return`) tidak menangkapnya, dan blok alias sendiri tidak punya cek owner — siapa pun yang typo di grup dapat balasan saran.
+   • Fix: blok alias di message.js kini digate seperti command — bot utama hanya `isRealOwner`, jadibot hanya `isOwner`/pemilik sesi; bukan owner langsung di-return tanpa balasan.
+> _Hasil: `.tiktok` dari non-owner tidak lagi dibalas alias; owner tetap dapat saran. Terverifikasi sim 8/8 (kode asli pluginLoader + cmdalias): saran `.tiktok` sama persis dengan kasus live (twitter/listbot/tminbox 43%, stikerpack 40%), akar bug terbukti, gate lolos untuk owner & pemilik sesi jadibot._
+
+16. *Tombol .animgif / .tts / .animquote Bisa Ditekan Bukan-Owner di Grup (bug yang sama dengan alias)*
+   • Penyebab: ketiga tombol itu diproses sesudah guard owner (pesan tap tidak punya command), dan pending-nya tidak mencatat siapa peminta — `.animgif`/`.tts` pakai token acak, `.animquote` pakai ID tombol tetap + kunci chat — jadi siapa pun di grup bisa menekan tombolnya dan bot merespon ke bukan-owner.
+   • Fix: pending entry kini menyimpan `peminta` (pengirim yang menjalankan command); callback return false diam-diam bila penekan bukan peminta. Pola yang sama dengan gate alias.
+> _Hasil: bukan-owner menekan tombol format .animgif → bot diam total (0 pesan); owner menekan tombol yang sama → video MP4 terkirim. Terverifikasi sim 8/8 (kode asli + Tenor API asli): gate tercatat di ketiga file, logika gate benar, end-to-end .animgif jalan. Handler lain sudah dicek satu-satu dan AMAN (setbrowser, wilyai, semua callback notif, listgc, cekauto, dan semua pending choice sudah owner-only atau kunci-pengirim; antitagsw/antilink/doujinnotif memang sengaja mengizinkan admin grup — itu desain, bukan bug)._
+
+17. *.sticaudio — Mode URL: Suara vs Gerakan Tidak Realtime (Kelihatan Delay)*
+   • Penyebab: BUKAN timing-nya yang miring — diukur di Shorts 4r4sy5coS7s (15 dtk): offset beep vs kilat 0,00–0,01 dtk, durasi WebP 14,83 vs Opus 14,89 dtk, onset suara sama persis (0,10 dtk). Yang rusak frame rate-nya: video panjang/sibuk yang dipaksa 512px jatuh ke 6 fps (tiap frame diam 167ms) supaya muat 500 KB — gerakan patah-patah, kelihatan ketinggalan dari suara yang mengalir terus.
+   • Fix: tangga kompresi baru di prosesVideo — utamakan fps daripada resolusi: 12fps 512px → 12fps 384px → 9fps 384px → 9fps 320px → 6fps 320px (paling akhir). Video pendek/sederhana tetap 512px 12fps seperti biasa.
+   • Balasan kini menyebut fps stikernya (mis. "9 fps"); entri hotReload `voCache` yang tertinggal dari penghapusan .rvo juga dibersihkan (sebelumnya tiap restart log "1 gagal").
+> _Hasil: Shorts 15 dtk yang sama kini 9 fps (109 frame, dulu 74 frame 6 fps) dengan ukuran tetap ≤500 KB; suara vs gerakan sinkron. Terverifikasi sim 6/6 (video sintetis beep+kilat + file nyata Shorts) + sim .sticaudio 19/19._
+
+18. *.readsw — Status Tidak Masuk Sama Sekali (Zombie Sejak 1 Des 07:15)*
+   • Penyebab: WA mengubah cara kirim status — kini sebagai node tag "status" (from=status@broadcast, isi terenkripsi skmsg/pkmsg), bukan lagi tag "message". Baileys 7.0.0 tidak punya handler CB:status (hanya CB:message), jadi 50 frame status yang masuk soket 12:15–12:18 semuanya tercatat "unhandled" dan dibuang sebelum didekripsi — config ON, handler utuh, tapi 0 status sampai. Bukan karena code ketinggalan: riset GitHub membuktikan tidak ada code readsw Node yang lebih baru, code kita malah superset repo asli.
+   • Fix: di index.js sesudah makeWASocket, node status diteruskan ke handler pesan Baileys sendiri: hisoka.ws.on('CB:status', node => hisoka.ws.emit('CB:message', node)) — handler itu tidak peduli tag, jadi status didekripsi + upsert seperti pesan biasa. Ditambah debug log .readsw (src/helper/swDebug.js + 8 titik di event.js, tulis data/sw-debug.log: MASUK/TERDETEKSI/SUCCESS/SKIP) dan shouldSyncHistoryMessage: () => true (kembalikan sync history FULL ala Baileys rc.6).
+> _Hasil: 11 status pertama terbaca + direaksi dalam 40 detik sesudah restart (Hen V2 x6, STCZZ, yae, saepulfariz, Liam), lalu berlanjut normal (19 SUCCESS s/d 12:28). Terverifikasi sim 12/12 (routing loop emit-key asli socket.js + node status asli dari frame live + regresi pesan biasa tetap 1x) + tes live._
+
+19. *.nekopoinotif — Notif Gagal Massal karena Fetch Tanpa Retry*
+   • Penyebab: perintah `.nekopoinotif on` sebenarnya sehat, tapi fetch nekopoi.care gagal massal (591 gagal vs 90 sukses: Jina 429 rate-limit, REST timeout, proxy ECONNREFUSED) sehingga notif tidak pernah terkirim.
+   • Fix: fetch di SEMUA_FITUR/anime/nekopoi.js kini retry + backoff (REST 10 dtk + 1 retry, direct 2x, Jina 3x, 429 jeda 10 dtk).
+> _Hasil: teruji sim on 5/5 + tombol asli 3/3 + fetch 4/4 dua kali + retry fault-injection 3/3; tes HP sesudah fix menunggu._
+
+20. *.play / .ytmp3 / .ytmp4 — Gagal Download ("No video formats found!")*
+   • Penyebab: yt-dlp lama 2026.10.26 kena eksperimen SABR-only YouTube — format client android disembunyikan ("missing a URL", issue yt-dlp#12482), jadi tidak ada format yang bisa diunduh dan ketiga perintah gagal serentak, padahal client bawaan yt-dlp masih mendapat daftar format.
+   • Fix: yt-dlp diperbarui ke 2026.12.06 (rilis GitHub 6 Des 2026) dan semua jalur YouTube kini punya fallback client bawaan — bila android ditolak atau formatnya disembunyikan ("No video formats" / "Requested format is not available"), percobaan diulang sekali tanpa player_client; selector `.play` video ditambah `/best` di ujungnya supaya Shorts vertikal tetap dapat format gabungan.
+> _Hasil: sim handler asli mode URL 6/6 PASS sesudah fix — .play video MP4 545.601 byte + voice note ogg/opus 115.059 byte, .ytmp3 MP3 120.621 byte, .ytmp4 MP4 545.601 byte; tes HP render tombol .play + upload media WA menunggu._
+
+21. *.fb — Lambat ~70 Detik (Terasa Tidak Work untuk Harian)*
+   • Penyebab: scraper lama menunggu jalur paling lambat (alwayscodex timeout 20 dtk) sebelum memilih hasil, lalu sesudah media dapat, rantai AI yang key-nya sudah 401 tetap retry puluhan detik sebelum caption fallback dipakai — total 58,7–69,8 dtk untuk satu reel.
+   • Fix: empat jalur kini di-race paralel — extractor Facebook yt-dlp 2026.12.06 (jalur baru, HD diutamakan) + alwayscodex + archive + chrome_ua — hasil HD pertama yang medianya valid (cek magic bytes) langsung dipakai, timeout tiap scraper dipangkas ke 12 dtk; key Gemini diprobe sekali (0,7 dtk) dan bila 401 AI dilewati langsung ke caption metadata, jadi bila key diganti yang valid AI jalan lagi otomatis.
+> _Hasil: sim handler asli 3/3 PASS — reel yang sama 58,7 → 6,9 dtk (diulang 6,5 dtk, MP4 HD 2.124.037 byte), URL /videos/ 8,2 dtk (MP4 HD 22.584.903 byte), URL tidak valid error jujur 12,0 dtk tanpa hang; video private/perlu login tetap tidak bisa, tes HP upload media menunggu._
+
+━━━━━━━━━━━━━━━━━━━━━━
+🛠️ *FIX ERROR*
+━━━━━━━━━━━━━━━━━━━━━━
+1. *.animasu — Balasan "undefined" di .animasu on*
+   • Koma hilang di handler antara teks konfirmasi dan array tombol sehingga balasan jadi "undefined" — koma ditambah, tombol konfirmasi kini punya handler & dispatch (sebelumnya tombol mati).
+> _Hasil: `.animasu on` membalas konfirmasi + tombol yang berfungsi._
+
+2. *.nekopoinotif — Error 403 & Thumbnail Hilang*
+   • Transport listing/detail pindah ke Jina (direct diblokir Cloudflare 403; translate ditolak karena situs ori Indonesia).
+   • Thumbnail kini lewat Photon CDN (i0.wp.com, CDN yang sama dipakai animasu) — sebelumnya thumbnail langsung dari nekopoi.care yang diblokir Cloudflare sehingga tidak tampil; bila gambar gagal, notif tetap terkirim sebagai teks.
+   • Fetch kini retry + backoff (3 Des): sebelumnya sekali gagal langsung "❌ Gagal" di `.nekopoinotif test` dan scheduler menit itu skip diam-diam — log 591 gagal vs 90 sukses (Jina 429 rate-limit, REST API timeout 30 dtk, proxy ECONNREFUSED). Kini REST timeout 30→10 dtk + retry 1x, direct 2x, Jina 3x (429 jeda 10 dtk).
+> _Hasil: `.nekopoinotif test` & notif nekopoi terkirim lengkap dengan thumbnail; fetch gagal-sementara kini pulih sendiri (sim retry 3/3 + fetch 4/4, scheduler pasca-restart 0 gagal fetch)._
+
+3. *.autosholat — Test Error (Jadwal & Audio)*
+   • Jadwal sholat kini retry 3x (sebelumnya sekali stall >12 detik langsung "Gagal test").
+   • Audio adzan kini divalidasi dulu (MP3 asli, bukan halaman HTML blokir) + retry 3x + sumber cadangan Wikimedia Commons + cache lokal — sebelumnya halaman HTML 194 byte dilempar ke ffmpeg sehingga voice note gagal ("Failed to find two consecutive MPEG audio frames").
+> _Hasil: `.autosholat test` terkirim utuh (gambar + voice note adzan) untuk semua waktu sholat._
+
+4. *.play / .ytmp3 / .ytmp4 — Gagal Download ("Sign in to confirm you're not a bot")*
+   • Penyebab ganda: (1) proxy server intercept TLS → yt-dlp gagal verifikasi SSL; (2) YouTube memblokir player client web tanpa login.
+   • Fix: semua perintah yt-dlp (6 titik) kini pakai `--no-check-certificate` + `--extractor-args "youtube:player_client=android"` — audio & video kembali terdownload normal.
+   • Fix lanjutan (31 Okt): error `Preprocessing: Conversion failed!` — penyebabnya `--convert-thumbnails jpg` (postprocessor yt-dlp) gagal dan menggagalkan SELURUH download. Thumbnail kini diambil terpisah via `i.ytimg.com` (tak bisa gagalkan video).
+   • Catatan: `play-cmd.js` di-import statis oleh message.js sehingga fix baru live setelah restart bot (hot-reload tidak menembus cache ESM statis).
+> _Hasil: `.play`, `.ytmp3`, `.ytmp4` kembali mengunduh audio/video YouTube dengan normal._
+
+5. *Koneksi Bot — Error 405 (Soket Ditutup WA Terus-Menerus)*
+   • Penyebab: bot mengambil versi WA Web dari repo Baileys (fetchLatestBaileysVersion) — Baileys 7.0.0-rc14 terakhir rilis Juli 2026, versinya mentok 2.3000.1043857760 dan mengklaim isLatest true, padahal WA Web live sudah 2.3000.10566xxxxx; WA menolak versi basi dan menutup soket dengan 405, restart pun mengambil versi basi yang sama sehingga loop tidak pernah sembuh.
+   • Fix: versi kini diambil langsung dari web.whatsapp.com/sw.js (fetchLatestWaWebVersion) tiap connect, repo Baileys hanya cadangan, dan hanya dipakai bila lebih baru dari versi bawaan; versi terakhir disimpan di data/wa-version.json sebagai cadangan; bila semua fetch gagal bot tidak start dengan versi basi (error jelas, bukan loop 405 buta).
+   • Perubahan 2 Des: WaWeb DIHAPUS TOTAL atas perintah owner — satu-satunya sumber live kini repo Baileys (src/helper/waVersion.js); gate perbandingan diperbaiki `>` → `>=` karena konstanta bawaan Baileys 7.0.0 (1056491763) sama persis dengan versi repo sehingga versi sah sempat ditolak dan bot FATAL-loop. Issue #2943 di repo Baileys resmi DITUTUP (fix upstream PR #2939: bump konstanta ke 1056491763, rilis v7.0.0) — tapi itu bump mingguan, bukan perbaikan struktural, jadi gate >= + file tersimpan + FATAL tetap jadi pengaman.
+> _Hasil: soket ESTABLISHED tanpa 405, pairing sukses, bot ONLINE 315 commands._
+
+━━━━━━━━━━━━━━━━━━━━━━
+🚀 *PERUBAHAN*
+━━━━━━━━━━━━━━━━━━━━━━
+1. *Migrasi Source JavaScript ke ESM*
+   • Source bot menggunakan ES module (`import`/`export`) dengan mode `type: module`.
+   • Validasi module menggunakan pemeriksaan import ESM.
+> _Hasil: source JavaScript bot konsisten menggunakan ESM._
+
+2. *ANTITAG — Penyempurnaan Fitur*
+   • Perintah, status ON/OFF, dan balasan dibuat lebih jelas; menu lama milik bot dibersihkan setelah diverifikasi.
+   • Mode debug menampilkan detail deteksi; balasan menyebut hasil penghapusan hanya jika berhasil.
+> _Hasil: kontrol dan informasi AntiTag lebih ringkas serta akurat._
+
+3. *ENV — Backup Konfigurasi Bot via GitHub*
+   • `push.sh` mempertahankan konfigurasi bot saat menyiapkan file untuk upload.
+> _Hasil: konfigurasi dapat ikut dicadangkan bersama source code._
+
+4. *.hentaidad — Kartu Hasil Berhasil/Gagal*
+   • Kartu hasil sekarang selalu tampilkan `✅ Berhasil`, `❌ Gagal`, `📊 Total` bila ada gambar yang gagal didownload.
+> _Hasil: statistik pengiriman lebih jelas._
+
+5. *Menu Utama — Entry .iqc*
+   • `.iqc` ditambahkan ke menu utama bagian PESAN & STICKER.
+> _Hasil: fitur .iqc mudah ditemukan._
+
+6. *.stickerly/.stickerpack — Pencarian Realtime*
+   • Cari sticker realtime: `.stickerly <keyword>` → pilih paket → jadi sticker.
+   • Info lengkap: nama, kreator, jumlah sticker per paket.
+> _Hasil: cari & pasang sticker pack langsung dari bot._
+
+7. *.fb / .ig / .tt — Caption Full AI (Gemini API Resmi)*
+   • Vision & caption sekarang memakai *Gemini API resmi* — API key disimpan di `config.json` (`"geminiApiKey"`), dibaca segar tiap panggilan sehingga ganti key langsung berlaku tanpa restart. Jalur lama (scraper) menjadi fallback.
+   • Analisis konten naik kelas: bukan cuma thumbnail — bot mengunduh video (maks 45MB) dan menganalisis *5 frame* dari awal sampai akhir video, jadi caption menggambarkan isi video yang sebenarnya.
+   • Sebelumnya jalur vision lama mati diam-diam (auth scraper kedaluwarsa) sehingga caption hanya dari metadata + formatting kadang rusak — sekarang caption full AI dengan formatting WhatsApp native yang bersih.
+> _Hasil: caption `.fb`, `.ig`, `.tt` akurat sesuai isi video, bukan tebakan dari sampul._
+
+8. *.animasu — Monitor Update, Status Rapih & Format Baru*
+   • Notifikasi update 1 pesan lengkap per anime; format native WA (tanpa garis kotak).
+   • `.animasu status` = daftar grup saja; `.animasu jadwal` = seminggu 1 pesan.
+> _Hasil: notif anime rapih & akurat._
+
+9. *Menu Utama & Struktur Fitur Grup — Tampilan Rapih*
+   • Menu utama (`.menu` bot utama) & menu jadibot (`.menu` sesi jadibot) kini tanpa garis kotak/pohon/bingkai — diganti garis simple, section dinomori, tiap kategori tepat 1 section.
+   • Formatting WhatsApp native sesuai konteks: judul/label tebal, meta miring, perintah kode, perintah daftar berpoint, footer kutip.
+   • Folder fitur grup dirapikan: `antidel/`, `antilink/`, `antitag/`, `antitagsw/` dilebur ke `group/` (plus `welcomeCard.js` dari `system/`), tag keempat plugin anti diubah jadi `group`, import silang & referensi path diperbarui — menu utama kini 15 section (dari 19) dengan 1 section FITUR GRUP.
+   • Isi tidak berubah: menu utama tetap 166 plugin / 306 command (0 hilang), menu jadibot tetap 68 baris / 52 perintah / total 44.
+> _Hasil: menu & struktur folder rapih, enak dilihat, tanpa fitur hilang._
+
+10. *.autosholat — Pesan Rapih*
+   • Notifikasi 1 gambar + caption rapih (tanpa nama kota); tombol owner wa.me.
+   • Quote per waktu sholat; khusus Jumat tampil "Sholat Jumat".
+> _Hasil: pengingat sholat simple & menyentuh._
+
+11. *.tele — Backup Media Telegram*
+   • Setup pintar: `.tele on` kasih step sesuai yang kurang (token/chat ID); validasi realtime ke API.
+   • `.tele test` tes teks + media; caption rapih + sapaan waktu realtime (pagi/siang/sore/malam).
+   • AUTO-OFF cerdas: 401/chat not found → mati otomatis + DM owner; network/429 tidak.
+> _Hasil: backup ke Telegram terpantau akurat._
+
+12. *.nekopoinotif — Menu Single-Select*
+   • Menu 3 section: 🎌 Genre (toggle + Aktifkan/Matikan Semua), 👥 Grup (toggle langsung), 🛠️ Lainnya.
+   • Kategori global; thumbnail via Photon; tiap aksi respon menu fresh.
+> _Hasil: atur notif nekopoi tinggal tap._
+
+13. *.play — 1 Tombol, Video + Voice Note*
+   • 1 tombol `📥 Download Video + VN` → video MP4 + VN asli WhatsApp (waveform 64 titik).
+   • Pesan tombol & loading auto-hapus setelah terkirim.
+> _Hasil: download YouTube simple 1 tap._
+
+14. *.alqanimenotif — Tampilan Notifikasi Dirapikan*
+   • Pesan notifikasi tak lagi menampilkan nama "ALQANIME" di header (`RILISAN BARU!`, `EPISODE BARU!`, `BATCH RELEASE!`, `MOVIE BARU!`/`OVA BARU!`, `LAGI HANGAT!`).
+   • Baris `🔗 Source : alqanime.net` dihapus dari semua notifikasi — tampilan lebih bersih.
+   • Link `▶️ Tonton` tetap ada seperti semula.
+   • Notif minimal (fetch detail gagal sehingga info/sinopsis/download kosong) tidak lagi mencetak dua garis pemisah berurutan dan baris kosong nyasar — caption dirapikan otomatis, tampilan penuh tidak berubah.
+> _Hasil: notifikasi .alqanimenotif lebih rapi tanpa branding, baris source, dan garis ganda saat datanya kosong._
+
+15. *.play/.ytmp3/.ytmp4 — Anti "Sign in to confirm you're not a bot"*
+   • Fallback otomatis 3 level (android → android+impersonate → ios+impersonate) bila kena bot-check.
+   • Dukungan cookies.txt opsional; owner bisa kirim file via WA (validasi Netscape, langsung dipakai).
+   • Pesan error kasih panduan 4 langkah, bukan error mentah.
+> _Hasil: .play tahan di IP yang di-flag YouTube._
+
+16. *Fitur Alias Command — Typo Tolerance ("Maksudmu...?")*
+   • Salah ketik command → bot tampilkan daftar hingga 10 saran termirip (tidak auto-jalan).
+   • Contoh: `.sja` → `.s` (80%); `.emojis` → 7 varian emoji. Format rapih: quote, *bold*, _italic_, ~coret~, `kode`.
+   • *Baru — bisa diaktifkan/dinonaktifkan:* `.alias` (menu tombol pilih) / `.alias on` / `.alias off`, tersimpan realtime di config.json (seksi `alias`). Bila sudah aktif, bot sebutkan sudah aktif sejak kapan + sudah berapa lama.
+> _Hasil: bot paham maksud meski salah ketik._
+
+17. *Upgrade Baileys ke 7.0.0 Stabil (1 Des 2026, rilis resmi)*
+   • package.json kini "npm:@whiskeysockets/baileys@latest" → terpasang 7.0.0 stabil (516 paket, tanpa ubah kode bot).
+   • Perubahan perilaku: profil Windows kini WIN_HYBRID (server WA menolak WIN32 dengan 428 sejak ~30 Jun 2026 — kena profil Windows v2/v5/v9/v13); download media kini pakai host mmg.whatsapp.net (placeholder a.whatsapp.net diabaikan) — jalur yang dipakai .reacts add, .sticaudio, dan .antisticker (cek EXIF); konstanta versi WA Web naik ke 1056491763.
+   • Catatan: default shouldSyncHistoryMessage 7.0.0 menolak sync FULL — dikembalikan ke () => true supaya status lama tetap masuk lewat history (lihat Bug #18).
+> _Hasil: Baileys 7.0.0 jalan stabil, bot ONLINE 315 commands._
+
+18. *yt-dlp — Cek Update Otomatis Seminggu Sekali (10 Des 2026)*
+   • Binary yt-dlp yang sudah ada kini dicek pembaruannya seminggu sekali lewat mekanisme update bawaan yt-dlp (stamp bin/.yt-dlp-update-check), supaya eksperimen YouTube yang mematahkan versi lama tidak kambuh diam-diam; kegagalan update tidak pernah menggagalkan perintah yang sedang jalan.
+> _Hasil: yt-dlp live 2026.12.06, cek update terjadwal otomatis._
+
+━━━━━━━━━━━━━━━━━━━━━━
+⚠️ *HAPUS FITUR*
+━━━━━━━━━━━━━━━━━━━━━━
+1. *.rvo / .rvo2 — Dihapus (25 Nov 2026)*
+   • WhatsApp hanya mengirim media view-once ke perangkat Android — bot yang tertaut sebagai web hanya menerima placeholder tanpa kunci media, jadi .rvo/.rvo2 tidak pernah bisa membuka VO.
+   • Perintah, auto-save cache VO (voCache), patch Baileys placeholder-resend, dan semua daftar menu dihapus.
+> _Hasil: .rvo/.rvo2 tidak ada lagi; ketik .rvo tidak direspon bot._

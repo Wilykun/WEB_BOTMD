@@ -1,0 +1,46 @@
+- [WilyBot V22 refactor](wilybot-refactor.md) — pattern refactor message.js: pindah case block ke handler .cjs, Python line-based replace
+- [WilyBot cekauto factory](wilybot-cekauto-factory.md) — makeCekautoHelpers: hanya CEKAUTO_FITUR_LIST + handleCekauto + handleCekautoCallbacks yg dipakai message.js; antitagsw callbacks ada di handleAntitagswCallbacks (antitagsw.cjs)
+- [WilyBot scrape folder structure](wilybot-scrape-structure.md) — src/scrape/ sudah direorg jadi 14 folder; tools/ dipecah ke group/ setting/ jadibot/ media/ info/; sisa misc tetap di tools/
+- [WilyBot changelog.txt format](wilybot-changelog-format.md) — update habitually per session; WA inline formatting (bold/italic/strike/mono/lists/quote) applied contextually
+- [WilyBot logCommand missing in help branches](wilybot-logcommand-help-branch.md) — empty-input/help early-returns often skip logCommand entirely; check every early-return, not just the success path
+- [WilyBot jadibot orphan expiry bug](jadibot-orphan-expiry.md) — isJadibotExpired(null)=false bug; orphan session auto-jadi permanent saat restart
+- [WilyBot jadibot handler param shadowing](jadibot-duration-parameter-shadowing.md) — jangan destructure parseJadibotCommandQuery dari params di jadibot-cmd.cjs, bikin undefined & crash .upbot
+- [WilyBot CJS hot-reload registration](wilybot-hotreload-registration.md) — register new lazy-required .cjs feature files in hotReload.js WATCHED_FILES so edits apply live
+- [clearsesi/ceksesi auto-repopulate](clearsesi-ceksesi-autorepopulate.md) — groups/contacts refill fast via cachedGroupMetadata & contacts.upsert; not a bug unless sender-key/lid-mapping stay full too
+- [Jadibot pairing config scope](jadibot-pairing-config-scope.md) — callback pairing memuat config sendiri dan memakai pairingCode custom 8 karakter
+- [Jadibot presence Promise](jadibot-presence-promise.md) — sendPresenceUpdate harus diberi catch karena try/catch tidak menangkap rejection async
+- [Jadibot timeout dedup](jadibot-timeout-dedup.md) — timer 3 menit dan connection.close harus memakai satu klaim notifikasi atomik
+- [Browser switch reload boundary](browser-switch-reload-boundary.md) — browserSwitch memegang socket aktif; perubahan helper pairing perlu restart workflow, bukan hot-reload
+- [Alqanime caption semantics](alqanime-caption-semantics.md) — format WhatsApp dipakai sesuai makna konten; rilisan aktif tidak memakai coret
+- [Status audience path](status-audience-path.md) — semua media status harus melewati groupStatusV2 agar audience metadata ikut ter-encode
+- [No-prefix command mode](no-prefix-command-mode.md) — hanya command valid yang boleh tanpa prefix; mode false harus tetap mewajibkan prefix
+- [WhatsApp sticker anti-copy](whatsapp-sticker-anti-copy.md) — native sticker tidak bisa mematikan save/add-to-pack; watermark visual adalah mitigasi yang kompatibel
+- [Smeme colored emoji](smeme-colored-emoji.md) — emoji smeme harus dirender sebagai aset Twemoji berwarna agar skin-tone/ZWJ tidak berubah jadi kotak
+- [Command alias registration](command-alias-registration.md) — parser loadedCommands mengenali alias case hanya jika tiap alias punya blok case sendiri
+- [Instagram scraper reliability](instagram-scraper-endpoints.md) — endpoint publik dapat 403, permission error, DNS failure, atau hasil kosong dari server
+- [Story count processing time](story-count-processing-time.md) — TotalStory harus menghitung story selesai diproses, bukan seluruh batch yang baru diterima
+- [Group story sender identity](group-story-sender-identity.md) — linked story GC bisa membawa LID; resolve ke PN dan abaikan paket kontrol sebelum baca/log
+- [Doujindesu monitor reliability](doujindesu-monitor-reliability.md) — monitor membaca empat blok kategori situs dan delivery harus retry per grup sebelum masuk history
+- [DoujinDesu XXX API](doujindesu-xxx-api.md) — situs baru adalah SPA; gunakan API terenkripsi per jam dan endpoint chapter, bukan parser HTML lama
+- [DoujinDesu series metadata](doujindesu-series-metadata.md) — endpoint detail seri diperlukan untuk cover akurat dan metadata realtime di halaman info PDF
+- [DoujinDesu state versioning](doujindesu-state-versioning.md) — bump source saat identitas atau aturan pemilihan chapter berubah agar restart tidak mengirim history API massal
+- [9Router Replit binding](9router-replit-bind.md) — 9Router harus bind ke 0.0.0.0 agar dashboard bisa diproxy publik oleh Replit
+- [9Router password setup](9router-password-env.md) — INITIAL_PASSWORD mengganti fallback 123456; restart proses dan login dengan nilai secret, bukan password default
+- [OpenCode 9Router config](opencode-9router-config.md) — workspace config memakai secret router dan header x-api-key; service perlu restart setelah secret tersedia
+- [OpenCode remote web pairing](opencode-web-pairing.md) — layar “Connect to a server” adalah alur autentikasi normal; pairing ke server, bukan ubah provider JSON
+- [Hermes 9Router config](hermes-9router-config.md) — Hermes memakai custom OpenAI-compatible provider; rahasia tetap di Replit Secrets, tidak di chat atau file
+- [Free Fire UID lookup reliability](cekidff-provider-reliability.md) — success tanpa nickname bukan bukti player ditemukan; validasi UID dan identitas wajib
+- [AI text provider routing](ai-text-provider-routing.md) — plain text stays gpt-oss-first; Gemini remains for image/tool requests
+- [AntiTagSW role matching](antitagsw-role-matching.md) — compare PN/LID participant fields and prefer phone JID for kick targets
+- [AntiTagSW confirmation reply](antitagsw-confirmation-reply.md) — activation success must use plain text, not only a native list relay
+- [Anime quote source](animquote-source.md) — quote generator menyimpan dataset di script.js, bukan API; parser perlu cache, fallback, dan filter aman
+- [NovaMail provider behavior](novamail-provider.md) — restore memakai query mailbox dan upstream bisa mengirim HTTP 500 untuk rate-limit 429
+- [NovaMail auto verification](novamail-autoverify.md) — auto-open hanya HTTPS verification URL dari allowlist; signup, reset, login, dan redirect asing ditolak
+- [WhatsApp Channel post reactions](whatsapp-channel-reactions.md) — reaction post memakai newsletterReactMessage dari Baileys; uji live terpisah karena v7 pernah melaporkan error 479
+- [Native WhatsApp @semua payload](whatsapp-group-mention-payload.md) — Hapus @semua member dengan aman dan selalu balas hasil; payload native bisa bukan mentionedJid
+- [AntiTagBot control menu](antitagbot-control-menu.md) — Status menu harus cocok dengan ON/OFF tersimpan; hapus hanya menu bot terverifikasi saat dipilih, dan balas akses non-owner.
+- [AntiTag reply tone](antitagbot-reply-tone.md) — Use context-matched humor and emojis but preserve the verified action; never claim a failed deletion succeeded.
+- [SwTrack Read Only pending semantics](swtrack-readonly-pending.md) — read:true/reacted:false retries only with persisted reactionExpected and the active reaction mode
+- [Replit global .env ignore](replit-global-env-ignore.md) — if `.env` stays ignored after removing the project rule, override the workspace-wide exclusion with a root negation.
+- [Main and jadibot menu isolation](main-jadibot-menu-isolation.md) — main-bot `.menu` fixes must preserve the independent user-jadibot menu and command count.
+- [Free image enhancer reliability](hd-enhancer-providers.md) — AlwaysCodex DNS and old SparkPix route failed; iLoveIMG scraper worked in synthetic tests but may rate-limit.

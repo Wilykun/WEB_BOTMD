@@ -1,0 +1,192 @@
+{
+  "botVersion": "V27.1",
+  "botNumber": "",
+  "browserDevice": {
+    "selected": "v1"
+  },
+  "pairedBrowserKey": "v1",
+  "pairingCode": "",
+  "jadibotPairingMode": "v2",
+  "cekswTracking": true,
+  "owners": [],
+  "sticker": {
+    "pack": "Punya",
+    "author": "Bang Wily"
+  },
+  "geminiApiKey": "",
+  "autoOnline": {
+    "enabled": true,
+    "intervalSeconds": 604800,
+    "startedAt": 1796187916989,
+    "durationSeconds": 604800
+  },
+  "autoTyping": {
+    "enabled": false,
+    "delaySeconds": 30,
+    "privateChat": false,
+    "groupChat": true
+  },
+  "autoRecording": {
+    "enabled": false,
+    "delaySeconds": 1,
+    "privateChat": true,
+    "groupChat": true
+  },
+  "autoReadStory": {
+    "enabled": true,
+    "autoReaction": true,
+    "randomDelay": true,
+    "delayMinMs": 1000,
+    "delayMaxMs": 20000,
+    "fixedDelayMs": 3000
+  },
+  "autoReactChannel": {
+    "enabled": false,
+    "emoji": "acak",
+    "channels": {},
+    "dilihat": {}
+  },
+  "antiDelete": {
+    "enabled": false,
+    "privateChat": true,
+    "groupChat": true,
+    "sendTo": "chat"
+  },
+  "antiCall": {
+    "enabled": false,
+    "message": "",
+    "whitelist": []
+  },
+  "antiCallVideo": {
+    "enabled": false,
+    "message": "",
+    "whitelist": []
+  },
+  "antiTagSW": {
+    "enabled": true,
+    "maxWarnings": 10
+  },
+  "antiLink": {
+    "enabled": false,
+    "maxWarnings": 10
+  },
+  "autoCleaner": {
+    "enabled": false,
+    "intervalHours": 24
+  },
+  "sessionCleaner": {
+    "enabled": false
+  },
+  "telegram": {
+    "enabled": true,
+    "token": "",
+    "chatId": ""
+  },
+  "botReply": {
+    "newsletterJid": "120363312297133690@newsletter",
+    "newsletterName": "Info Seputar Anime Dll 👤",
+    "sourceUrl": "https://wa.me/6289688206739",
+    "footer": "Version V19"
+  },
+  "wilyAI": {
+    "enabled": false,
+    "autoReply": true,
+    "privateReply": false,
+    "scope": "all",
+    "persona": {
+      "name": "WilyAI",
+      "greeting": "Siap! WilyAI di sini ✨"
+    }
+  },
+  "autoSimi": {
+    "enabled": false,
+    "apiKey": ""
+  },
+  "monitor": {
+    "heapMB": "auto",
+    "heapAutoPercent": 80,
+    "DisRam": {
+      "ramEnabled": true,
+      "ramLimitMB": 6771,
+      "ramCheckIntervalMs": 30000,
+      "ramLogIntervalMs": 300000,
+      "ramLogUsage": true,
+      "ramAutoDetect": true,
+      "ramAutoDetectPercent": 85,
+      "diskEnabled": true,
+      "diskLimitMB": 262144,
+      "diskCheckIntervalMs": 300000,
+      "diskLogIntervalMs": 300000,
+      "diskLogUsage": true,
+      "diskWarnPercent": 90
+    }
+  },
+  "welcomeGoodbye": {
+    "enabled": false,
+    "groups": {}
+  },
+  "infowibu": {
+    "enabled": false,
+    "groups": {}
+  },
+  "animasu": {
+    "groups": {}
+  },
+  "tvonenews": {
+    "groups": {}
+  },
+  "alqanimenotif": {
+    "groups": {}
+  },
+  "malnews": {
+    "groups": {}
+  },
+  "cekautoTimestamps": {
+    "antiTagSWGrup": {},
+    "welcome": {}
+  },
+  "autoSholat": {
+    "groups": {}
+  },
+  "anigame": {
+    "groups": {}
+  },
+  "readChat": {
+    "enabled": false
+  },
+  "antiTagBot": {
+    "enabled": false,
+    "debug": true
+  },
+  "logsw": {
+    "theme": "random"
+  },
+  "waifu": {
+    "userModes": {}
+  },
+  "nekopoinotif": {
+    "groups": {},
+    "categories": [
+      "hentai",
+      "2d-animation"
+    ]
+  },
+  "doujinnotif": {
+    "groups": {}
+  },
+  "alias": {
+    "enabled": true,
+    "sejak": 1795520211492
+  },
+  "reacts": {
+    "addAuto": {
+      "enabled": true,
+      "sejak": 1795941871407
+    }
+  },
+  "antisticker": {
+    "enabled": false,
+    "mode": "semua",
+    "sejak": 1795793067535
+  }
+}

@@ -1,0 +1,123 @@
+📜 *Patch 13 Oktober 2026*
+📢 *INFORMASI PERBAIKAN*
+_📅 Selasa, 13 Oktober 2026_
+━━━━━━━━━━━━━━━━━━━━━━
+🤖 *WILY BOT* — `V27.5`
+✨ *0 Fitur Baru*
+🔧 *1 Bug/Error Fix*
+🚀 *0 Perubahan*
+━━━━━━━━━━━━━━━━━━━━━━
+🐛 *BUG FIX*
+━━━━━━━━━━━━━━━━━━━━━━
+1. *HD — Enhance Gambar Gagal*
+   ~Gambar berhasil diunggah, tetapi API AlwaysCodex gagal diakses karena host tidak ditemukan.~
+   • Enhancer diganti ke layanan iLoveIMG yang berhasil diuji pada gambar JPEG, PNG, dan WebP.
+   • Resize resolusi tambahan memakai Sharp lokal, tanpa mengunggah gambar lagi ke host publik.
+   • Gangguan sementara mendapat satu percobaan ulang.
+> _Hasil: `.hd` tidak lagi bergantung pada host AlwaysCodex yang mati atau layanan resize eksternal._
+
+📜 *ReadSW — Patch 12 Oktober 2026*
+📢 *INFORMASI PERBAIKAN*
+_📅 Senin, 12 Oktober 2026_
+━━━━━━━━━━━━━━━━━━━━━━
+🤖 *WILY BOT* — `V27.4`
+✨ *1 Fitur Baru*
+🔧 *2 Bug/Error Fix*
+🚀 *5 Perubahan*
+━━━━━━━━━━━━━━━━━━━━━━
+✨ *FITUR BARU*
+━━━━━━━━━━━━━━━━━━━━━━
+1. *ANTITAG — Proteksi Mention Massal*
+   ~Member biasa dapat men-tag hampir semua anggota grup tanpa tindakan dari bot.~
+   • Mention native `@semua` dan mention yang mencakup minimal 90% anggota terdeteksi sebagai tag massal.
+   • Pesan member biasa dihapus dan dibalas dengan hasilnya; owner dan admin grup tidak dihapus serta menerima penjelasan.
+   • Bot harus menjadi admin agar dapat menghapus pesan.
+> _Hasil: tag massal ditangani sesuai peran dan hasil penghapusan dijelaskan._
+
+🐛 *BUG FIX*
+━━━━━━━━━━━━━━━━━━━━━━
+1. *ANTITAG — Deteksi Peran Pengirim Lebih Akurat*
+   ~Pencocokan hanya memakai `id/jid`, sehingga identitas PN dan LID tertentu tidak cocok dengan metadata peserta.~
+   • Pencocokan kini memeriksa `id`, `jid`, `phoneNumber`, dan `lid`.
+   • Jika pengirim tidak bisa dipastikan dari metadata, bot melewati penghapusan agar admin tidak salah terkena.
+> _Hasil: bot lebih akurat membedakan admin grup dan member biasa._
+2. *ANTITAG — Payload Native `@semua` Terlewat*
+   ~Handler hanya mencari `mentionedJid` dan melewati pesan `groupMentionedMessage` Baileys.~
+   • Payload wrapper dan `groupMentions` sekarang dibaca sebelum pesan dinyatakan tidak relevan.
+   • Log error dan hasil penghapusan menyertakan ID pesan.
+> _Hasil: pesan native `@semua` masuk ke jalur deteksi dan aksi hapus._
+
+🚀 *PERUBAHAN*
+━━━━━━━━━━━━━━━━━━━━━━
+1. *ANTITAG — Format Pesan Lebih Rapi*
+   ~Balasan memakai bingkai bergaris yang membuat teks terasa penuh.~
+   • Bingkai dekoratif diganti dengan format tebal, miring, dan kutipan sesuai konteks.
+   • Syarat dan pengecualian memakai daftar poin; langkah aktivasi memakai nomor.
+   • Perintah seperti `.antitag on` dan `.antitag off` ditampilkan dengan format kode.
+> _Hasil: pesan Anti-Tag lebih mudah dibaca dan petunjuk perintah lebih jelas._
+2. *ENV — Backup Konfigurasi Bot via GitHub*
+   ~`push.sh` otomatis mengeluarkan `.env` dari index sehingga konfigurasi bot tidak ikut ter-backup.~
+   • Root `.env` tidak lagi diabaikan oleh `.gitignore`.
+   • `push.sh` kini mempertahankan `.env` saat menyiapkan file untuk upload.
+> _Hasil: konfigurasi bot dapat ikut ter-backup bersama source code._
+3. *ANTITAG — Mode Debug Console*
+   • `.antitag debug on/off/status` mengatur log ID, tipe pesan, peran pengirim, dan alasan aksi.
+   • Log dibatasi ke payload `@semua`, mention massal yang terdeteksi, dan tag bot—bukan pesan grup biasa.
+> _Hasil: pesan yang lolos atau dihapus dapat ditelusuri dari ID di console._
+4. *ANTITAG — Status Tombol Akurat*
+   • Menu single-select selalu menandai status ON/OFF yang tersimpan, termasuk saat status yang dipilih sudah aktif.
+   • Saat memilih status, menu AntiTag lama dari bot dihapus jika pesan yang dibalas terverifikasi sebagai menu AntiTag.
+   • Perintah dari bukan owner mendapat balasan akses ditolak, bukan diam.
+> _Hasil: status jelas dan menu lama tidak menumpuk di chat._
+5. *ANTITAG — Balasan Lucu Sesuai Hasil*
+   • Balasan untuk pesan terhapus, owner/admin yang dikecualikan, izin bot yang kurang, status yang belum jelas, dan gagal hapus diberi emoji serta humor ringan.
+   • Balasan hanya menyebut pesan terhapus setelah penghapusan berhasil.
+> _Hasil: respons lebih santai tanpa membingungkan hasil tindakan bot._
+
+📜 *ReadSW — Patch 10 Oktober 2026*
+📢 *INFORMASI PERBAIKAN*
+_📅 Sabtu, 10 Oktober 2026_
+━━━━━━━━━━━━━━━━━━━━━━
+🤖 *WILY BOT* — `V27.4`
+✨ *0 Fitur Baru*
+🔧 *2 Bug/Error Fix*
+🚀 *1 Perubahan*
+━━━━━━━━━━━━━━━━━━━━━━
+🐛 *BUG FIX*
+━━━━━━━━━━━━━━━━━━━━━━
+1. *PUSH.SH — Upload Gagal Saat Memisahkan Commit Runtime*
+   ~File runtime yang dipilih untuk upload bisa gagal di-stage ulang karena folder `data/` diabaikan oleh `.gitignore`.~
+   • Restaging memakai force hanya pada path runtime yang sudah masuk pilihan upload.
+   • `.env` dan `.token.secret` tetap dikecualikan dari restaging agar tidak ikut ter-upload.
+   • Detail error Git sekarang ditampilkan jika staging runtime masih gagal.
+> _Hasil: commit kode dan data runtime dapat dipisah tanpa membocorkan file rahasia._
+2. *PUSH.SH — Pilihan Force Push Menjalankan Force Push Sungguhan*
+   ~Pilihan `f` hanya menjadi konfirmasi; script masih mencoba push biasa dan graft histori remote.~
+   • Force push langsung memakai `--force-with-lease` terhadap SHA remote yang terlihat saat konfirmasi.
+   • Jika GitHub menolak, script menampilkan alasan dan tidak membuat graft atau fallback force tersembunyi.
+> _Hasil: pilihan `f` menimpa branch remote sesuai konfirmasi, atau berhenti dengan error yang jelas._
+
+🚀 *PERUBAHAN*
+━━━━━━━━━━━━━━━━━━━━━━
+1. *PUSH.SH — Konfirmasi Upload Lebih Praktis*
+   • Tekan `Enter` untuk melanjutkan upload; `0` tetap membatalkan.
+   • Jawaban `y` dan `1` tetap didukung.
+> _Hasil: tidak perlu mengetik `y` atau `1` setiap kali mengonfirmasi upload._
+
+📜 *ReadSW — Patch 4 Oktober 2026*
+📢 *INFORMASI PERBAIKAN*
+_📅 Minggu, 4 Oktober 2026_
+━━━━━━━━━━━━━━━━━━━━━━
+🤖 *WILY BOT* — `V27.4`
+✨ *0 Fitur Baru*
+🔧 *1 Bug/Error Fix*
+🚀 *0 Perubahan*
+━━━━━━━━━━━━━━━━━━━━━━
+🐛 *BUG FIX*
+━━━━━━━━━━━━━━━━━━━━━━
+1. *READSW — Startup Retry Berulang di Mode Read Only*
+   ~Sebelumnya, status yang sudah dibaca tetapi tidak direaksikan tetap dianggap pending, sehingga diproses ulang setiap restart.~
+   • Status `read:true` hanya menunggu reaksi jika mode reaksi aktif.
+   • Aturan yang sama dipakai oleh startup retry, bot utama, dan jadibot.
+   • Mode dibaca ulang sebelum retry mengirim reaksi; startup memperbarui SwStats dengan deduplikasi dan menyimpan `processedAt` untuk hitungan `TotalStory`.
+> _Hasil: status Read Only yang sudah dibaca tidak lagi masuk antrean retry pada restart berikutnya._

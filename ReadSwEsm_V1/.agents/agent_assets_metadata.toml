@@ -1,0 +1,276 @@
+uploads = []
+
+[[generated]]
+id = "PmR0UhVHpEfq1_5NA_oV6"
+uri = "file://img/sholat/subuh.png"
+type = "image"
+title = "masjid subuh fajar"
+
+[[generated]]
+id = "Csyt4JYSxWlFPcLCYyQZM"
+uri = "file://img/sholat/zuhur.png"
+type = "image"
+title = "masjid zuhur siang"
+
+[[generated]]
+id = "Svhb6SSv-dgyBC3GKb5Qw"
+uri = "file://img/sholat/ashar.png"
+type = "image"
+title = "masjid ashar golden hour"
+
+[[generated]]
+id = "yH71hjSCtGvdCvnWT0D73"
+uri = "file://img/sholat/maghrib.png"
+type = "image"
+title = "masjid maghrib sunset"
+
+[[generated]]
+id = "jpdZyW-f9QqJGmwKVbieE"
+uri = "file://img/sholat/isya.png"
+type = "image"
+title = "masjid isya malam"
+
+[[outputs]]
+id = "Z4jnlE9vjopm0KWaLqTKw"
+uri = "file://Hujan_Malam_v1.mp3"
+type = "audio"
+title = "Hujan Malam | 21 Mei 2026 | Sad Pop, Melancholic Rain Vibes — Versi 1 (5:23)"
+logical_id = "967a5e17-c73a-4510-b4f0-456319523ea0"
+
+[[outputs]]
+id = "fYOAtV5XY413QgtQbsvQE"
+uri = "file://Hujan_Malam_v2.mp3"
+type = "audio"
+title = "Hujan Malam | 21 Mei 2026 | Sad Pop, Melancholic Rain Vibes — Versi 2 (4:24)"
+logical_id = "088b66b2-9968-438f-838e-78c19d642002"
+
+[[outputs]]
+id = "DGJ0lDqrKqMvtjuN_DNbX"
+uri = "file://Kienai_Namida_v1.mp3"
+type = "audio"
+title = "消えない涙 (Kienai Namida) | 21 Mei 2026 | Japanese Sad Ballad, Anime OST — Versi 1 (5:10)"
+logical_id = "303f8756-b34a-4710-98c6-70a83383bd36"
+
+[[outputs]]
+id = "VxaYsl80o09Mw1M1DLYnn"
+uri = "file://Kienai_Namida_v2.mp3"
+type = "audio"
+title = "消えない涙 (Kienai Namida) | 21 Mei 2026 | Japanese Sad Ballad, Anime OST — Versi 2 (5:49)"
+logical_id = "385cd755-5b2a-4e34-807f-74866b770cfe"
+
+[[outputs]]
+id = "JLzl5oqRovasmwuq9c18g"
+uri = "file://attached_assets/sholat_preview/Subuh_0_photo-1542816417-0983c9c9ad53.jpg"
+type = "image"
+title = "🌙 SUBUH - kandidat 1"
+logical_id = "6aa5a4dc-314c-40f6-aacb-97b652057282"
+
+[[outputs]]
+id = "uiNZxWEqc2HdT4_H21Zpk"
+uri = "file://attached_assets/sholat_preview/Subuh_1_photo-1507679799987-c73779587ccf.jpg"
+type = "image"
+title = "🌙 SUBUH - kandidat 2"
+logical_id = "807ff8b8-926e-4cc6-afe6-0546d2ba2cba"
+
+[[outputs]]
+id = "knza9an6N4hzuqVn2Nb46"
+uri = "file://attached_assets/sholat_preview/Subuh_2_photo-1519096845289-95806ee03a1a.jpg"
+type = "image"
+title = "🌙 SUBUH - kandidat 3"
+logical_id = "454e82b7-c920-4cbc-8613-9bc19a6d45ed"
+
+[[outputs]]
+id = "tagpLhH-8WkNMoU42azUc"
+uri = "file://attached_assets/sholat_preview/Zuhur_0_photo-1564769662533-4f00a87b4056.jpg"
+type = "image"
+title = "☀️ ZUHUR - kandidat 1"
+logical_id = "e2039e6b-7904-4c91-833c-9fab6885a37b"
+
+[[outputs]]
+id = "Uc5161uXkQhGSkpJCBFxe"
+uri = "file://attached_assets/sholat_preview/Zuhur_1_photo-1555116505-38ab61800975.jpg"
+type = "image"
+title = "☀️ ZUHUR - kandidat 2"
+logical_id = "3d4130c4-9a37-4428-8a6c-023fc0a22986"
+
+[[outputs]]
+id = "lylCTyaeTZD7VYemgLfA3"
+uri = "file://attached_assets/sholat_preview/Zuhur_2_photo-1573843981267-be1999ff37cd.jpg"
+type = "image"
+title = "☀️ ZUHUR - kandidat 3"
+logical_id = "fa51786e-195c-47fb-8549-498efd6aad82"
+
+[[outputs]]
+id = "c_D2S2w-QUVJMQADi0OM1"
+uri = "file://attached_assets/sholat_preview/Ashar_0_photo-1519817914152-22d216bb9170.jpg"
+type = "image"
+title = "🌤️ ASHAR - kandidat 1"
+logical_id = "e6fe0199-aa91-4585-b181-544753d3d0ce"
+
+[[outputs]]
+id = "G6ETsCkHR6zSoCypwqEuN"
+uri = "file://attached_assets/sholat_preview/Ashar_1_photo-1548690312-e3b507d8c110.jpg"
+type = "image"
+title = "🌤️ ASHAR - kandidat 2"
+logical_id = "39b7ed0f-370a-4c5b-8e5d-3480a429a6f7"
+
+[[outputs]]
+id = "S0SN1WnuYh18QROzt1mos"
+uri = "file://attached_assets/sholat_preview/Ashar_2_photo-1590069261209-f8e9b8642343.jpg"
+type = "image"
+title = "🌤️ ASHAR - kandidat 3"
+logical_id = "cb0a14c0-c3c8-462b-87dd-3145edbc3169"
+
+[[outputs]]
+id = "lsePDDmmUkkwDLOmsqAu4"
+uri = "file://attached_assets/sholat_preview/Maghrib_0_photo-1504711434969-e33886168f5c.jpg"
+type = "image"
+title = "🌅 MAGHRIB - kandidat 1"
+logical_id = "1e5fd40b-6e4a-4eb7-a363-1b35023b3fa9"
+
+[[outputs]]
+id = "WFQ2QyLbfe6juD8b-5VID"
+uri = "file://attached_assets/sholat_preview/Maghrib_1_photo-1528360983277-13d401cdc186.jpg"
+type = "image"
+title = "🌅 MAGHRIB - kandidat 2"
+logical_id = "4f274d3f-8f6d-49d8-a235-9e7efeb415dd"
+
+[[outputs]]
+id = "GcTkdmg3ZnKYAOOJPTC_R"
+uri = "file://attached_assets/sholat_preview/Maghrib_2_photo-1476984251899-8d7fdfc5c92c.jpg"
+type = "image"
+title = "🌅 MAGHRIB - kandidat 3"
+logical_id = "b977efe6-ce8e-4332-bb97-1f1331e5f13a"
+
+[[outputs]]
+id = "SVYrb_pmf_pX7Q9IuarK1"
+uri = "file://attached_assets/sholat_preview/Maghrib_3_photo-1516912481808-3406841bd33c.jpg"
+type = "image"
+title = "🌅 MAGHRIB - kandidat 4"
+logical_id = "76b9eedb-78dc-4a96-b984-96127061593f"
+
+[[outputs]]
+id = "5zXTU9fz_TRosv0ted7dh"
+uri = "file://attached_assets/sholat_preview/Isya_0_photo-1536599018102-9f803c140fc1.jpg"
+type = "image"
+title = "🌙 ISYA - kandidat 1"
+logical_id = "09a6bd8e-8cca-4e9b-b91e-1f6f9106b4d3"
+
+[[outputs]]
+id = "tD5Zs42dGjwdfWT8Mj_kV"
+uri = "file://attached_assets/sholat_preview/Isya_1_photo-1543269865-cbf427effbad.jpg"
+type = "image"
+title = "🌙 ISYA - kandidat 2"
+logical_id = "07db026d-65ae-4b9b-852a-c48e8c5036a1"
+
+[[outputs]]
+id = "MD1c62QEJIwiDRKDZfsBs"
+uri = "file://attached_assets/sholat_preview/Isya_2_photo-1523978591478-c753949ff840.jpg"
+type = "image"
+title = "🌙 ISYA - kandidat 3"
+logical_id = "e3276979-cc46-45e2-95ea-b5bfccbe92da"
+
+[[outputs]]
+id = "i6_3S7Hl3b_s3mD_FT2sS"
+uri = "file://attached_assets/preview_overlay_subuh.jpg"
+type = "image"
+title = "Preview Subuh — overlay + wa.me owner"
+logical_id = "7c4ac0ec-6659-47bc-bf1b-b2ce2815d2f5"
+
+[[outputs]]
+id = "jneClIrHTaLKte9uWEs2p"
+uri = "file://attached_assets/preview_overlay_maghrib.jpg"
+type = "image"
+title = "Preview Maghrib — overlay + wa.me owner"
+logical_id = "920300e1-fec2-442c-b10f-77266ba1b441"
+
+[[outputs]]
+id = "_9RkOLvo8pjfJrqvSisxP"
+uri = "file://attached_assets/preview_overlay_isya.jpg"
+type = "image"
+title = "Preview Isya — overlay + wa.me owner"
+logical_id = "23662871-73b0-4c99-a755-b8620721600b"
+
+[[outputs]]
+id = "cb-SGCiexF00sQ0W-WtxW"
+uri = "file://img/sholat/subuh.jpg"
+type = "image"
+title = "Subuh"
+logical_id = "3e219827-9ed8-4156-9838-508480271b97"
+
+[[outputs]]
+id = "AjVoc1MKDqeijXHDbRn_o"
+uri = "file://img/sholat/zuhur.jpg"
+type = "image"
+title = "Zuhur"
+logical_id = "77d19e83-072d-4542-912a-6dd282109630"
+
+[[outputs]]
+id = "ijL2u6QpsLKnsWjD2K6jT"
+uri = "file://img/sholat/ashar.jpg"
+type = "image"
+title = "Ashar"
+logical_id = "49ba9a96-37f8-4920-b956-9a6410e71afd"
+
+[[outputs]]
+id = "9Rjg34H3hfOPkfxo9QvYs"
+uri = "file://img/sholat/maghrib.jpg"
+type = "image"
+title = "Maghrib"
+logical_id = "acd4964c-f10f-4943-a4ff-bf04b6d45f7b"
+
+[[outputs]]
+id = "DudqX81ro2KHLHiBiUrrN"
+uri = "file://img/sholat/isya.jpg"
+type = "image"
+title = "Isya"
+logical_id = "501db7ae-e5f6-494c-8c68-36e9236be6a8"
+
+[[outputs]]
+id = "uCkWYBC0oNwsko1UGwY0H"
+uri = "file://lagu_sedih_pop.mp3"
+type = "audio"
+title = "Jejak yang Tertinggal — Pop Ballad AI"
+logical_id = "aef2ef47-6b8a-4634-8a7a-ae5b43bd21cb"
+
+[[outputs]]
+id = "ECd_nzm3bQgnJWqeeoNKn"
+uri = "file://lagu_1_Hujan_Terakhir.mp3"
+type = "audio"
+title = "Hujan Terakhir — Pop Ballad"
+logical_id = "2dfa3f13-edd0-428e-8555-0fdf8ef667b9"
+
+[[outputs]]
+id = "7BBnzNW1e84qO5_sMTPOS"
+uri = "file://lagu_anime_dungeon.mp3"
+type = "audio"
+title = "Cahaya yang Kutitipkan — Anime OST Dungeon Sad Piano"
+logical_id = "e6b815b1-fba9-4ec5-ae45-4cb20da39978"
+
+[[outputs]]
+id = "2Sg2sGCzr1gzrdAHU49ZV"
+uri = "file://attached_assets/ping_preview.png"
+type = "image"
+title = "Preview Hasil .ping — mirip speedtest.net"
+logical_id = "b022e392-e9cf-4df7-955d-26b0ffa0573a"
+
+[[outputs]]
+id = "FkpshjAgGpAr5o61NuQeU"
+uri = "file://attached_assets/ping_v2.png"
+type = "image"
+title = "Preview .ping v2 — data real mesin bot (1049 Mbps DL / 444 Mbps UL / Ping 6ms)"
+logical_id = "f630f9de-da7a-47e4-a630-68833d284534"
+
+[[outputs]]
+id = "pW8qKiwiqiq8u5jElPFCx"
+uri = "file://screenshots/cekidff-184861785.png"
+type = "image"
+title = "Simulasi kartu profil Free Fire"
+description = "Kartu realtime UID 184861785 dari data FreeFireMania: nickname, UID, region ID, level, likes, rank, statistik, equipment, dan QR profil."
+logical_id = "83fbc7ae-69d7-413d-91a6-29f23c9bd226"
+content_hash = "sha256:c20c3cc6532d6a1b0ecd01e89425338aa28df3f39e07957c8fa4ac3b7896a39e"
+size = 208223
+mtime_ms = 1790507452398
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:92b693ff-37c5-4aaf-bfba-92e5a54c4b3e/83fbc7ae-69d7-413d-91a6-29f23c9bd226/a2999d0f-bc6b-4646-8d4d-b871cd6efbec"
+storage_version_token = "1790507479610163"
+content_type = "image/png"

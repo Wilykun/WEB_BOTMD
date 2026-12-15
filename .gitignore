@@ -1,0 +1,13 @@
+node_modules/
+package-lock.json
+bun.lock
+bun.lockb
+.env
+data/
+*.log
+ReadSwEsm_V1/jadibot/
+ReadSwEsm_V1/sessions/
+ReadSwEsm_V1/data_jadibot/
+ReadSwEsm_V1/logs/
+ReadSwEsm_V1/push.sh
+opentunnel/opentunnel-url.txt
