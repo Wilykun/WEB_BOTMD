@@ -150,10 +150,15 @@ function renderNav() {
   if (lo) lo.onclick = () => logout(true);
   if (lom) lom.onclick = () => logout(true);
 }
+// Tujuan "Beranda"/logo: belum login → halaman awal; sudah login →
+// dashboard sesuai peran. Klik logo/Beranda TIDAK PERNAH logout —
+// keluar hanya lewat tombol Keluar (logout(true) + animasi keluar).
+const homeView = () => (me ? (me.role === 'admin' ? 'admin' : 'member') : 'landing');
 function go(v) {
   stopLoops();
   botCardSig = '';
   adminPaintSig = '';
+  if (me && (v === 'landing' || v === 'login' || v === 'request')) v = homeView();
   if (v === 'login') { view = 'landing'; render(); setTimeout(() => document.getElementById('login-username')?.focus(), 60); return; }
   view = v; render();
   window.scrollTo({ top: 0, behavior: 'instant' });
@@ -1275,6 +1280,9 @@ function openEditDuration(username, startMode = 'atur') {
 
 // ---------- render utama ----------
 function render() {
+  // Sudah login tapi view menunjuk halaman publik/peran lain → dashboard
+  // sendiri, bukan halaman awal (jangan terlihat seperti terpental keluar).
+  if (me && view !== homeView()) view = homeView();
   document.body.classList.toggle('no-topbar', !me && (view === 'landing' || view === 'request'));
   renderNav();
   if (view === 'request') return renderRequest();
