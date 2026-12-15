@@ -33,18 +33,34 @@
 import fs from 'fs';
 import path from 'path';
 import { extractMessageContent, getContentType } from '@whiskeysockets/baileys';
+import { currentPanelBotSettings } from './panelSettings.js';
 
 const configPath = path.join(process.cwd(), 'config.json');
 
 export function loadConfig() {
+        let cfg = {};
         try {
                 if (fs.existsSync(configPath)) {
-                        return JSON.parse(fs.readFileSync(configPath, 'utf-8'));
+                        cfg = JSON.parse(fs.readFileSync(configPath, 'utf-8'));
                 }
         } catch (err) {
                 console.error('\x1b[31m[Config] Error loading config:\x1b[39m', err.message);
         }
-        return {};
+        // Pengaturan bot per member dari web panel (prefix, nomor owner,
+        // sticker pack/author) menimpa config global khusus untuk bot
+        // member yang sedang memproses pesan ini.
+        const panel = currentPanelBotSettings();
+        if (panel) {
+                if (panel.ownerNumber) cfg.owners = [String(panel.ownerNumber).replace(/[^0-9]/g, '')];
+                if (panel.stickerPack || panel.stickerAuthor) {
+                        cfg.sticker = {
+                                pack: panel.stickerPack || cfg.sticker?.pack || 'WhatsApp Bot',
+                                author: panel.stickerAuthor || cfg.sticker?.author || 'Wilykun',
+                        };
+                }
+                if (panel.prefix) cfg.botPrefix = panel.prefix;
+        }
+        return cfg;
 }
 
 export function getBotVersion() {
@@ -53,6 +69,17 @@ export function getBotVersion() {
 
 export function saveConfig(config) {
         try {
+                // Jangan pernah menulis override pengaturan member panel
+                // (owners/sticker/prefix per bot) ke config.json global.
+                if (currentPanelBotSettings()) {
+                        config = { ...config };
+                        try {
+                                const disk = JSON.parse(fs.readFileSync(configPath, 'utf-8'));
+                                config.owners = disk.owners;
+                                config.sticker = disk.sticker;
+                        } catch {}
+                        delete config.botPrefix;
+                }
                 fs.writeFileSync(configPath, JSON.stringify(config, null, 2), 'utf-8');
                 return true;
         } catch (err) {

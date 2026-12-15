@@ -125,10 +125,16 @@ function renderLanding() {
       <span class="eyebrow">${icon('bolt', 'ic sm')} Bot MD Panel</span>
       <h1>Bot WhatsApp kamu,<br><span class="grad">diatur dari satu panel.</span></h1>
       <p class="lead">Member masuk dengan akun dari owner, durasi run-nya jelas dan realtime — menit, jam, atau hari. Admin mengatur semuanya dari halaman admin, tanpa ribet.</p>
-      <div class="hero-stats">
-        <div><b>Realtime</b><span>Sisa durasi</span></div>
-        <div><b>Menit–Hari</b><span>Satuan durasi</span></div>
-        <div><b>Admin</b><span>Kontrol penuh</span></div>
+      <div class="public-stats" id="public-stats" aria-label="Statistik panel realtime">
+        <article class="card stat public-stat"><div class="s-label">${icon('users', 'ic sm')}Total Akun</div>
+          <div class="s-value" id="ps-member">–</div>
+          <p class="s-note">Akun member yang terdaftar di panel.</p></article>
+        <article class="card stat public-stat"><div class="s-label">${icon('inbox', 'ic sm')}Permintaan Menunggu</div>
+          <div class="s-value" id="ps-request">–</div>
+          <p class="s-note">Permintaan akses yang belum diproses.</p></article>
+        <article class="card stat public-stat"><div class="s-label">${icon('bot', 'ic sm')}Bot Aktif</div>
+          <div class="s-value" id="ps-bot">–</div>
+          <p class="s-note">Bot member + admin yang sedang aktif.</p></article>
       </div>
     </div>
     <form class="card login-card" id="login-form">
@@ -156,6 +162,31 @@ function renderLanding() {
       <div><h3>Pairing dari web</h3><p>Masukkan nomor WhatsApp di dashboard, kode pairing tampil di web dengan hitung mundur — status bot berubah realtime.</p></div></article>
   </section>`;
   document.querySelectorAll('[data-go]').forEach(b => b.onclick = e => { e.preventDefault(); go(b.dataset.go); });
+  // Statistik publik realtime: polling 3 detik, DOM hanya disentuh
+  // kalau angkanya berubah (scroll tetap ringan).
+  let publicStatsSig = '';
+  const paintPublicStats = async () => {
+    const box = document.getElementById('public-stats');
+    if (!box) return;
+    try {
+      const d = await api('/api/public-stats');
+      const sig = [d.memberAktif, d.totalMember, d.permintaanMenunggu, d.botAktif].join('|');
+      if (sig === publicStatsSig) return;
+      const first = publicStatsSig === '';
+      publicStatsSig = sig;
+      const setVal = (id, html) => {
+        const el = document.getElementById(id);
+        if (!el || el.innerHTML === html) return;
+        el.innerHTML = html;
+        if (!first) { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
+      };
+      setVal('ps-member', String(d.totalMember));
+      setVal('ps-request', String(d.permintaanMenunggu));
+      setVal('ps-bot', String(d.botAktif));
+    } catch { /* server restart sesaat: diam, polling berikutnya nyambung lagi */ }
+  };
+  paintPublicStats();
+  pollTimer = setInterval(paintPublicStats, 3000);
   let loginRole = 'member';
   document.querySelectorAll('[data-login-tab]').forEach(b => b.onclick = () => {
     loginRole = b.dataset.loginTab;
@@ -179,6 +210,7 @@ function renderLanding() {
         role: loginRole,
       }});
       me = data;
+      stopLoops(); // hentikan polling statistik publik halaman awal
       view = data.role === 'admin' ? 'admin' : 'member';
       render();
       playEnterLog(data.role);
@@ -359,6 +391,65 @@ function tickPairCountdown() {
     : 'Kode sudah kedaluwarsa, minta kode baru.';
 }
 
+// ---------- pengaturan bot sendiri (prefix, owner, sticker) ----------
+async function initBotSettings(elId) {
+  const box = document.getElementById(elId);
+  if (!box) return;
+  box.innerHTML = `
+    <h2>${icon('gauge')}Pengaturan Bot</h2>
+    <p class="sub">Simbol perintah, nomor owner, dan sticker package bot kamu. Tersimpan per akun dan langsung berlaku realtime — bot yang sedang jalan tidak perlu pairing ulang.</p>
+    <form id="${elId}-form">
+      <div class="form-error" id="${elId}-error"></div>
+      <div class="settings-grid">
+        <div class="field"><label for="${elId}-prefix">Simbol prefix perintah</label>
+          <input id="${elId}-prefix" maxlength="3" placeholder="Kosong = semua simbol bawaan" autocomplete="off">
+          <div class="chip-row">${['.', '!', '#', '/', ''].map(s =>
+            `<button type="button" class="chip" data-prefix-chip="${s}">${s || 'Bawaan'}</button>`).join('')}</div>
+          <p class="field-hint">Contoh prefix <b>.</b> berarti perintah ditulis <b>.menu</b>. Kosongkan untuk semua simbol bawaan script.</p></div>
+        <div class="field"><label for="${elId}-owner">Nomor owner bot</label>
+          <input id="${elId}-owner" inputmode="tel" placeholder="Contoh: 62812xxxxxxx (boleh kosong)" autocomplete="off">
+          <p class="field-hint">Nomor ini yang dikenali bot sebagai owner. Kosong = owner bawaan script.</p></div>
+        <div class="field"><label for="${elId}-pack">Nama pack stiker</label>
+          <input id="${elId}-pack" maxlength="50" placeholder="Nama pack stiker" required></div>
+        <div class="field"><label for="${elId}-author">Author / pembuat stiker</label>
+          <input id="${elId}-author" maxlength="50" placeholder="Nama pembuat stiker" required></div>
+      </div>
+      <button class="btn primary" type="submit">${icon('check')}Simpan Pengaturan</button>
+    </form>`;
+  const $ = id => document.getElementById(elId + '-' + id);
+  box.querySelectorAll('[data-prefix-chip]').forEach(b => b.onclick = () => {
+    $('prefix').value = b.dataset.prefixChip;
+    box.querySelectorAll('[data-prefix-chip]').forEach(x => x.classList.toggle('active', x === b));
+  });
+  try {
+    const d = await api('/api/bot/settings');
+    $('prefix').value = d.settings.prefix || '';
+    $('owner').value = d.settings.ownerNumber || '';
+    $('pack').value = d.settings.stickerPack || '';
+    $('author').value = d.settings.stickerAuthor || '';
+    box.querySelectorAll('[data-prefix-chip]').forEach(x =>
+      x.classList.toggle('active', x.dataset.prefixChip === (d.settings.prefix || '')));
+  } catch (ex) { toast('Pengaturan bot gagal dimuat: ' + ex.message, true); }
+  document.getElementById(elId + '-form').onsubmit = async e => {
+    e.preventDefault();
+    const err = $( 'error');
+    err.classList.remove('show');
+    try {
+      const d = await api('/api/bot/settings', { method: 'PUT', body: {
+        prefix: $('prefix').value,
+        ownerNumber: $('owner').value,
+        stickerPack: $('pack').value,
+        stickerAuthor: $('author').value,
+      }});
+      $('prefix').value = d.settings.prefix || '';
+      $('owner').value = d.settings.ownerNumber || '';
+      $('pack').value = d.settings.stickerPack;
+      $('author').value = d.settings.stickerAuthor;
+      toast(d.message || 'Pengaturan bot tersimpan dan langsung berlaku.');
+    } catch (ex) { err.textContent = ex.message; err.classList.add('show'); toast(ex.message, true); }
+  };
+}
+
 // ---------- dashboard member ----------
 function renderMember() {
   botCardSig = '';
@@ -384,7 +475,8 @@ function renderMember() {
       <p class="s-note" id="bot-note"></p>
     </article>
   </section>
-  <section class="card bot-card" id="member-bot-card"></section>`;
+  <section class="card bot-card" id="member-bot-card"></section>
+  <section class="card panel bot-settings" id="member-bot-settings"></section>`;
   const update = () => {
     const remain = me.expiresAt - serverNow();
     const cd = document.getElementById('member-countdown');
@@ -415,6 +507,7 @@ function renderMember() {
   update(); poll();
   tickTimer = setInterval(() => { update(); tickPairCountdown(); }, 1000);
   pollTimer = setInterval(poll, 2000);
+  initBotSettings('member-bot-settings');
 }
 
 // ---------- panel admin ----------
@@ -438,8 +531,9 @@ function renderAdmin() {
     <div><h1>Panel Admin</h1><p>Buat akun member, atur durasi, dan kelola permintaan akses — semua realtime.</p></div>
     <span class="user-chip">${icon('shield', 'ic sm')}${esc(me.username)}<span class="role">admin</span></span>
   </div>
-  <section class="stat-grid" id="admin-stats"></section>
+  <section class="stat-grid admin-stats" id="admin-stats"></section>
   <section class="card bot-card" id="admin-bot-card"></section>
+  <section class="card panel bot-settings" id="admin-bot-settings"></section>
   <section class="card panel" style="margin-bottom:22px">
     <h2>${icon('bot')}Bot Member yang Jalan</h2>
     <p class="sub">Nomor bot tiap member, statusnya, dan sisa durasi run-nya — realtime.</p>
@@ -609,6 +703,7 @@ function renderAdmin() {
     } catch (e) { if (e.status === 401 || e.status === 403) logout(); /* restart sesaat bukan logout */ }
   };
   refreshAdmin();
+  initBotSettings('admin-bot-settings');
   pollTimer = setInterval(refreshAdmin, 3000);
   tickTimer = setInterval(() => { paintAdminCountdowns(); tickPairCountdown(); }, 1000);
 }
@@ -621,22 +716,24 @@ function paintAdmin() {
     adminData.members.map(m => [m.username, m.status, m.expiresAt, m.disabled, m.botNumber, m.botStatus]),
     adminData.requests.map(r => [r.id, r.status, r.memberUsername]),
     (adminData.bots || []).map(b => [b.username, b.number, b.status]),
-    adminData.bot?.status, adminData.bot?.pairingCode, approveOpenId,
+    adminData.bot?.status, adminData.bot?.pairingCode, approveOpenId, adminData.totalFitur,
   ]);
   if (sig === adminPaintSig) return; // data sama: DOM tidak disentuh, scroll tetap ringan
   adminPaintSig = sig;
-  const aktif = adminData.members.filter(m => m.status === 'aktif').length;
   const menunggu = adminData.requests.filter(r => r.status === 'menunggu').length;
   stats.innerHTML = `
-    <article class="card stat"><div class="s-label">${icon('users', 'ic sm')}Member Aktif</div>
-      <div class="s-value">${aktif}<span style="color:var(--faint);font-size:18px"> / ${adminData.members.length}</span></div>
-      <p class="s-note">Total akun member terdaftar.</p></article>
+    <article class="card stat"><div class="s-label">${icon('users', 'ic sm')}Total Akun</div>
+      <div class="s-value">${adminData.members.length}</div>
+      <p class="s-note">Akun member yang terdaftar di panel.</p></article>
     <article class="card stat"><div class="s-label">${icon('inbox', 'ic sm')}Permintaan Menunggu</div>
       <div class="s-value">${menunggu}</div>
       <p class="s-note">Permintaan akses yang belum diproses.</p></article>
-    <article class="card stat"><div class="s-label">${icon('bot', 'ic sm')}Bot Terhubung</div>
+    <article class="card stat"><div class="s-label">${icon('bot', 'ic sm')}Bot Aktif</div>
       <div class="s-value">${(adminData.bots || []).filter(b => b.status === 'terhubung').length}</div>
-      <p class="s-note">Bot member + admin yang sedang terhubung.</p></article>`;
+      <p class="s-note">Bot member + admin yang sedang aktif.</p></article>
+    <article class="card stat"><div class="s-label">${icon('spark', 'ic sm')}Total Fitur</div>
+      <div class="s-value">${adminData.totalFitur ?? '–'}</div>
+      <p class="s-note">Fitur plugin terdaftar di SEMUA_FITUR ReadSwEsm_V1.</p></article>`;
   paintBotCard('admin-bot-card', adminData.bot, true);
   const bl = document.getElementById('bots-list');
   if (bl) {

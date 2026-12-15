@@ -136,12 +136,39 @@ function botSend(cmd) {
   }
   return false;
 }
+// Pengaturan bot per member (prefix, nomor owner, sticker pack/author):
+// tersimpan terpisah per akun di AKSES_WEB, diterapkan worker ke registry
+// script per nomor bot — tidak bentrok antar member.
+function botSettingsFile(u) {
+  return u.role === 'admin'
+    ? path.join(ADMIN_DIR, 'settings.json')
+    : path.join(MEMBER_DIR, u.username + '.settings.json');
+}
+function defaultBotSettings() {
+  let sticker = {};
+  try { sticker = JSON.parse(fs.readFileSync(path.join(ROOT, 'ReadSwEsm_V1', 'config.json'), 'utf8')).sticker || {}; } catch {}
+  return {
+    prefix: '',
+    ownerNumber: '',
+    stickerPack: sticker.pack || 'WhatsApp Bot',
+    stickerAuthor: sticker.author || 'Wilykun',
+  };
+}
+function loadBotSettings(u) {
+  try {
+    const saved = JSON.parse(fs.readFileSync(botSettingsFile(u), 'utf8'));
+    return { ...defaultBotSettings(), ...saved };
+  } catch { return defaultBotSettings(); }
+}
+function saveBotSettings(u, settings) {
+  writeJsonAtomic(botSettingsFile(u), settings);
+}
 function restoreList() {
   const list = [];
-  if (store.admin.botNumber) list.push({ username: store.admin.username, number: store.admin.botNumber, expiresAt: null });
+  if (store.admin.botNumber) list.push({ username: store.admin.username, number: store.admin.botNumber, expiresAt: null, settings: loadBotSettings({ username: store.admin.username, role: 'admin' }) });
   for (const m of store.members) {
     if (m.botNumber && !m.disabled && m.expiresAt > Date.now()) {
-      list.push({ username: m.username, number: m.botNumber, expiresAt: m.expiresAt });
+      list.push({ username: m.username, number: m.botNumber, expiresAt: m.expiresAt, settings: loadBotSettings({ username: m.username, role: 'member' }) });
     }
   }
   return list;
@@ -348,12 +375,55 @@ function publicMember(m, now = Date.now()) {
   };
 }
 
+// Total fitur script: jumlah descriptor plugin terdaftar di
+// ReadSwEsm_V1/SEMUA_FITUR (tiap descriptor `command: /^(...)$/` atau
+// `export const command = /^(...)$/` = satu fitur; alias dalam satu
+// regex tidak dihitung dobel). Dipindai dari file script langsung dan
+// di-cache singkat, jadi kalau file fitur berubah angkanya ikut berubah.
+const FITUR_DIR = path.join(ROOT, 'ReadSwEsm_V1', 'SEMUA_FITUR');
+let fiturCache = { at: 0, total: 0 };
+function countTotalFitur() {
+  const now = Date.now();
+  if (now - fiturCache.at < 15000) return fiturCache.total;
+  let total = 0;
+  const walk = dir => {
+    let entries;
+    try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch { return; }
+    for (const e of entries) {
+      const full = path.join(dir, e.name);
+      if (e.isDirectory()) walk(full);
+      else if (e.name.endsWith('.js')) {
+        try {
+          const text = fs.readFileSync(full, 'utf8');
+          total += (text.match(/command\s*[:=]\s*\/\^\([^)]*\)\$\//g) || []).length;
+        } catch { /* file berubah saat dipindai: lewati */ }
+      }
+    }
+  };
+  walk(FITUR_DIR);
+  fiturCache = { at: now, total };
+  return total;
+}
+
 // ---------- API ----------
 async function handleApi(req, res, url) {
   const p = url.pathname;
   const now = Date.now();
 
   if (p === '/api/health') return sendJson(res, 200, { ok: true, serverTime: now, botWorker: botWorkerReady ? 'siap' : 'memuat' });
+
+  // Statistik publik halaman awal (belum login): HANYA angka hitungan,
+  // tanpa username/nomor/data pribadi. Hitungan sama seperti Panel Admin.
+  if (p === '/api/public-stats' && req.method === 'GET') {
+    return sendJson(res, 200, {
+      serverTime: now,
+      memberAktif: store.members.filter(m => memberStatus(m, now) === 'aktif').length,
+      totalMember: store.members.length,
+      permintaanMenunggu: store.requests.filter(r => r.status === 'menunggu').length,
+      botAktif: [store.admin.username, ...store.members.map(m => m.username)]
+        .filter(u => botStates.get(u)?.status === 'terhubung').length,
+    });
+  }
 
   if (p === '/api/login' && req.method === 'POST') {
     const b = await readBody(req);
@@ -442,7 +512,7 @@ async function handleApi(req, res, url) {
     if (u.role === 'admin') store.admin.botNumber = number;
     else findMember(u.username).botNumber = number;
     saveStore(store);
-    botSend({ cmd: 'pair', username: u.username, number, expiresAt });
+    botSend({ cmd: 'pair', username: u.username, number, expiresAt, settings: loadBotSettings(u) });
     return sendJson(res, 202, { serverTime: now, bot: ownBot(u) });
   }
   if (p === '/api/bot/stop' && req.method === 'POST') {
@@ -450,6 +520,37 @@ async function handleApi(req, res, url) {
     if (!u) return sendJson(res, 401, { error: 'Belum login.' });
     botSend({ cmd: 'stop', username: u.username });
     return sendJson(res, 202, { serverTime: now, bot: ownBot(u) });
+  }
+  // Pengaturan bot sendiri: simbol prefix, nomor owner, sticker package.
+  if (p === '/api/bot/settings' && req.method === 'GET') {
+    const u = currentUser(req);
+    if (!u) return sendJson(res, 401, { error: 'Belum login.' });
+    return sendJson(res, 200, { serverTime: now, settings: loadBotSettings(u), bot: ownBot(u) });
+  }
+  if (p === '/api/bot/settings' && req.method === 'PUT') {
+    const u = currentUser(req);
+    if (!u) return sendJson(res, 401, { error: 'Belum login.' });
+    const b = await readBody(req);
+    const prefix = String(b.prefix ?? '').trim();
+    if (prefix && ([...prefix].length > 3 || /\s/.test(prefix) || /^[A-Za-z0-9]+$/.test(prefix))) {
+      return sendJson(res, 400, { error: 'Simbol prefix maksimal 3 karakter simbol, tanpa spasi dan bukan huruf/angka. Contoh: . atau ! atau #.' });
+    }
+    let ownerNumber = '';
+    if (String(b.ownerNumber ?? '').trim()) {
+      ownerNumber = normalizeWaNumber(b.ownerNumber);
+      if (!ownerNumber) return sendJson(res, 400, { error: 'Nomor owner tidak valid. Masukkan nomor WhatsApp lengkap dengan kode negara, contoh 62812xxxxxxx.' });
+    }
+    const stickerPack = clean(b.stickerPack, 50);
+    const stickerAuthor = clean(b.stickerAuthor, 50);
+    if (!stickerPack) return sendJson(res, 400, { error: 'Nama pack stiker wajib diisi (maksimal 50 karakter).' });
+    if (!stickerAuthor) return sendJson(res, 400, { error: 'Author/pembuat stiker wajib diisi (maksimal 50 karakter).' });
+    const settings = { prefix, ownerNumber, stickerPack, stickerAuthor };
+    saveBotSettings(u, settings);
+    // Terapkan realtime ke bot yang sedang jalan (tanpa pairing ulang);
+    // kalau bot belum jalan, worker menyimpannya untuk saat bot start.
+    const botNumber = u.role === 'admin' ? store.admin.botNumber : findMember(u.username)?.botNumber;
+    botSend({ cmd: 'settings', username: u.username, number: botNumber || null, settings });
+    return sendJson(res, 200, { serverTime: now, settings, bot: ownBot(u), message: 'Pengaturan bot tersimpan dan langsung berlaku.' });
   }
 
   // ---- admin only ----
@@ -460,6 +561,7 @@ async function handleApi(req, res, url) {
     if (p === '/api/admin/overview' && req.method === 'GET') {
       return sendJson(res, 200, {
         serverTime: now,
+        totalFitur: countTotalFitur(),
         bot: ownBot(u),
         bots: [
           publicBot(store.admin.username, store.admin.botNumber, null),

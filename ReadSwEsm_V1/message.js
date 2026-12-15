@@ -47,6 +47,7 @@ import handleAntiTagBotAuto, { handleAntitag as _handleAntitagFn } from './SEMUA
 import { handleAd as _handleAdFn } from './SEMUA_FITUR/group/antidelete.js';
 // yg bawah pindah ke sini
 import { injectMessage } from './src/helper/inject.js';
+import { runWithPanelBot } from './src/helper/panelSettings.js';
 import { handleAutoReactChannel } from './src/helper/autoReactChannel.js';
 import listenEvent from './SEMUA_FITUR/event/event.js';
 import gemini from './src/helper/gemini.js';
@@ -385,7 +386,13 @@ class Button {
 const pendingAturBrowser = new Map();
 const listAturBrowserMap = new Map();
 
-export default async function ({ message, type: messagesType }, hisoka) {
+// Konteks bot panel: pengaturan per member (prefix/owner/sticker dari
+// dashboard web) berlaku hanya untuk bot yang memproses pesan ini.
+export default function (event, hisoka) {
+        return runWithPanelBot(hisoka, () => handleMessage(event, hisoka));
+}
+
+async function handleMessage({ message, type: messagesType }, hisoka) {
         let m;
         try {
                 m = await injectMessage(hisoka, message);

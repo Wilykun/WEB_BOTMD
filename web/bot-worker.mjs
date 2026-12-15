@@ -34,6 +34,33 @@ const PAIRING_TTL_MS = 3 * 60 * 1000 // sama dengan PAIRING_TIMEOUT_MS jadibot
 //         pairing-kedaluwarsa | kedaluwarsa | berhenti | gagal
 const bots = new Map()
 
+// Registry pengaturan bot per nomor yang dibaca script
+// (src/helper/panelSettings.js): perubahan dari panel langsung berlaku
+// ke bot yang sedang jalan tanpa pairing ulang.
+const REGISTRY_PATH = path.join(process.cwd(), 'data', 'panel-bot-settings.json')
+const settingsByUser = new Map()
+function writeRegistry() {
+  const registry = {}
+  for (const [username, s] of settingsByUser) {
+    const number = bots.get(username)?.number || s.number
+    if (number && s.settings) registry[number] = s.settings
+  }
+  try {
+    fs.mkdirSync(path.dirname(REGISTRY_PATH), { recursive: true })
+    const tmp = REGISTRY_PATH + '.tmp-' + process.pid
+    fs.writeFileSync(tmp, JSON.stringify(registry, null, 2), { mode: 0o600 })
+    fs.renameSync(tmp, REGISTRY_PATH)
+  } catch (e) {
+    console.error('[worker] gagal menulis registry pengaturan:', e?.message || e)
+  }
+}
+function applySettings({ username, number, settings }) {
+  if (!username || !settings) return
+  settingsByUser.set(username, { number: number || bots.get(username)?.number || null, settings })
+  writeRegistry()
+  console.error(`[worker:${username}] pengaturan bot diterapkan (prefix=${settings.prefix || 'bawaan'}, owner=${settings.ownerNumber ? 'diatur' : 'bawaan'}, sticker pack/author diatur)`)
+}
+
 function emit(obj) {
   process.stdout.write(JSON.stringify(obj) + '\n')
 }
@@ -55,7 +82,8 @@ function makeSendReply(b) {
   }
 }
 
-async function pairBot({ username, number, expiresAt }) {
+async function pairBot({ username, number, expiresAt, settings }) {
+  if (settings) applySettings({ username, number, settings })
   number = String(number || '').replace(/[^0-9]/g, '')
   let b = bots.get(username)
   // Double-submit: pairing yang sama sedang berjalan → kembalikan yang ada,
@@ -143,7 +171,8 @@ function setExpiry({ username, expiresAt }) {
 // reconnect tanpa pairing ulang. Sesi belum terdaftar dilewati.
 async function restoreBots(list) {
   for (const item of list || []) {
-    const { username, number, expiresAt } = item
+    const { username, number, expiresAt, settings } = item
+    if (settings) applySettings({ username, number, settings })
     if (!username || !number) continue
     if (expiresAt && expiresAt <= Date.now()) continue
     const sessionFile = path.join(process.cwd(), 'jadibot', number + '.json')
@@ -208,6 +237,7 @@ rl.on('line', async (line) => {
     if (cmd.cmd === 'pair') await pairBot(cmd)
     else if (cmd.cmd === 'stop') await stopBot(cmd)
     else if (cmd.cmd === 'set-expiry') setExpiry(cmd)
+    else if (cmd.cmd === 'settings') applySettings(cmd)
     else if (cmd.cmd === 'restore') await restoreBots(cmd.bots)
     else if (cmd.cmd === 'status') { for (const b of bots.values()) emitBot(b) }
     else if (cmd.cmd === 'shutdown') process.exit(0)

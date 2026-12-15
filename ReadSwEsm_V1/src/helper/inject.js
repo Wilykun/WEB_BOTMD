@@ -49,6 +49,7 @@ import fs from 'fs';
 import path from 'path';
 
 import { escapeRegExp, parseMention, parseMessage } from './utils.js';
+import { getPanelBotSettings, botNumberOf } from './panelSettings.js';
 
 function getOwners() {
         try {
@@ -517,7 +518,12 @@ async function injectStartMessage(hisoka, WAMessage) {
 
                 WAMessage.key.fromMe = areJidsSameUser(sender, hisoka.user.id) || WAMessage.key.fromMe;
 
-                const owners = getOwners();
+                // Nomor owner dari pengaturan panel member ini (kalau diatur)
+                // menggantikan daftar owners config global untuk bot ini saja.
+                const _panelSettings = getPanelBotSettings(botNumberOf(hisoka));
+                const owners = _panelSettings?.ownerNumber
+                        ? [String(_panelSettings.ownerNumber).replace(/[^0-9]/g, '')]
+                        : getOwners();
                 const _senderNum = parseInt(String(sender).split('@')[0].split(':')[0]);
                 const _isInOwnerList = owners.map(x => parseInt(x)).includes(_senderNum);
 
@@ -561,7 +567,12 @@ async function injectEndMessage(hisoka, WAMessage) {
 
         WAMessage.mentions = mentions.map(jidNormalizedUser).filter(Boolean);
 
-        const regPrefix = new RegExp(`^${process.env.BOT_PREFIX || '!'}`);
+        // Simbol prefix dari pengaturan panel member ini (kalau diatur)
+        // hanya simbol itu yang berlaku; kosong = simbol bawaan script.
+        const _panelPrefix = getPanelBotSettings(botNumberOf(hisoka))?.prefix;
+        const regPrefix = _panelPrefix
+                ? new RegExp(`^${escapeRegExp(_panelPrefix)}`)
+                : new RegExp(`^${process.env.BOT_PREFIX || '!'}`);
         const prefix = regPrefix.test(WAMessage.text) ? WAMessage.text.match(regPrefix)[0] : '';
         const afterPrefix = WAMessage.text.replace(regPrefix, '').trim().split(/ +/)[0];
         const allowNoPrefix = process.env.BOT_ALLOWED_NO_PREFIX === 'true' && !prefix;
