@@ -120,10 +120,6 @@ function renderLanding() {
       <span class="eyebrow">${icon('bolt', 'ic sm')} Bot MD Panel</span>
       <h1>Bot WhatsApp kamu,<br><span class="grad">diatur dari satu panel.</span></h1>
       <p class="lead">Member masuk dengan akun dari owner, durasi run-nya jelas dan realtime — menit, jam, atau hari. Admin mengatur semuanya dari halaman admin, tanpa ribet.</p>
-      <div class="hero-cta">
-        <button class="btn primary" id="cta-login">${icon('login')}Masuk ke Panel</button>
-        <button class="btn" data-go="request">${icon('mail')}Minta Akses ke Owner</button>
-      </div>
       <div class="hero-stats">
         <div><b>Realtime</b><span>Sisa durasi</span></div>
         <div><b>Menit–Hari</b><span>Satuan durasi</span></div>
@@ -143,6 +139,7 @@ function renderLanding() {
       <div class="field"><label for="login-password">Password</label>
         <input id="login-password" type="password" autocomplete="current-password" placeholder="Password kamu" required></div>
       <button class="btn primary" type="submit">${icon('login')}Masuk Sekarang</button>
+      <p class="switch-note">Belum punya akun member? <a href="#" data-go="request">Minta akses ke owner</a></p>
     </form>
   </section>
   <section class="features">
@@ -154,7 +151,6 @@ function renderLanding() {
       <div><h3>Pairing dari web</h3><p>Masukkan nomor WhatsApp di dashboard, kode pairing tampil di web dengan hitung mundur — status bot berubah realtime.</p></div></article>
   </section>`;
   document.querySelectorAll('[data-go]').forEach(b => b.onclick = e => { e.preventDefault(); go(b.dataset.go); });
-  document.getElementById('cta-login').onclick = () => document.getElementById('login-username').focus();
   let loginRole = 'member';
   document.querySelectorAll('[data-login-tab]').forEach(b => b.onclick = () => {
     loginRole = b.dataset.loginTab;
