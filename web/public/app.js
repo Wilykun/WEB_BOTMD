@@ -1,7 +1,9 @@
 'use strict';
 const app = document.getElementById('app');
 const topnav = document.getElementById('topnav');
-const bottomnav = document.getElementById('bottomnav');
+const mobileMenu = document.getElementById('mobile-menu');
+const menuBtn = document.getElementById('menu-btn');
+let menuOpen = false;
 document.getElementById('year').textContent = new Date().getFullYear();
 // ---------- footer: jam realtime + cuaca daerah pengunjung ----------
 (function footerLive() {
@@ -128,6 +130,21 @@ const requestBadge = st => {
 };
 
 // ---------- navigasi ----------
+// Menu garis tiga mobile (kanan atas header).
+function applyMenuState() {
+  if (!mobileMenu || !menuBtn) return;
+  mobileMenu.hidden = !menuOpen;
+  mobileMenu.classList.toggle('open', menuOpen);
+  menuBtn.setAttribute('aria-expanded', menuOpen ? 'true' : 'false');
+  menuBtn.setAttribute('aria-label', menuOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi');
+  menuBtn.classList.toggle('active', menuOpen);
+}
+function closeMenu() { if (menuOpen) { menuOpen = false; applyMenuState(); } }
+if (menuBtn) menuBtn.onclick = e => { e.stopPropagation(); menuOpen = !menuOpen; applyMenuState(); };
+document.addEventListener('click', e => {
+  if (menuOpen && !e.target.closest('.mobile-menu-wrap')) closeMenu();
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu(); });
 function renderNav() {
   const items = [];
   if (!me) {
@@ -142,13 +159,26 @@ function renderNav() {
     `<button class="nav-btn ${isActive(v) ? 'active' : ''} ${v === 'login' ? 'primary' : ''}" data-go="${v}">${icon(i, 'ic sm')}${label}</button>`).join('')
     + (me ? `<span class="user-chip">${icon('user', 'ic sm')}${esc(me.username)}<span class="role">${esc(me.role)}</span></span>
              <button class="nav-btn" id="logout-btn">${icon('logout', 'ic sm')}Keluar</button>` : '');
-  bottomnav.innerHTML = items.map(([v, i, label]) =>
-    `<button class="${isActive(v) ? 'active' : ''}" data-go="${v}">${icon(i)}${label}</button>`).join('')
-    + (me ? `<button id="logout-btn-m">${icon('logout')}Keluar</button>` : '');
-  document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
+  // Menu mobile: tombol garis tiga kanan atas header, panel dropdown
+  // solid yang bisa di-scroll internal, berkategori Navigasi + Akun.
+  // Bottom nav lama dihapus supaya tidak menutupi konten di bawahnya.
+  const mmColor = { gauge: '#4ade80', shield: '#c4b5fd', home: '#22d3ee', login: '#4ade80', mail: '#fbbf24', logout: '#fca5a5' };
+  const mmItem = ([v, i, label]) =>
+    `<button type="button" role="menuitem" class="mm-item ${isActive(v) ? 'active' : ''}" data-go="${v}"><span class="mm-ic" style="color:${mmColor[i] || '#94a3b8'};background:${(mmColor[i] || '#94a3b8')}22">${icon(i, 'ic sm')}</span><span>${label}</span></button>`;
+  const navItems = me ? items : items.filter(([v]) => v === 'landing');
+  const akunItems = me ? [] : items.filter(([v]) => v !== 'landing');
+  mobileMenu.innerHTML =
+    `<div class="mm-cat">${icon('home', 'ic sm')}Navigasi</div>`
+    + navItems.map(mmItem).join('')
+    + `<div class="mm-cat">${icon('user', 'ic sm')}Akun</div>`
+    + (me ? `<div class="mm-user">${icon('user', 'ic sm')}<span class="mm-name">${esc(me.username)}</span><span class="role">${esc(me.role)}</span></div>` : '')
+    + akunItems.map(mmItem).join('')
+    + (me ? `<button type="button" role="menuitem" class="mm-item mm-logout" id="logout-btn-m"><span class="mm-ic" style="color:#fca5a5;background:#fca5a522">${icon('logout', 'ic sm')}</span><span>Keluar</span></button>` : '');
+  applyMenuState();
+  document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { closeMenu(); go(b.dataset.go); });
   const lo = document.getElementById('logout-btn'), lom = document.getElementById('logout-btn-m');
   if (lo) lo.onclick = () => logout(true);
-  if (lom) lom.onclick = () => logout(true);
+  if (lom) lom.onclick = () => { closeMenu(); logout(true); };
 }
 // Tujuan "Beranda"/logo: belum login → halaman awal; sudah login →
 // dashboard sesuai peran. Klik logo/Beranda TIDAK PERNAH logout —
@@ -1605,7 +1635,7 @@ function render() {
   view = 'landing';
   renderLanding();
 }
-document.querySelectorAll('[data-nav]').forEach(a => a.onclick = e => { e.preventDefault(); go(a.dataset.nav); });
+document.querySelectorAll('[data-nav]').forEach(a => a.onclick = e => { e.preventDefault(); closeMenu(); go(a.dataset.nav); });
 
 // ---------- animasi log hacker (permintaan Wily) ----------
 // Intro ±3 detik SETIAP halaman awal dimuat (termasuk refresh) + animasi
