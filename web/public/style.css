@@ -64,6 +64,7 @@ input,select,textarea{font-family:inherit}
 .form-error.ok{background:rgba(34,197,94,.12);border-color:rgba(34,197,94,.5);color:#bbf7d0}
 .form-error.ok .le-head{color:var(--green2)}
 .badge{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:999px;font-size:12px;font-weight:800;letter-spacing:.03em}
+.badge .ic{width:13px;height:13px}
 .badge.aktif{background:rgba(34,197,94,.16);color:var(--green2);border:1px solid rgba(34,197,94,.4)}
 .badge.kedaluwarsa{background:rgba(251,191,36,.14);color:var(--amber);border:1px solid rgba(251,191,36,.4)}
 .badge.nonaktif,.badge.ditolak{background:rgba(248,113,113,.13);color:#fca5a5;border:1px solid rgba(248,113,113,.4)}

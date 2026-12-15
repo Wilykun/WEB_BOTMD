@@ -105,7 +105,27 @@ function fmtRemaining(ms) {
 function fmtDate(ts) {
   return new Date(ts).toLocaleString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) + ' WIB';
 }
-const statusBadge = st => `<span class="badge ${esc(st)}"><span class="dot"></span>${esc(st)}</span>`;
+// Badge status AKUN — labelnya selalu diawali "Akun" supaya tidak tertukar
+// dengan status bot (Belum pairing/Terhubung/dst.) di sebelahnya.
+const ACCOUNT_STATUS = {
+  'aktif': ['Akun Aktif', 'user'],
+  'nonaktif': ['Akun Nonaktif', 'pause'],
+  'kedaluwarsa': ['Akun Kedaluwarsa', 'clock'],
+};
+const accountBadge = st => {
+  const [label, ic] = ACCOUNT_STATUS[st] || [st, 'user'];
+  return `<span class="badge ${esc(st)}" title="Status akun member">${icon(ic, 'ic sm')}${esc(label)}</span>`;
+};
+// Badge permintaan akses (bukan status akun/bot).
+const REQUEST_STATUS = {
+  'menunggu': ['Menunggu', 'clock'],
+  'disetujui': ['Disetujui', 'check'],
+  'ditolak': ['Ditolak', 'x'],
+};
+const requestBadge = st => {
+  const [label, ic] = REQUEST_STATUS[st] || [st, 'inbox'];
+  return `<span class="badge ${esc(st)}" title="Status permintaan akses">${icon(ic, 'ic sm')}${esc(label)}</span>`;
+};
 
 // ---------- navigasi ----------
 function renderNav() {
@@ -350,7 +370,7 @@ const BOT_STATUS_LABEL = {
   'gagal': 'Gagal',
   'habis': 'Bot Habis',
 };
-const botBadge = st => `<span class="badge ${esc(st)}"><span class="dot"></span>${esc(BOT_STATUS_LABEL[st] || st)}</span>`;
+const botBadge = st => `<span class="badge ${esc(st)}" title="Status bot WhatsApp">${icon('bot', 'ic sm')}${esc(BOT_STATUS_LABEL[st] || st)}</span>`;
 
 let pairMethod = 'code';
 let pairStep = 1; // 1 = masukkan nomor, 2 = pilih metode pairing
@@ -653,7 +673,7 @@ function renderMember() {
   app.innerHTML = `
   <div class="dash-head">
     <div><h1>Halo, ${esc(me.username)}</h1><p>Ini dashboard akun Bot MD kamu.</p></div>
-    ${statusBadge('aktif')}
+    ${accountBadge((me.remainingMs||0)<=0?'kedaluwarsa':'aktif')}
   </div>
   <section class="stat-grid member-stats">
     <article class="card stat">
@@ -663,7 +683,7 @@ function renderMember() {
     </article>
     <article class="card stat">
       <div class="s-label">${icon('user', 'ic sm')}Status Akun</div>
-      <div class="s-value" id="member-status">Aktif</div>
+      <div class="s-value" id="member-status">Akun Aktif</div>
       <p class="s-note">Akun dibuat ${me.createdAt ? fmtDate(me.createdAt) : '—'}.</p>
     </article>
     <article class="card stat">
@@ -704,7 +724,7 @@ function renderMember() {
     const rn = document.getElementById('member-runtime-note');
     if (rn) rn.textContent = me.runtimeState === 'jalan' ? 'Bot sedang jalan.' : 'Bot pause, runtime tersimpan — reset hanya saat pairing ulang.';
     if ((me.remainingMs || 0) <= 0) {
-      document.getElementById('member-status').textContent = 'Kedaluwarsa';
+      document.getElementById('member-status').textContent = 'Akun Kedaluwarsa';
     }
   };
   const poll = async () => {
@@ -1033,7 +1053,7 @@ function paintMembers() {
           <span class="gh-avatar" style="background:hsl(${avatarHue(m.username)} 55% 32%)" aria-hidden="true">${esc(m.username.slice(0, 1).toUpperCase())}</span>
           <div class="gh-id">
             <div class="gh-title"><span class="gh-name">${esc(m.username)}</span>
-              ${statusBadge(m.status)}${botBadge(habis ? 'habis' : (m.botStatus || 'belum'))}</div>
+              ${accountBadge(m.status)}${botBadge(habis ? 'habis' : (m.botStatus || 'belum'))}</div>
             <div class="gh-meta">Dibuat ${fmtDate(m.createdAt)} · ${m.botNumber ? 'Bot +' + esc(m.botNumber) : 'Belum ada nomor bot'}${m.botStoppedAt ? ' · Berhenti ' + fmtDate(m.botStoppedAt) : ''}</div>
           </div>
         </div>
@@ -1141,7 +1161,7 @@ function paintAdmin() {
         <div><div class="request-name">${esc(r.name)}</div>
           <div class="request-meta">${esc(r.contact)} · ${fmtDate(r.createdAt)}${r.note ? '<br>' + esc(r.note) : ''}
           ${r.memberUsername ? '<br>Akun: <b>' + esc(r.memberUsername) + '</b>' : ''}</div></div>
-        ${statusBadge(r.status)}
+        ${requestBadge(r.status)}
       </div>
       ${r.status === 'menunggu' ? `
       <div class="m-actions" style="margin-top:13px">
