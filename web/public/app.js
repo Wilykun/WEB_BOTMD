@@ -89,8 +89,8 @@ function renderNav() {
     + (me ? `<button id="logout-btn-m">${icon('logout')}Keluar</button>` : '');
   document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
   const lo = document.getElementById('logout-btn'), lom = document.getElementById('logout-btn-m');
-  if (lo) lo.onclick = logout;
-  if (lom) lom.onclick = logout;
+  if (lo) lo.onclick = () => logout(true);
+  if (lom) lom.onclick = () => logout(true);
 }
 function go(v) {
   stopLoops();
@@ -100,10 +100,15 @@ function go(v) {
   view = v; render();
   window.scrollTo({ top: 0, behavior: 'instant' });
 }
-async function logout() {
+async function logout(manual = false) {
   stopLoops();
-  await api('/api/logout', { method: 'POST' }).catch(() => {});
+  // Sesi diakhiri di server sungguhan; animasi jalan paralel dan tidak
+  // menghalangi keluar kalau server lambat (batas tunggu 2,5 detik).
+  const serverLogout = api('/api/logout', { method: 'POST' }).catch(() => {});
+  if (manual) await playLogoutLog();
+  await Promise.race([serverLogout, new Promise(r => setTimeout(r, 2500))]);
   me = null; view = 'landing'; render();
+  window.scrollTo({ top: 0, behavior: 'instant' });
   toast('Sudah keluar. Sampai jumpa!');
 }
 function stopLoops() {
@@ -806,6 +811,77 @@ function render() {
   renderLanding();
 }
 document.querySelectorAll('[data-nav]').forEach(a => a.onclick = e => { e.preventDefault(); go(a.dataset.nav); });
+
+// ---------- animasi log hacker (permintaan Wily) ----------
+// Intro ±3 detik sekali per sesi browser + animasi keluar ±1,2 detik.
+// Bisa di-skip, hormati prefers-reduced-motion, teks log generik saja —
+// tidak ada password/token/nomor asli.
+function playLogOverlay({ title, lines, stepMs, holdMs }) {
+  return new Promise(resolve => {
+    const wrap = document.getElementById('intro-log');
+    const linesBox = document.getElementById('intro-lines');
+    if (!wrap || !linesBox || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return resolve();
+    const titleEl = document.getElementById('intro-title');
+    if (titleEl) titleEl.textContent = title;
+    linesBox.innerHTML = lines.map(h => `<div class="intro-line">${h}</div>`).join('');
+    const els = [...linesBox.children];
+    const bar = document.getElementById('intro-bar');
+    if (bar) bar.style.animationDuration = holdMs + 'ms';
+    wrap.hidden = false;
+    wrap.classList.remove('leaving');
+    void wrap.offsetWidth; // reflow supaya animasi mulai dari awal
+    wrap.classList.add('playing');
+
+    const timers = [];
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      timers.forEach(clearTimeout);
+      wrap.classList.add('leaving');
+      setTimeout(() => { wrap.hidden = true; wrap.classList.remove('playing', 'leaving'); }, 340);
+      resolve();
+    };
+    els.forEach((el, i) => timers.push(setTimeout(() => el.classList.add('show'), 120 + i * stepMs)));
+    timers.push(setTimeout(finish, holdMs));
+    wrap.onpointerdown = finish;
+    const skip = document.getElementById('intro-skip');
+    if (skip) skip.onclick = finish;
+  });
+}
+function playIntroLog() {
+  try {
+    if (sessionStorage.getItem('botmd-intro-v1')) return;
+    sessionStorage.setItem('botmd-intro-v1', '1');
+  } catch { /* sessionStorage tidak tersedia: tetap tampil sekali ini */ }
+  playLogOverlay({
+    title: 'botmd@panel: ~/intro',
+    stepMs: 440,
+    holdMs: 2750, // total tampil ±3 detik termasuk fade keluar
+    lines: [
+      '<span class="dim">$</span> botmd --init panel',
+      '<span class="tag">[OK]</span> menghubungkan tunnel aman <span class="dim">........</span>',
+      '<span class="tag">[OK]</span> memuat modul member &amp; admin <span class="dim">......</span>',
+      '<span class="tag">[OK]</span> sinkronisasi durasi realtime <span class="dim">.......</span>',
+      '<span class="tag">[OK]</span> menyiapkan pairing WhatsApp <span class="dim">.........</span>',
+      '<span class="tag">&gt;</span> akses panel siap<span class="intro-cursor"></span>',
+    ],
+  });
+}
+function playLogoutLog() {
+  return playLogOverlay({
+    title: 'botmd@panel: ~/keluar',
+    stepMs: 300,
+    holdMs: 1250, // animasi keluar singkat ±1,2 detik
+    lines: [
+      '<span class="dim">$</span> botmd --logout',
+      '<span class="tag">[OK]</span> menutup sesi panel <span class="dim">...............</span>',
+      '<span class="tag">[OK]</span> membersihkan akses sementara <span class="dim">.....</span>',
+      '<span class="tag">&gt;</span> sampai jumpa<span class="intro-cursor"></span>',
+    ],
+  });
+}
+playIntroLog();
 
 (async () => {
   try {

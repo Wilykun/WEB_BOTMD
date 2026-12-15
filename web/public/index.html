@@ -72,6 +72,20 @@
 <nav class="bottomnav" id="bottomnav" aria-label="Navigasi bawah"></nav>
 <div class="toast-wrap" id="toasts" aria-live="polite"></div>
 
+<!-- Intro log hacker (permintaan Wily): terminal di bawah layar, ±3 detik,
+     sekali per sesi browser, bisa di-skip, lalu hilang sendiri. -->
+<div class="intro-log" id="intro-log" hidden role="status" aria-label="Animasi pembuka panel">
+  <div class="intro-term">
+    <div class="intro-head">
+      <span class="intro-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="intro-title" id="intro-title">botmd@panel: ~/intro</span>
+      <button type="button" class="intro-skip" id="intro-skip">Lewati</button>
+    </div>
+    <div class="intro-lines" id="intro-lines" aria-hidden="true"></div>
+    <div class="intro-progress" aria-hidden="true"><span id="intro-bar"></span></div>
+  </div>
+</div>
+
 <script src="/app.js"></script>
 </body>
 </html>
