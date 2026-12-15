@@ -129,6 +129,9 @@ for (const m of store.members) {
   if (!m.runtimeState) m.runtimeState = 'pause';
   if (m.lastRunStartedAt === undefined) m.lastRunStartedAt = null;
   if (m.lastStoppedAt === undefined) m.lastStoppedAt = null;
+  if (m.runtimeResetAt === undefined) m.runtimeResetAt = null;
+  if (m.runtimeResetReason === undefined) m.runtimeResetReason = null;
+  if (m.runtimeSessionNumber === undefined) m.runtimeSessionNumber = m.botNumber || null;
 }
 saveStore(store);
 if (!store.admin.botNumber) store.admin.botNumber = null;
@@ -264,6 +267,17 @@ function ownBot(u) {
   const m = findMember(u.username);
   return publicBot(u.username, m?.botNumber, botStates.get(u.username)?.status === 'terhubung' ? Date.now() + Math.max(0, m?.remainingMs || 0) : null);
 }
+// Aturan Runtime Bot (Wily): runtime TIDAK reset saat bot/server restart
+// atau bot jalan lagi dengan sesi yang sama (sesi jadibot masih
+// terdaftar) — angka lanjut dari file akun member. Runtime HANYA reset
+// ke 0 saat pairing ulang (Pairing Code/QR sesi/nomor baru). Sisa durasi
+// tidak ikut reset oleh pairing ulang.
+function botSessionRegistered(number) {
+  try {
+    const raw = JSON.parse(fs.readFileSync(path.join(BOT_DIR, 'jadibot', number + '.json'), 'utf8'));
+    return !!(raw?.creds?.registered || raw?.registered);
+  } catch { return false; }
+}
 // Akuntansi runtime: sisa durasi member HANYA berkurang saat bot-nya
 // benar-benar terhubung; bot mati/pause = sisa tetap. Tersimpan di file
 // akun member masing-masing (AKSES_WEB/member/<username>.json).
@@ -283,7 +297,12 @@ setInterval(() => {
       m.expiresAt = now + m.remainingMs;
       dirty = true;
       if (m.remainingMs <= 0) {
+        // Durasi habis dan tidak sempat diperpanjang: bot berhenti,
+        // status Bot Habis, dan Runtime Bot reset ke 0 realtime.
+        // (Diperpanjang sebelum habis = tidak ada reset sama sekali.)
         m.remainingMs = 0; m.runtimeState = 'pause'; m.lastStoppedAt = now;
+        m.runtimeTotalMs = 0; m.runtimeResetAt = now; m.runtimeResetReason = 'durasi-habis';
+        m.lastRunStartedAt = null;
         botSend({ cmd: 'stop', username: m.username });
       }
     } else if (m.runtimeState === 'jalan') {
@@ -492,6 +511,9 @@ function publicMember(m, now = Date.now()) {
     runtimeState: botStates.get(m.username)?.status === 'terhubung' ? 'jalan' : 'pause',
     lastRunStartedAt: m.lastRunStartedAt || null,
     lastStoppedAt: m.lastStoppedAt || null,
+    runtimeResetAt: m.runtimeResetAt || null,
+    runtimeResetReason: m.runtimeResetReason || null,
+    runtimeSessionNumber: m.runtimeSessionNumber || null,
     botNumber: m.botNumber || null,
     note: m.note || '',
     botStatus: (m.remainingMs || 0) <= 0 ? 'habis' : (botStates.get(m.username)?.status || (m.botNumber ? 'terputus' : 'belum')),
@@ -656,7 +678,24 @@ async function handleApi(req, res, url) {
     }
     if (!botWorkerReady) return sendJson(res, 503, { error: 'Mesin bot sedang memuat, coba lagi beberapa detik.' });
     if (u.role === 'admin') store.admin.botNumber = number;
-    else findMember(u.username).botNumber = number;
+    else {
+      const m = findMember(u.username);
+      // Sesi sama = nomor sama DAN sesi jadibot-nya masih terdaftar
+      // (restart/restore/jalan lagi tanpa pairing): runtime lanjut.
+      // Selain itu ini pairing ulang sesi/nomor baru: runtime reset 0
+      // realtime, sisa durasi tetap.
+      const sesiSama = m.botNumber === number && botSessionRegistered(number);
+      const botJalanSama = cur && cur.number === number && cur.status === 'terhubung';
+      if (!sesiSama && !botJalanSama) {
+        m.runtimeTotalMs = 0;
+        m.runtimeState = 'pause';
+        m.runtimeResetAt = now;
+        m.runtimeResetReason = 'pairing-ulang';
+        m.runtimeSessionNumber = number;
+        m.lastRunStartedAt = null;
+      }
+      m.botNumber = number;
+    }
     saveStore(store);
     botSend({ cmd: 'pair', username: u.username, number, expiresAt, method, settings: loadBotSettings(u) });
     return sendJson(res, 202, { serverTime: now, bot: ownBot(u) });
@@ -728,7 +767,7 @@ async function handleApi(req, res, url) {
       if (findMember(username)) return sendJson(res, 409, { error: 'Username sudah dipakai member lain.' });
       if (password.length < 4) return sendJson(res, 400, { error: 'Password minimal 4 karakter.' });
       if (!ms) return sendJson(res, 400, { error: 'Durasi tidak valid.' });
-      const m = { username, passwordHash: hashPassword(password), createdAt: now, expiresAt: now + ms, remainingMs: ms, runtimeTotalMs: 0, runtimeState: 'pause', lastRunStartedAt: null, lastStoppedAt: null, disabled: false, botNumber: null, note: clean(b.note, 300) };
+      const m = { username, passwordHash: hashPassword(password), createdAt: now, expiresAt: now + ms, remainingMs: ms, runtimeTotalMs: 0, runtimeState: 'pause', lastRunStartedAt: null, lastStoppedAt: null, runtimeResetAt: null, runtimeResetReason: null, runtimeSessionNumber: null, disabled: false, botNumber: null, note: clean(b.note, 300) };
       store.members.push(m); saveStore(store);
       return sendJson(res, 201, { member: publicMember(m, now) });
     }
@@ -765,6 +804,8 @@ async function handleApi(req, res, url) {
       if (b.durationValue != null || b.durationUnit != null) {
         const ms = Number(b.durationValue) === 0 ? 0 : durationMs(b.durationValue, b.durationUnit);
         if (ms == null) return sendJson(res, 400, { error: 'Durasi tidak valid.' });
+        // Perpanjang/edit durasi (tambah/kurang, termasuk saat bot
+        // jalan) TIDAK mereset Runtime Bot — runtime terus lanjut.
         if (b.mode === 'tambah') m.remainingMs = Math.max(0, m.remainingMs || 0) + ms;
         else m.remainingMs = ms; // mode 'atur': sisa durasi diatur ulang
         m.expiresAt = now + m.remainingMs;
@@ -806,7 +847,7 @@ async function handleApi(req, res, url) {
           return sendJson(res, 409, { error: 'Username sudah dipakai.' });
         if (password.length < 4) return sendJson(res, 400, { error: 'Password minimal 4 karakter.' });
         if (!ms) return sendJson(res, 400, { error: 'Durasi tidak valid.' });
-        const m = { username, passwordHash: hashPassword(password), createdAt: now, expiresAt: now + ms, remainingMs: ms, runtimeTotalMs: 0, runtimeState: 'pause', lastRunStartedAt: null, lastStoppedAt: null, disabled: false };
+        const m = { username, passwordHash: hashPassword(password), createdAt: now, expiresAt: now + ms, remainingMs: ms, runtimeTotalMs: 0, runtimeState: 'pause', lastRunStartedAt: null, lastStoppedAt: null, runtimeResetAt: null, runtimeResetReason: null, runtimeSessionNumber: null, disabled: false };
         store.members.push(m);
         r.status = 'disetujui'; r.memberUsername = username;
         saveStore(store);

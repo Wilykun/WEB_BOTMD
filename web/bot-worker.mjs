@@ -92,6 +92,13 @@ function makeSendReply(b) {
   }
 }
 
+function sessionRegistered(number) {
+  try {
+    const raw = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'jadibot', number + '.json'), 'utf8'))
+    return !!(raw?.creds?.registered || raw?.registered)
+  } catch { return false }
+}
+
 async function pairBot({ username, number, expiresAt, settings, method }) {
   method = method === 'qr' ? 'qr' : 'code'
   if (settings) applySettings({ username, number, settings })
@@ -107,6 +114,21 @@ async function pairBot({ username, number, expiresAt, settings, method }) {
   }
   if (b && b.number === number && jadibotMap.has(number)) {
     botLog(b, '[OK] terhubung! Bot jalan memakai nomor ini.', 'ok'); setStatus(b, 'terhubung', { pairingCode: null, qrDataUrl: null, expiresAt })
+    return
+  }
+  // Sesi sama masih terdaftar (bot/server restart, jalan lagi): sambung
+  // lagi TANPA pairing ulang, apa pun metode yang dipilih — runtime bot
+  // lanjut, tidak reset. Pairing Code/QR baru hanya untuk sesi baru.
+  if (b && b.number === number && sessionRegistered(number)) {
+    Object.assign(b, { method, pairingCode: null, pairingExpiresAt: null, qrDataUrl: null, qrExpiresAt: null, expiresAt: expiresAt || null, error: null })
+    botLog(b, '[..] sesi lama ditemukan, menyambung lagi tanpa pairing ulang…')
+    setStatus(b, 'terputus')
+    const durationMs = expiresAt ? Math.max(1000, expiresAt - Date.now()) : 'permanent'
+    try {
+      await startJadibot(number, makeSendReply(b), '', null, async () => null, durationMs, null, null, null, null)
+    } catch (e) {
+      setStatus(b, 'gagal', { error: 'Bot gagal disambung lagi: ' + (e?.message || e) })
+    }
     return
   }
   // Ganti nomor/metode: stop sesi lama dulu supaya tidak dobel.
@@ -248,7 +270,7 @@ async function restoreBots(list) {
       registered = !!(raw?.creds?.registered || raw?.registered)
     } catch {}
     const b = {
-      username, number,
+      username, number, method: 'code',
       status: registered ? 'terputus' : 'belum',
       pairingCode: null, pairingExpiresAt: null,
       connectedAt: null, expiresAt: expiresAt || null, error: null,

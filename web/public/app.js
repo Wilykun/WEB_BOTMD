@@ -702,7 +702,7 @@ function renderMember() {
     const rt = document.getElementById('member-runtime');
     if (rt) rt.textContent = fmtRemaining(me.runtimeTotalMs || 0) === 'Habis' ? '0 dtk' : fmtRemaining(me.runtimeTotalMs || 0);
     const rn = document.getElementById('member-runtime-note');
-    if (rn) rn.textContent = me.runtimeState === 'jalan' ? 'Bot sedang jalan.' : 'Bot pause, runtime berhenti.';
+    if (rn) rn.textContent = me.runtimeState === 'jalan' ? 'Bot sedang jalan.' : 'Bot pause, runtime tersimpan — reset hanya saat pairing ulang.';
     if ((me.remainingMs || 0) <= 0) {
       document.getElementById('member-status').textContent = 'Kedaluwarsa';
     }
