@@ -45,6 +45,8 @@ let view = 'landing';       // landing | request | member | admin
 let serverOffset = 0;       // serverTime - Date.now()
 let pollTimer = null, tickTimer = null;
 let adminData = { members: [], requests: [] };
+let memberFilter = 'semua';   // kategori filter Daftar Member
+let memberSearch = '';        // pencarian username Daftar Member
 let approveOpenId = null;
 
 const icon = (n, cls = 'ic') => `<svg class="${cls}"><use href="#i-${n}"/></svg>`;
@@ -749,6 +751,8 @@ const durationFields = (prefix, value = 30, unit = 'hari') => `
 function renderAdmin() {
   botCardSig = '';
   adminPaintSig = '';
+  memberFilter = 'semua';
+  memberSearch = '';
   app.innerHTML = `
   <div class="dash-head">
     <div><h1>Panel Admin</h1><p>Buat akun member, atur durasi, dan kelola permintaan akses — semua realtime.</p></div>
@@ -802,6 +806,14 @@ function renderAdmin() {
     <section class="card panel">
       <h2>${icon('users')}Daftar Member</h2>
       <p class="sub">Sisa durasi berhitung mundur realtime. Edit durasi, nonaktifkan, atau hapus dari sini.</p>
+      <div class="member-tools">
+        <div class="member-search">
+          ${icon('search', 'ic sm')}
+          <input id="member-search" type="search" placeholder="Cari username member…" autocomplete="off" aria-label="Cari username member">
+          <button type="button" id="member-search-clear" class="member-search-clear" hidden aria-label="Hapus pencarian" title="Hapus pencarian">${icon('x', 'ic sm')}</button>
+        </div>
+        <div class="member-cats" id="member-cats" role="group" aria-label="Filter kategori member"></div>
+      </div>
       <div id="members-wrap"></div>
     </section>
   </div>
@@ -880,6 +892,20 @@ function renderAdmin() {
     toast('Password acak dibuat. Catat dan kirim ke member ya.');
   };
   paintExpiryPreview();
+  const msInput = document.getElementById('member-search');
+  const msClear = document.getElementById('member-search-clear');
+  msInput.oninput = () => {
+    memberSearch = msInput.value;
+    msClear.hidden = !memberSearch;
+    paintMembers();
+  };
+  msClear.onclick = () => {
+    memberSearch = '';
+    msInput.value = '';
+    msClear.hidden = true;
+    paintMembers();
+    msInput.focus();
+  };
   const cmTick = setInterval(() => {
     if (!document.getElementById('cm-expiry-title')) { clearInterval(cmTick); return; }
     paintExpiryPreview();
@@ -931,56 +957,75 @@ function renderAdmin() {
   tickTimer = setInterval(() => { paintAdminCountdowns(); tickPairCountdown(); }, 1000);
 }
 
-let adminPaintSig = '';
-function paintAdmin() {
-  const stats = document.getElementById('admin-stats');
-  if (!stats) return;
-  const sig = JSON.stringify([
-    adminData.members.map(m => [m.username, m.status, Math.floor((m.remainingMs||0)/1000), Math.floor((m.runtimeTotalMs||0)/1000), m.runtimeState, m.disabled, m.botNumber, m.botStatus]),
-    adminData.requests.map(r => [r.id, r.status, r.memberUsername]),
-    (adminData.bots || []).map(b => [b.username, b.number, b.status]),
-    adminData.bot?.status, adminData.bot?.pairingCode, adminData.bot?.method,
-    (adminData.bot?.qrDataUrl || '').length, (adminData.bot?.log || []).length,
-    approveOpenId, adminData.totalFitur,
-  ]);
-  if (sig === adminPaintSig) return; // data sama: DOM tidak disentuh, scroll tetap ringan
-  adminPaintSig = sig;
-  const menunggu = adminData.requests.filter(r => r.status === 'menunggu').length;
-  stats.innerHTML = `
-    <article class="card stat"><div class="s-label">${icon('users', 'ic sm')}Total Akun</div>
-      <div class="s-value">${adminData.members.length}</div>
-      <p class="s-note">Akun member yang terdaftar di panel.</p></article>
-    <article class="card stat"><div class="s-label">${icon('inbox', 'ic sm')}Permintaan Menunggu</div>
-      <div class="s-value">${menunggu}</div>
-      <p class="s-note">Permintaan akses yang belum diproses.</p></article>
-    <article class="card stat"><div class="s-label">${icon('bot', 'ic sm')}Bot Aktif</div>
-      <div class="s-value">${(adminData.bots || []).filter(b => b.status === 'terhubung').length}</div>
-      <p class="s-note">Bot member + admin yang sedang aktif.</p></article>
-    <article class="card stat"><div class="s-label">${icon('spark', 'ic sm')}Total Fitur</div>
-      <div class="s-value">${adminData.totalFitur ?? '–'}</div>
-      <p class="s-note">Fitur plugin bot yang terdaftar.</p></article>`;
-  paintBotCard('admin-bot-card', adminData.bot, true);
-  const bl = document.getElementById('bots-list');
-  if (bl) {
-    const bots = (adminData.bots || []).filter(b => b.number);
-    bl.innerHTML = bots.length ? bots.map(b => `
-      <div class="bot-row">
-        <div><div class="m-name">${esc(b.username)} · +${esc(b.number)}</div>
-          <div class="m-sub">${b.expiresAt ? 'Sisa durasi ' + fmtRemaining(b.expiresAt - serverNow()) + ' · berakhir ' + fmtDate(b.expiresAt) : 'Bot admin (tanpa batas durasi)'}</div></div>
-        ${botBadge(b.status)}
-      </div>`).join('')
-      : `<div class="empty">${icon('bot')}<p>Belum ada bot yang pairing.<br>Member pairing nomornya dari dashboard mereka.</p></div>`;
+// Kategori ringkasan + filter Daftar Member (angka realtime dari adminData).
+const MEMBER_CATS = [
+  { id: 'semua', label: 'Total Member', icon: 'users' },
+  { id: 'akun-aktif', label: 'Akun Aktif', icon: 'check' },
+  { id: 'akun-nonaktif', label: 'Akun Nonaktif', icon: 'pause' },
+  { id: 'bot-terhubung', label: 'Bot Terhubung', icon: 'bot' },
+  { id: 'belum-pairing', label: 'Belum Pairing', icon: 'qr' },
+  { id: 'bot-habis', label: 'Bot Habis', icon: 'clock' },
+];
+function memberInCat(m, cat) {
+  const habis = (m.remainingMs || 0) <= 0;
+  switch (cat) {
+    case 'akun-aktif': return m.status === 'aktif';
+    case 'akun-nonaktif': return !!m.disabled || m.status === 'nonaktif';
+    case 'bot-terhubung': return m.botStatus === 'terhubung';
+    case 'belum-pairing': return !habis && (m.botStatus || 'belum') === 'belum';
+    case 'bot-habis': return habis || m.botStatus === 'habis';
+    default: return true;
   }
-
+}
+function paintMembers() {
   const wrap = document.getElementById('members-wrap');
+  if (!wrap) return;
+  const catsEl = document.getElementById('member-cats');
+  if (catsEl) {
+    catsEl.innerHTML = MEMBER_CATS.map(c => {
+      const n = c.id === 'semua' ? adminData.members.length
+        : adminData.members.filter(m => memberInCat(m, c.id)).length;
+      return `<button type="button" class="member-cat cat-${c.id} ${memberFilter === c.id ? 'active' : ''}"
+        data-member-cat="${c.id}" aria-pressed="${memberFilter === c.id}">${icon(c.icon, 'ic sm')}<span>${c.label}</span><b>${n}</b></button>`;
+    }).join('');
+    catsEl.querySelectorAll('[data-member-cat]').forEach(b => b.onclick = () => {
+      memberFilter = (memberFilter === b.dataset.memberCat && b.dataset.memberCat !== 'semua')
+        ? 'semua' : b.dataset.memberCat;
+      paintMembers();
+    });
+  }
+  const q = memberSearch.trim().toLowerCase();
+  const tampil = adminData.members.filter(m =>
+    (memberFilter === 'semua' || memberInCat(m, memberFilter)) &&
+    (!q || m.username.toLowerCase().includes(q)));
   if (!adminData.members.length) {
     wrap.innerHTML = `<div class="empty">${icon('users')}<p>Belum ada member.<br>Buat akun pertama dari form di sebelah.</p></div>`;
+  } else if (!tampil.length) {
+    const catLabel = (MEMBER_CATS.find(c => c.id === memberFilter) || {}).label || '';
+    wrap.innerHTML = `<div class="gh-list">
+      <div class="gh-list-head">${icon('users', 'ic sm')}<span>0 dari ${adminData.members.length} member tampil</span>
+        <span class="gh-list-head-note">Durasi pause saat bot mati</span></div>
+      <div class="empty member-empty">${icon('search')}
+        <p>Tidak ada member yang cocok${q ? ' dengan pencarian “' + esc(memberSearch.trim()) + '”' : ''}${memberFilter !== 'semua' ? ' di kategori ' + esc(catLabel) : ''}.</p>
+        <button type="button" class="gh-btn" data-reset-member-filter>${icon('refresh', 'ic sm')}Tampilkan Semua Member</button>
+      </div></div>`;
+    wrap.querySelector('[data-reset-member-filter]').onclick = () => {
+      memberFilter = 'semua';
+      memberSearch = '';
+      const inp = document.getElementById('member-search');
+      if (inp) inp.value = '';
+      const clr = document.getElementById('member-search-clear');
+      if (clr) clr.hidden = true;
+      paintMembers();
+    };
   } else {
     const avatarHue = name => [...name].reduce((a, c) => a + c.charCodeAt(0) * 37, 0) % 360;
     wrap.innerHTML = `<div class="gh-list">
-      <div class="gh-list-head">${icon('users', 'ic sm')}<span>${adminData.members.length} member terdaftar</span>
+      <div class="gh-list-head">${icon('users', 'ic sm')}<span>${tampil.length === adminData.members.length
+        ? adminData.members.length + ' member terdaftar'
+        : tampil.length + ' dari ' + adminData.members.length + ' member tampil'}</span>
         <span class="gh-list-head-note">Durasi pause saat bot mati</span></div>
-      ${adminData.members.map(m => {
+      ${tampil.map(m => {
         const botJalan = m.botStatus === 'terhubung' || m.botStatus === 'menunggu-pairing';
         const habis = (m.remainingMs || 0) <= 0;
         return `<article class="gh-row">
@@ -1039,6 +1084,50 @@ function paintAdmin() {
       } catch (ex) { toast(ex.message, true); }
     });
   }
+}
+
+let adminPaintSig = '';
+function paintAdmin() {
+  const stats = document.getElementById('admin-stats');
+  if (!stats) return;
+  const sig = JSON.stringify([
+    adminData.members.map(m => [m.username, m.status, Math.floor((m.remainingMs||0)/1000), Math.floor((m.runtimeTotalMs||0)/1000), m.runtimeState, m.disabled, m.botNumber, m.botStatus]),
+    adminData.requests.map(r => [r.id, r.status, r.memberUsername]),
+    (adminData.bots || []).map(b => [b.username, b.number, b.status]),
+    adminData.bot?.status, adminData.bot?.pairingCode, adminData.bot?.method,
+    (adminData.bot?.qrDataUrl || '').length, (adminData.bot?.log || []).length,
+    approveOpenId, adminData.totalFitur,
+  ]);
+  if (sig === adminPaintSig) return; // data sama: DOM tidak disentuh, scroll tetap ringan
+  adminPaintSig = sig;
+  const menunggu = adminData.requests.filter(r => r.status === 'menunggu').length;
+  stats.innerHTML = `
+    <article class="card stat"><div class="s-label">${icon('users', 'ic sm')}Total Akun</div>
+      <div class="s-value">${adminData.members.length}</div>
+      <p class="s-note">Akun member yang terdaftar di panel.</p></article>
+    <article class="card stat"><div class="s-label">${icon('inbox', 'ic sm')}Permintaan Menunggu</div>
+      <div class="s-value">${menunggu}</div>
+      <p class="s-note">Permintaan akses yang belum diproses.</p></article>
+    <article class="card stat"><div class="s-label">${icon('bot', 'ic sm')}Bot Aktif</div>
+      <div class="s-value">${(adminData.bots || []).filter(b => b.status === 'terhubung').length}</div>
+      <p class="s-note">Bot member + admin yang sedang aktif.</p></article>
+    <article class="card stat"><div class="s-label">${icon('spark', 'ic sm')}Total Fitur</div>
+      <div class="s-value">${adminData.totalFitur ?? '–'}</div>
+      <p class="s-note">Fitur plugin bot yang terdaftar.</p></article>`;
+  paintBotCard('admin-bot-card', adminData.bot, true);
+  const bl = document.getElementById('bots-list');
+  if (bl) {
+    const bots = (adminData.bots || []).filter(b => b.number);
+    bl.innerHTML = bots.length ? bots.map(b => `
+      <div class="bot-row">
+        <div><div class="m-name">${esc(b.username)} · +${esc(b.number)}</div>
+          <div class="m-sub">${b.expiresAt ? 'Sisa durasi ' + fmtRemaining(b.expiresAt - serverNow()) + ' · berakhir ' + fmtDate(b.expiresAt) : 'Bot admin (tanpa batas durasi)'}</div></div>
+        ${botBadge(b.status)}
+      </div>`).join('')
+      : `<div class="empty">${icon('bot')}<p>Belum ada bot yang pairing.<br>Member pairing nomornya dari dashboard mereka.</p></div>`;
+  }
+
+  paintMembers();
 
   const list = document.getElementById('requests-list');
   const pending = adminData.requests.filter(r => r.status === 'menunggu');
