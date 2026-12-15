@@ -4,6 +4,7 @@ bun.lock
 bun.lockb
 .env
 data/
+AKSES_WEB/
 *.log
 ReadSwEsm_V1/jadibot/
 ReadSwEsm_V1/sessions/

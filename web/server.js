@@ -12,8 +12,8 @@ const { spawn } = require('child_process');
 const HOST = process.env.HOST || '127.0.0.1';
 const PORT = Number(process.env.PORT || 3003);
 const ROOT = path.resolve(__dirname, '..');
-const DATA_DIR = path.join(ROOT, 'data');
-const STORE_FILE = path.join(DATA_DIR, 'store.json');
+const DATA_DIR = path.join(ROOT, 'AKSES_WEB'); // data akses web (admin/member), BUKAN config.json bot
+const STORE_FILE = path.join(ROOT, 'data', 'store.json'); // format lama, hanya untuk migrasi
 const PUBLIC_DIR = path.join(__dirname, 'public');
 const SESSION_TTL_MS = 7 * 24 * 3600 * 1000;
 const UNIT_MS = { menit: 60e3, jam: 3600e3, hari: 24 * 3600e3 };
@@ -31,15 +31,18 @@ function verifyPassword(pw, stored) {
   const orig = Buffer.from(hash, 'hex');
   return orig.length === calc.length && crypto.timingSafeEqual(orig, calc);
 }
-// Data panel dipisah rapi per peran (permintaan Wily):
-//   data/admin/account.json      — akun admin (WILYKUN)
-//   data/member/<username>.json  — satu file per member
-//   data/requests.json           — permintaan akses
-// Format lama data/store.json dimigrasi otomatis, lalu dihapus.
+// Data akses web di folder AKSES_WEB (permintaan Wily), dipisah per peran:
+//   AKSES_WEB/akses.json           — data akses web (admin + member + permintaan)
+//   AKSES_WEB/admin/account.json   — akun admin (WILYKUN), cermin per peran
+//   AKSES_WEB/member/<username>.json — satu file per member
+// Password hanya HASH. Folder ini TIDAK ikut upload GitHub.
+// Format lama (data/store.json, data/admin+member) dimigrasi otomatis.
 const ADMIN_DIR = path.join(DATA_DIR, 'admin');
 const MEMBER_DIR = path.join(DATA_DIR, 'member');
 const ADMIN_FILE = path.join(ADMIN_DIR, 'account.json');
 const REQUESTS_FILE = path.join(DATA_DIR, 'requests.json');
+const AKSES_FILE = path.join(DATA_DIR, 'akses.json');
+const LEGACY_DATA_DIR = path.join(ROOT, 'data');
 const ADMIN_USERNAME = 'WILYKUN';
 
 function writeJsonAtomic(file, obj) {
@@ -52,7 +55,22 @@ function loadStore() {
   fs.mkdirSync(ADMIN_DIR, { recursive: true });
   fs.mkdirSync(MEMBER_DIR, { recursive: true });
   let store;
-  if (fs.existsSync(ADMIN_FILE)) {
+  if (fs.existsSync(AKSES_FILE)) {
+    store = JSON.parse(fs.readFileSync(AKSES_FILE, 'utf8'));
+  } else if (fs.existsSync(path.join(LEGACY_DATA_DIR, 'admin', 'account.json'))) {
+    const admin = JSON.parse(fs.readFileSync(path.join(LEGACY_DATA_DIR, 'admin', 'account.json'), 'utf8'));
+    const legacyMemberDir = path.join(LEGACY_DATA_DIR, 'member');
+    const members = fs.existsSync(legacyMemberDir)
+      ? fs.readdirSync(legacyMemberDir).filter(f => f.endsWith('.json'))
+          .map(f => JSON.parse(fs.readFileSync(path.join(legacyMemberDir, f), 'utf8')))
+      : [];
+    const legacyReq = path.join(LEGACY_DATA_DIR, 'requests.json');
+    const requests = fs.existsSync(legacyReq) ? JSON.parse(fs.readFileSync(legacyReq, 'utf8')) : [];
+    store = { admin, members, requests };
+    saveStore(store);
+    fs.rmSync(LEGACY_DATA_DIR, { recursive: true, force: true });
+    console.log('Data akses dimigrasi ke AKSES_WEB/ (folder data/ lama dihapus).');
+  } else if (fs.existsSync(ADMIN_FILE)) {
     const admin = JSON.parse(fs.readFileSync(ADMIN_FILE, 'utf8'));
     const members = fs.readdirSync(MEMBER_DIR)
       .filter(f => f.endsWith('.json'))
@@ -64,7 +82,7 @@ function loadStore() {
     store = JSON.parse(fs.readFileSync(STORE_FILE, 'utf8'));
     saveStore(store);
     fs.unlinkSync(STORE_FILE);
-    console.log('Data panel dimigrasi: data/admin/ + data/member/ (store.json lama dihapus).');
+    console.log('Data akses dimigrasi ke AKSES_WEB/ (store.json lama dihapus).');
   } else {
     const adminPw = process.env.BOTMD_ADMIN_PASSWORD;
     if (!adminPw) {
@@ -88,6 +106,7 @@ function loadStore() {
   return store;
 }
 function saveStore(store) {
+  writeJsonAtomic(AKSES_FILE, store);
   writeJsonAtomic(ADMIN_FILE, store.admin);
   const keep = new Set();
   for (const m of store.members) {

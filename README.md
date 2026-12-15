@@ -11,7 +11,8 @@ web-botmd/
 ├── ReadSwEsm_V1/   ← script bot (sistem jadibot-nya yang menjalankan bot member)
 ├── web/            ← panel web (server.js + public/ + bot-worker.mjs)
 ├── opentunnel/     ← folder khusus OpenTunnel (rute botmd -> 127.0.0.1:3003)
-└── data/           ← data panel PRIVAT (tidak ikut GitHub)
+└── AKSES_WEB/      ← data akses web PRIVAT (tidak ikut GitHub)
+    ├── akses.json  ← data akses admin + member (password hanya hash)
     ├── admin/      ← akun admin
     └── member/     ← satu file per member
 ```
@@ -26,7 +27,7 @@ Sesi bot per member tersimpan terpisah per nomor di
 2. Start panel: `web/start.sh` — panel dengar di `127.0.0.1:3003` dan
    otomatis menjalankan bot worker (jadibot ReadSwEsm_V1).
    - Start pertama (data admin belum ada): set env `BOTMD_ADMIN_PASSWORD`
-     sekali; password hanya disimpan sebagai hash di `data/admin/`.
+     sekali; password hanya disimpan sebagai hash di `AKSES_WEB/admin/`.
    - Akun admin: username **WILYKUN**, password dipegang owner.
 3. Start tunnel: `opentunnel/start-opentunnel.sh` — URL publiknya
    `https://botmd.<tunnel-id>.opentunnel.xyz` (tanpa domain).
@@ -45,7 +46,7 @@ Sesi bot per member tersimpan terpisah per nomor di
 
 ## Catatan keamanan
 
-- `data/`, sesi bot (`jadibot/`, `sessions/`, `data_jadibot/`), `.env`, dan
+- `AKSES_WEB/`, sesi bot (`jadibot/`, `sessions/`, `data_jadibot/`), `.env`, dan
   log **tidak** disimpan di repo — jangan pernah di-upload.
 - Password akun panel hanya tersimpan sebagai hash (scrypt).
 - `BOT_NUMBER_PAIR` di `.env` dikosongkan: bot utama tidak pairing otomatis.
