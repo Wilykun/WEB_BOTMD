@@ -735,8 +735,6 @@ function paintBotCard(elId, bot, isAdmin, force = false) {
     botLogPaused = false;
     botCardSig = '';
     paintBotCard(elId, botState, isAdmin, true);
-    // Mobile: chip aktif (mis. Restart Bot) digeser supaya terlihat.
-    el.querySelector('.pair-log-cat.active')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   });
   const logCopy = el.querySelector('#bot-log-copy');
   if (logCopy) logCopy.onclick = async () => {
