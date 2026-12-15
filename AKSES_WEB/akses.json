@@ -1,0 +1,37 @@
+{
+  "admin": {
+    "username": "WILYKUN",
+    "passwordHash": "********",
+    "createdAt": 1797321573533,
+    "botNumber": "********"
+  },
+  "members": [
+    {
+      "username": "ganz",
+      "passwordHash": "********",
+      "createdAt": 1797323659285,
+      "expiresAt": 1799915659285,
+      "disabled": false,
+      "botNumber": "********",
+      "note": "",
+      "remainingMs": 2590021248,
+      "runtimeTotalMs": 0,
+      "runtimeState": "pause",
+      "lastRunStartedAt": null,
+      "lastStoppedAt": null,
+      "runtimeResetAt": 1797329547738,
+      "runtimeSessionNumber": "********",
+      "runtimeResetReason": "pairing-ulang"
+    }
+  ],
+  "requests": [
+    {
+      "id": "********",
+      "name": "********",
+      "contact": "********",
+      "note": "",
+      "status": "ditolak",
+      "createdAt": 1797325051332
+    }
+  ]
+}
