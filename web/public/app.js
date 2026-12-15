@@ -23,7 +23,7 @@ async function api(path, opts = {}) {
   });
   const data = await res.json().catch(() => ({}));
   if (data.serverTime) serverOffset = data.serverTime - Date.now();
-  if (!res.ok) throw new Error(data.error || 'Terjadi kesalahan.');
+  if (!res.ok) { const e = new Error(data.error || 'Terjadi kesalahan.'); e.status = res.status; throw e; }
   return data;
 }
 function toast(msg, err = false) {
@@ -407,7 +407,7 @@ function renderMember() {
         paintBotCard('member-bot-card', data.bot, false);
       }
       update();
-    } catch { logout(); }
+    } catch (e) { if (e.status === 401) logout(); /* server restart sesaat: diam, polling berikutnya nyambung lagi */ }
   };
   update(); poll();
   tickTimer = setInterval(() => { update(); tickPairCountdown(); }, 1000);
@@ -601,7 +601,7 @@ function renderAdmin() {
     try {
       adminData = await api('/api/admin/overview');
       paintAdmin();
-    } catch { /* sesi habis */ logout(); }
+    } catch (e) { if (e.status === 401 || e.status === 403) logout(); /* restart sesaat bukan logout */ }
   };
   refreshAdmin();
   pollTimer = setInterval(refreshAdmin, 3000);

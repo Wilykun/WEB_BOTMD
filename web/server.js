@@ -234,12 +234,47 @@ setInterval(() => {
   }
 }, 15000);
 
-// ---------- sesi ----------
-const sessions = new Map(); // token -> {username, role, expiresAt}
+// ---------- sesi login PERSISTEN (bertahan restart/update panel) ----------
+// Token cookie tidak disimpan mentah: yang di disk hanya hash SHA-256-nya,
+// terpisah per peran di AKSES_WEB/admin/sessions.json dan
+// AKSES_WEB/member/sessions.json. Masa berlaku 7 hari (cookie + server).
+const SESSION_FILES = {
+  admin: path.join(ADMIN_DIR, 'sessions.json'),
+  member: path.join(MEMBER_DIR, 'sessions.json'),
+};
+const sessions = new Map(); // hashToken -> {username, role, expiresAt}
+const hashToken = token => crypto.createHash('sha256').update(String(token)).digest('hex');
+function saveSessions(role) {
+  const list = [...sessions.entries()]
+    .filter(([, v]) => v.role === role && v.expiresAt > Date.now())
+    .map(([tokenHash, v]) => ({ tokenHash, username: v.username, expiresAt: v.expiresAt }));
+  writeJsonAtomic(SESSION_FILES[role], list);
+}
+function loadSessions() {
+  for (const role of ['admin', 'member']) {
+    try {
+      const list = JSON.parse(fs.readFileSync(SESSION_FILES[role], 'utf8'));
+      for (const item of list) {
+        if (item?.tokenHash && item.expiresAt > Date.now()) {
+          sessions.set(item.tokenHash, { username: item.username, role, expiresAt: item.expiresAt });
+        }
+      }
+    } catch { /* belum ada sesi tersimpan */ }
+    saveSessions(role); // bersihkan yang kedaluwarsa
+  }
+}
+loadSessions();
 function newSession(username, role) {
   const token = crypto.randomBytes(32).toString('hex');
-  sessions.set(token, { username, role, expiresAt: Date.now() + SESSION_TTL_MS });
+  sessions.set(hashToken(token), { username, role, expiresAt: Date.now() + SESSION_TTL_MS });
+  saveSessions(role);
   return token;
+}
+function deleteSession(token) {
+  if (!token) return;
+  const key = hashToken(token);
+  const s = sessions.get(key);
+  if (s) { sessions.delete(key); saveSessions(s.role); }
 }
 function parseCookies(req) {
   const out = {};
@@ -261,11 +296,11 @@ function memberStatus(m, now = Date.now()) {
 function currentUser(req) {
   const token = parseCookies(req).botmd_session;
   if (!token) return null;
-  const s = sessions.get(token);
-  if (!s || s.expiresAt <= Date.now()) { sessions.delete(token); return null; }
+  const s = sessions.get(hashToken(token));
+  if (!s || s.expiresAt <= Date.now()) { deleteSession(token); return null; }
   if (s.role === 'admin') return { username: store.admin.username, role: 'admin' };
   const m = findMember(s.username);
-  if (!m || memberStatus(m) !== 'aktif') { sessions.delete(token); return null; }
+  if (!m || memberStatus(m) !== 'aktif') { deleteSession(token); return null; }
   return { username: m.username, role: 'member', expiresAt: m.expiresAt, createdAt: m.createdAt };
 }
 
@@ -358,7 +393,7 @@ async function handleApi(req, res, url) {
 
   if (p === '/api/logout' && req.method === 'POST') {
     const token = parseCookies(req).botmd_session;
-    if (token) sessions.delete(token);
+    deleteSession(token);
     return sendJson(res, 200, { ok: true },
       { 'set-cookie': 'botmd_session=; HttpOnly; Path=/; SameSite=Lax; Max-Age=0' });
   }
