@@ -95,6 +95,7 @@ function renderNav() {
 function go(v) {
   stopLoops();
   botCardSig = '';
+  adminPaintSig = '';
   if (v === 'login') { view = 'landing'; render(); setTimeout(() => document.getElementById('login-username')?.focus(), 60); return; }
   view = v; render();
   window.scrollTo({ top: 0, behavior: 'instant' });
@@ -495,9 +496,18 @@ function renderAdmin() {
   tickTimer = setInterval(() => { paintAdminCountdowns(); tickPairCountdown(); }, 1000);
 }
 
+let adminPaintSig = '';
 function paintAdmin() {
   const stats = document.getElementById('admin-stats');
   if (!stats) return;
+  const sig = JSON.stringify([
+    adminData.members.map(m => [m.username, m.status, m.expiresAt, m.disabled, m.botNumber, m.botStatus]),
+    adminData.requests.map(r => [r.id, r.status, r.memberUsername]),
+    (adminData.bots || []).map(b => [b.username, b.number, b.status]),
+    adminData.bot?.status, adminData.bot?.pairingCode, approveOpenId,
+  ]);
+  if (sig === adminPaintSig) return; // data sama: DOM tidak disentuh, scroll tetap ringan
+  adminPaintSig = sig;
   const aktif = adminData.members.filter(m => m.status === 'aktif').length;
   const menunggu = adminData.requests.filter(r => r.status === 'menunggu').length;
   stats.innerHTML = `

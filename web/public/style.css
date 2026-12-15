@@ -266,3 +266,19 @@ table.members tr:last-child td{border-bottom:none}
 body.no-topbar .topbar{display:none}
 body.no-topbar .app{padding-top:26px}
 @media (max-width:760px){ body.no-topbar .app{padding-top:18px} }
+
+/* ---------- performa scroll (keluhan Wily: scroll berat) ----------
+   Blur backdrop di banyak kartu + orb blur besar + shadow raksasa membuat
+   browser mengecat ulang area besar tiap frame scroll. Diganti warna solid
+   + gradien statis: tampilan tetap sama, scroll jauh lebih ringan. */
+.card{backdrop-filter:none;background:var(--card-solid);box-shadow:0 10px 28px rgba(0,0,0,.35)}
+.topbar{backdrop-filter:none;background:rgba(7,13,24,.96)}
+.footer{backdrop-filter:none;background:rgba(5,10,19,.96)}
+.bottomnav{backdrop-filter:none;background:rgba(6,12,22,.97)}
+.modal-back{backdrop-filter:none}
+.orb{filter:none;opacity:.55}
+.orb-a{background:radial-gradient(circle,#14532d 0,transparent 68%)}
+.orb-b{background:radial-gradient(circle,#164e63 0,transparent 68%)}
+.grid-fade{mask-image:none;opacity:.5}
+.btn.primary{box-shadow:0 8px 20px rgba(34,197,94,.25)}
+.brand-mark{box-shadow:0 6px 16px rgba(34,197,94,.3)}
