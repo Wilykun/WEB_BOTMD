@@ -181,6 +181,7 @@ function renderLanding() {
       me = data;
       view = data.role === 'admin' ? 'admin' : 'member';
       render();
+      playEnterLog(data.role);
       toast('Selamat datang, ' + data.username + '!');
     } catch (ex) { err.textContent = ex.message; err.classList.add('show'); toast(ex.message, true); }
   };
@@ -360,6 +361,7 @@ function tickPairCountdown() {
 
 // ---------- dashboard member ----------
 function renderMember() {
+  botCardSig = '';
   app.innerHTML = `
   <div class="dash-head">
     <div><h1>Halo, ${esc(me.username)}</h1><p>Ini dashboard akun Bot MD kamu.</p></div>
@@ -429,6 +431,8 @@ const durationFields = (prefix, value = 30, unit = 'hari') => `
   </div>`;
 
 function renderAdmin() {
+  botCardSig = '';
+  adminPaintSig = '';
   app.innerHTML = `
   <div class="dash-head">
     <div><h1>Panel Admin</h1><p>Buat akun member, atur durasi, dan kelola permintaan akses — semua realtime.</p></div>
@@ -477,11 +481,6 @@ function renderAdmin() {
           <textarea id="cm-note" placeholder="Misal: paket 30 hari, bayar via DANA" maxlength="300"></textarea></div>
         <button class="btn primary" type="submit" id="cm-submit">${icon('user')}Buat Member Sekarang</button>
       </form>
-      <section class="card panel">
-        <h2>${icon('inbox')}Permintaan Akses</h2>
-        <p class="sub">Orang yang minta akses dari halaman awal muncul di sini.</p>
-        <div id="requests-list"></div>
-      </section>
     </div>
     <section class="card panel">
       <h2>${icon('users')}Daftar Member</h2>
@@ -489,6 +488,11 @@ function renderAdmin() {
       <div id="members-wrap"></div>
     </section>
   </div>
+  <section class="card panel">
+    <h2>${icon('inbox')}Permintaan Akses</h2>
+    <p class="sub">Orang yang minta akses dari halaman awal muncul di sini.</p>
+    <div id="requests-list"></div>
+  </section>
   <div id="modal-root"></div>`;
 
   const cmVal = document.getElementById('cm-value');
@@ -813,12 +817,14 @@ function render() {
 document.querySelectorAll('[data-nav]').forEach(a => a.onclick = e => { e.preventDefault(); go(a.dataset.nav); });
 
 // ---------- animasi log hacker (permintaan Wily) ----------
-// Intro ±3 detik SETIAP halaman awal dimuat (termasuk refresh, permintaan
-// Wily 15 Des 2026) + animasi keluar ±1,2 detik. Intro hanya di halaman
-// awal (belum login), tidak di dashboard, tidak berulang karena polling.
-// Bisa di-skip, hormati prefers-reduced-motion, teks log generik saja —
-// tidak ada password/token/nomor asli.
+// Intro ±3 detik SETIAP halaman awal dimuat (termasuk refresh) + animasi
+// masuk dashboard ±2,5 detik sesudah login berhasil / sesi persisten
+// langsung membuka dashboard + animasi keluar ±1,2 detik. Tidak berulang
+// karena polling. Bisa di-skip, hormati prefers-reduced-motion, teks log
+// generik saja — tidak ada password/token/nomor asli.
+let logOverlayGen = 0;
 function playLogOverlay({ title, lines, stepMs, holdMs }) {
+  const gen = ++logOverlayGen;
   return new Promise(resolve => {
     const wrap = document.getElementById('intro-log');
     const linesBox = document.getElementById('intro-lines');
@@ -830,7 +836,7 @@ function playLogOverlay({ title, lines, stepMs, holdMs }) {
     const bar = document.getElementById('intro-bar');
     if (bar) bar.style.animationDuration = holdMs + 'ms';
     wrap.hidden = false;
-    wrap.classList.remove('leaving');
+    wrap.classList.remove('leaving', 'playing');
     void wrap.offsetWidth; // reflow supaya animasi mulai dari awal
     wrap.classList.add('playing');
 
@@ -840,8 +846,12 @@ function playLogOverlay({ title, lines, stepMs, holdMs }) {
       if (done) return;
       done = true;
       timers.forEach(clearTimeout);
+      if (gen !== logOverlayGen) return resolve(); // sudah diganti animasi lain
       wrap.classList.add('leaving');
-      setTimeout(() => { wrap.hidden = true; wrap.classList.remove('playing', 'leaving'); }, 340);
+      setTimeout(() => {
+        if (gen !== logOverlayGen) return;
+        wrap.hidden = true; wrap.classList.remove('playing', 'leaving');
+      }, 340);
       resolve();
     };
     els.forEach((el, i) => timers.push(setTimeout(() => el.classList.add('show'), 120 + i * stepMs)));
@@ -866,6 +876,29 @@ function playIntroLog() {
     ],
   });
 }
+function playEnterLog(role) {
+  const admin = role === 'admin';
+  playLogOverlay({
+    title: admin ? 'botmd@panel: ~/panel-admin' : 'botmd@panel: ~/dashboard',
+    stepMs: 400,
+    holdMs: 2450, // total tampil ±2,5-3 detik termasuk fade keluar
+    lines: admin ? [
+      '<span class="dim">$</span> botmd --enter panel-admin',
+      '<span class="tag">[OK]</span> sesi admin terverifikasi <span class="dim">............</span>',
+      '<span class="tag">[OK]</span> memuat data member &amp; durasi <span class="dim">........</span>',
+      '<span class="tag">[OK]</span> memeriksa permintaan akses <span class="dim">.........</span>',
+      '<span class="tag">[OK]</span> status bot tersinkron realtime <span class="dim">.....</span>',
+      '<span class="tag">&gt;</span> panel admin siap<span class="intro-cursor"></span>',
+    ] : [
+      '<span class="dim">$</span> botmd --enter dashboard',
+      '<span class="tag">[OK]</span> sesi member terverifikasi <span class="dim">...........</span>',
+      '<span class="tag">[OK]</span> memuat sisa durasi realtime <span class="dim">........</span>',
+      '<span class="tag">[OK]</span> memeriksa status bot WhatsApp <span class="dim">......</span>',
+      '<span class="tag">[OK]</span> pairing web siap digunakan <span class="dim">.........</span>',
+      '<span class="tag">&gt;</span> dashboard siap<span class="intro-cursor"></span>',
+    ],
+  });
+}
 function playLogoutLog() {
   return playLogOverlay({
     title: 'botmd@panel: ~/keluar',
@@ -885,8 +918,10 @@ function playLogoutLog() {
     view = me.role === 'admin' ? 'admin' : 'member';
   } catch { me = null; view = 'landing'; }
   render();
-  // Intro tiap masuk halaman awal; kalau sudah login langsung dashboard
-  // tanpa intro. Sesudah logout tidak dobel: animasi keluar yang tampil,
-  // intro muncul lagi pada muat/refresh halaman berikutnya.
+  // Intro tiap masuk halaman awal; kalau sesi persisten langsung membuka
+  // dashboard, animasi masuk dashboard tampil sekali pada muat ini.
+  // Sesudah logout tidak dobel: animasi keluar yang tampil, intro muncul
+  // lagi pada muat/refresh halaman berikutnya.
   if (!me) playIntroLog();
+  else playEnterLog(me.role);
 })();
