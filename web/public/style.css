@@ -484,3 +484,44 @@ table.members .icon-btn{font-size:12px;padding:7px 10px}
 table.members .badge{white-space:nowrap}
 table.members .m-sub{white-space:normal}
 @media(max-width:980px){.admin-grid{grid-template-columns:1fr}}
+
+/* Daftar Member gaya list GitHub: baris bersih, avatar, badge, meta abu, aksi kanan */
+.gh-list{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:rgba(4,10,20,.35)}
+.gh-list-head{display:flex;align-items:center;gap:8px;padding:10px 16px;font-size:12.5px;font-weight:700;color:var(--muted);background:rgba(148,184,255,.06);border-bottom:1px solid var(--line)}
+.gh-list-head .ic{color:var(--green2)}
+.gh-list-head-note{margin-left:auto;font-weight:600;color:var(--faint);font-size:11.5px}
+.gh-row{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"main stats" "actions actions";column-gap:18px;row-gap:10px;padding:15px 16px;border-bottom:1px solid rgba(148,184,255,.09);transition:background .15s}
+.gh-row:last-child{border-bottom:none}
+.gh-row:hover{background:rgba(148,184,255,.04)}
+.gh-main{grid-area:main;display:flex;gap:12px;min-width:0;align-items:flex-start}
+.gh-avatar{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:16px;font-weight:800;color:#fff;border:1px solid rgba(255,255,255,.18)}
+.gh-id{min-width:0}
+.gh-title{display:flex;align-items:center;flex-wrap:wrap;gap:7px}
+.gh-name{font-size:15px;font-weight:800;overflow-wrap:anywhere}
+.gh-title .badge{font-size:10.5px;padding:2px 8px;white-space:nowrap}
+.gh-meta{margin-top:4px;font-size:12px;line-height:1.55;color:var(--faint);overflow-wrap:anywhere}
+.gh-stats{grid-area:stats;display:flex;gap:26px;justify-content:flex-end}
+.gh-stat{display:flex;flex-direction:column;gap:1px;min-width:104px}
+.gh-stat-label{display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--faint)}
+.gh-stat-label .ic{width:13px;height:13px}
+.gh-stat-value{font-size:13.5px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.gh-stat-value.habis{color:#fca5a5}
+.gh-stat-sub{font-size:11px;color:var(--faint);white-space:nowrap}
+.gh-stat-sub.on{color:var(--green2)}
+.gh-actions{grid-area:actions;display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.gh-btn{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:8px;border:1px solid var(--line);background:rgba(148,184,255,.06);color:var(--text);font-size:12px;font-weight:700;line-height:1.4;transition:.15s;white-space:nowrap}
+.gh-btn .ic{width:14px;height:14px}
+.gh-btn:hover:not(:disabled){border-color:rgba(148,184,255,.5);background:rgba(148,184,255,.12)}
+.gh-btn.ok{color:#bbf7d0;border-color:rgba(34,197,94,.5);background:rgba(34,197,94,.12)}
+.gh-btn.stop{color:#fde68a;border-color:rgba(245,158,11,.45);background:rgba(245,158,11,.09)}
+.gh-btn.danger{color:#fecaca;border-color:rgba(248,113,113,.4);background:rgba(248,113,113,.09)}
+.gh-btn:disabled{opacity:.45;cursor:not-allowed}
+@media(max-width:760px){
+  .gh-list-head-note{display:none}
+  .gh-row{grid-template-columns:minmax(0,1fr);grid-template-areas:"main" "stats" "actions";padding:14px}
+  .gh-stats{justify-content:stretch;gap:12px;border-top:1px solid rgba(148,184,255,.09);padding-top:11px}
+  .gh-stat{flex:1;min-width:0}
+  .gh-stat-value,.gh-stat-sub{white-space:normal}
+  .gh-actions{justify-content:stretch}
+  .gh-btn{flex:1 1 30%;justify-content:center;padding:8px 6px}
+}

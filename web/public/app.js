@@ -976,29 +976,41 @@ function paintAdmin() {
   if (!adminData.members.length) {
     wrap.innerHTML = `<div class="empty">${icon('users')}<p>Belum ada member.<br>Buat akun pertama dari form di sebelah.</p></div>`;
   } else {
-    wrap.innerHTML = `<table class="members"><thead><tr>
-      <th>Member</th><th>Akun</th><th>Bot</th><th>Runtime Bot</th><th>Sisa Durasi</th><th>Aksi</th></tr></thead>
-      <tbody>${adminData.members.map(m => `
-      <tr>
-        <td class="cell-name"><div><div class="m-name">${esc(m.username)}</div>
-          <div class="m-sub">Dibuat ${fmtDate(m.createdAt)}</div></div></td>
-        <td data-label="Akun">${statusBadge(m.status)}</td>
-        <td data-label="Bot"><div class="m-bot">${botBadge(m.botStatus || 'belum')}
-          <div class="m-sub">${m.botNumber ? '+' + esc(m.botNumber) : 'Belum ada nomor bot'}${m.botStoppedAt ? '<br>Berhenti ' + fmtDate(m.botStoppedAt) : ''}</div></div></td>
-        <td data-label="Runtime bot"><span class="m-runtime">${fmtRemaining(m.runtimeTotalMs || 0) === 'Habis' ? '0 dtk' : fmtRemaining(m.runtimeTotalMs || 0)}</span>
-          <div class="m-sub">${m.runtimeState === 'jalan' ? 'Sedang jalan' : 'Pause'}</div></td>
-        <td data-label="Sisa durasi"><span class="m-remain">${fmtRemaining(m.remainingMs || 0)}</span>
-          <div class="m-sub">${m.runtimeState === 'jalan' ? 'Berkurang realtime' : 'Pause, tidak berkurang'}</div></td>
-        <td class="cell-actions"><div class="m-actions">
-          <button class="icon-btn" data-edit="${esc(m.username)}">${icon('clock', 'ic sm')}Durasi</button>
-          <button class="icon-btn" data-toggle="${esc(m.username)}" data-disabled="${m.disabled ? '0' : '1'}">
+    const avatarHue = name => [...name].reduce((a, c) => a + c.charCodeAt(0) * 37, 0) % 360;
+    wrap.innerHTML = `<div class="gh-list">
+      <div class="gh-list-head">${icon('users', 'ic sm')}<span>${adminData.members.length} member terdaftar</span>
+        <span class="gh-list-head-note">Durasi pause saat bot mati</span></div>
+      ${adminData.members.map(m => {
+        const botJalan = m.botStatus === 'terhubung' || m.botStatus === 'menunggu-pairing';
+        const habis = (m.remainingMs || 0) <= 0;
+        return `<article class="gh-row">
+        <div class="gh-main">
+          <span class="gh-avatar" style="background:hsl(${avatarHue(m.username)} 55% 32%)" aria-hidden="true">${esc(m.username.slice(0, 1).toUpperCase())}</span>
+          <div class="gh-id">
+            <div class="gh-title"><span class="gh-name">${esc(m.username)}</span>
+              ${statusBadge(m.status)}${botBadge(habis ? 'habis' : (m.botStatus || 'belum'))}</div>
+            <div class="gh-meta">Dibuat ${fmtDate(m.createdAt)} · ${m.botNumber ? 'Bot +' + esc(m.botNumber) : 'Belum ada nomor bot'}${m.botStoppedAt ? ' · Berhenti ' + fmtDate(m.botStoppedAt) : ''}</div>
+          </div>
+        </div>
+        <div class="gh-stats">
+          <div class="gh-stat"><span class="gh-stat-label">${icon('play', 'ic sm')}Runtime Bot</span>
+            <span class="gh-stat-value">${fmtRemaining(m.runtimeTotalMs || 0) === 'Habis' ? '0 dtk' : fmtRemaining(m.runtimeTotalMs || 0)}</span>
+            <span class="gh-stat-sub ${m.runtimeState === 'jalan' ? 'on' : ''}">${m.runtimeState === 'jalan' ? 'Sedang jalan' : 'Pause'}</span></div>
+          <div class="gh-stat"><span class="gh-stat-label">${icon('clock', 'ic sm')}Sisa Durasi</span>
+            <span class="gh-stat-value ${habis ? 'habis' : ''}">${fmtRemaining(m.remainingMs || 0)}</span>
+            <span class="gh-stat-sub ${m.runtimeState === 'jalan' ? 'on' : ''}">${habis ? 'Bot habis' : (m.runtimeState === 'jalan' ? 'Berkurang realtime' : 'Pause, tidak berkurang')}</span></div>
+        </div>
+        <div class="gh-actions">
+          <button class="gh-btn" data-edit="${esc(m.username)}">${icon('clock', 'ic sm')}Durasi</button>
+          ${habis ? `<button class="gh-btn ok" data-extend="${esc(m.username)}">${icon('plus', 'ic sm')}Perpanjang</button>` : ''}
+          <button class="gh-btn" data-toggle="${esc(m.username)}" data-disabled="${m.disabled ? '0' : '1'}">
             ${icon(m.disabled ? 'play' : 'pause', 'ic sm')}${m.disabled ? 'Aktifkan' : 'Nonaktifkan'}</button>
-          ${(m.remainingMs || 0) <= 0 ? `<button class="icon-btn ok" data-extend="${esc(m.username)}">${icon('plus', 'ic sm')}Perpanjang</button>` : ''}
-          <button class="icon-btn stop" data-stop-bot="${esc(m.username)}"
-            ${(m.botStatus === 'terhubung' || m.botStatus === 'menunggu-pairing') ? '' : 'disabled title="Bot member ini sedang tidak jalan"'}>${icon('pause', 'ic sm')}${(m.botStatus === 'terhubung' || m.botStatus === 'menunggu-pairing') ? 'Stop Bot' : 'Bot Tidak Jalan'}</button>
-          <button class="icon-btn danger" data-delete="${esc(m.username)}">${icon('trash', 'ic sm')}Hapus</button>
-        </div></td>
-      </tr>`).join('')}</tbody></table>`;
+          <button class="gh-btn stop" data-stop-bot="${esc(m.username)}"
+            ${botJalan ? '' : 'disabled title="Bot member ini sedang tidak jalan"'}>${icon('pause', 'ic sm')}${botJalan ? 'Stop Bot' : 'Bot Tidak Jalan'}</button>
+          <button class="gh-btn danger" data-delete="${esc(m.username)}">${icon('trash', 'ic sm')}Hapus</button>
+        </div>
+      </article>`; }).join('')}
+    </div>`;
     wrap.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => openEditDuration(b.dataset.edit));
     wrap.querySelectorAll('[data-toggle]').forEach(b => b.onclick = async () => {
       try {
