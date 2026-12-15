@@ -17,6 +17,7 @@ import {
   startJadibot,
   startJadibotQR,
   stopJadibot,
+  pauseJadibot,
   jadibotMap,
   activeOrStartingJadibot,
   startingSocketMap,
@@ -26,6 +27,7 @@ import {
   scheduleJadibotExpiry,
   formatPairingCode,
 } from '../ReadSwEsm_V1/src/helper/jadibot.js'
+import { initHotReload, getHandler } from '../ReadSwEsm_V1/src/helper/hotReload.js'
 
 const PAIRING_TTL_MS = 3 * 60 * 1000 // sama dengan PAIRING_TIMEOUT_MS jadibot
 
@@ -41,7 +43,9 @@ const bots = new Map()
 const REGISTRY_PATH = path.join(process.cwd(), 'data', 'panel-bot-settings.json')
 const settingsByUser = new Map()
 function writeRegistry() {
-  const registry = {}
+  // Gabung dengan registry di disk: entri bot lain tidak boleh tertimpa.
+  let registry = {}
+  try { registry = JSON.parse(fs.readFileSync(REGISTRY_PATH, 'utf8')) || {} } catch {}
   for (const [username, s] of settingsByUser) {
     const number = bots.get(username)?.number || s.number
     if (number && s.settings) registry[number] = s.settings
@@ -78,8 +82,31 @@ function setStatus(b, status, extra = {}) {
 function botLog(b, text, kind = 'info') {
   if (!Array.isArray(b.log)) b.log = []
   b.log.push({ t: Date.now(), text, kind })
-  if (b.log.length > 30) b.log = b.log.slice(-30)
+  if (b.log.length > 80) b.log = b.log.slice(-80)
   emitBot(b)
+}
+// Kejadian asli dari handler fitur (perintah dipakai / error) masuk ke
+// console panel member pemilik bot itu. Isi pesan tidak pernah dicatat.
+global.__panelBotSession = (number, state, kind, text) => {
+  const num = String(number || '').replace(/[^0-9]/g, '')
+  for (const b of bots.values()) {
+    if (b.number !== num) continue
+    b.sessionState = state
+    if (state === 'sesi-keluar') Object.assign(b, { connectedAt: null })
+    if (state === 'dipaksa-keluar') Object.assign(b, { connectedAt: null })
+    botLog(b, String(text || '').slice(0, 200), kind || 'info')
+    // Status dashboard mengikuti keadaan sesi yang sebenarnya.
+    if (state === 'sesi-keluar' && b.status !== 'menunggu-pairing') setStatus(b, 'sesi-keluar')
+    else if (state === 'dipaksa-keluar' && b.status !== 'menunggu-pairing') setStatus(b, 'dipaksa-keluar')
+    else if (state === 'keluar-sendiri' && b.status === 'terhubung') setStatus(b, 'berhenti')
+    return
+  }
+}
+global.__panelBotLog = (number, kind, text) => {
+  const num = String(number || '').replace(/[^0-9]/g, '')
+  for (const b of bots.values()) {
+    if (b.number === num) { botLog(b, String(text || '').slice(0, 200), kind || 'info'); return }
+  }
 }
 
 // sendReply jadibot: notifikasi teks script tidak dikirim ke WA siapa pun
@@ -126,7 +153,7 @@ async function pairBot({ username, number, expiresAt, settings, method, customCo
     setStatus(b, 'terputus')
     const durationMs = expiresAt ? Math.max(1000, expiresAt - Date.now()) : 'permanent'
     try {
-      await startJadibot(number, makeSendReply(b), '', null, async () => null, durationMs, null, null, null, null)
+      await startJadibot(number, makeSendReply(b), '', null, async () => null, durationMs, null, null, number, null)
     } catch (e) {
       setStatus(b, 'gagal', { error: 'Bot gagal disambung lagi: ' + (e?.message || e) })
     }
@@ -239,6 +266,56 @@ async function stopBot({ username }) {
   setStatus(b, 'berhenti')
 }
 
+// START / RESTART / STOP panel: sesi tersimpan tidak dihapus (STOP),
+// START/RESTART menyambung sesi yang sama tanpa pairing ulang,
+// runtime/durasi tidak reset. Anti dobel-klik lewat b.busy.
+async function controlBot({ username, action, number, expiresAt, settings }) {
+  number = String(number || '').replace(/[^0-9]/g, '')
+  let b = bots.get(username)
+  if (!b) {
+    b = { username, number: number || null, method: 'code', status: 'berhenti',
+      pairingCode: null, pairingExpiresAt: null, qrDataUrl: null, qrExpiresAt: null,
+      connectedAt: null, expiresAt: expiresAt || null, error: null, log: [] }
+    bots.set(username, b)
+  }
+  if (number) b.number = number
+  if (expiresAt !== undefined) b.expiresAt = expiresAt
+  if (b.busy) { botLog(b, '[..] perintah kontrol sebelumnya masih berjalan, tunggu sebentar.'); return }
+  b.busy = true
+  try {
+    const startSame = async (label) => {
+      if (!b.number || !sessionRegistered(b.number)) {
+        botLog(b, '[!!] belum ada sesi tersimpan — pairing dulu dari web.', 'err')
+        setStatus(b, 'belum')
+        return
+      }
+      if (settings) applySettings({ username, number: b.number, settings })
+      botLog(b, `[..] ${label} bot dari sesi tersimpan (tanpa pairing ulang)…`)
+      setStatus(b, 'memulai', { pairingCode: null, qrDataUrl: null, error: null })
+      const durationMs = b.expiresAt ? Math.max(1000, b.expiresAt - Date.now()) : 'permanent'
+      await startJadibot(b.number, makeSendReply(b), '', null, async () => null, durationMs, null, null, b.number, null)
+    }
+    if (action === 'start') {
+      if (jadibotMap.has(b.number)) { botLog(b, '[OK] bot sudah jalan.', 'ok'); setStatus(b, 'terhubung') }
+      else await startSame('START')
+    } else if (action === 'restart') {
+      botLog(b, '[..] RESTART bot — sesi yang sama, runtime tidak reset…')
+      setStatus(b, 'memulai', { connectedAt: null })
+      try { await pauseJadibot(b.number) } catch {}
+      await new Promise(r => setTimeout(r, 1800))
+      await startSame('RESTART')
+    } else if (action === 'stop') {
+      try { await pauseJadibot(b.number) } catch {}
+      Object.assign(b, { pairingCode: null, pairingExpiresAt: null, qrDataUrl: null, qrExpiresAt: null, connectedAt: null, sessionState: 'keluar-sendiri' })
+      botLog(b, '[OK] STOP — bot berhenti, sesi tetap tersimpan. Tekan START untuk jalan lagi.', 'ok')
+      setStatus(b, 'berhenti')
+    }
+  } catch (e) {
+    botLog(b, '[!!] kontrol bot gagal: ' + (e?.message || e), 'err')
+    setStatus(b, 'gagal', { error: 'Kontrol bot gagal: ' + (e?.message || e) })
+  } finally { b.busy = false }
+}
+
 // Sinkronkan masa run jadibot dengan expiresAt panel (admin edit durasi /
 // durasi habis). expiresAt null = admin (permanent, tidak diubah).
 function setExpiry({ username, expiresAt }) {
@@ -281,7 +358,7 @@ async function restoreBots(list) {
     if (!registered) continue
     const durationMs = expiresAt ? Math.max(1000, expiresAt - Date.now()) : 'permanent'
     try {
-      await startJadibot(number, makeSendReply(b), '', null, async () => null, durationMs, null, null, null, null)
+      await startJadibot(number, makeSendReply(b), '', null, async () => null, durationMs, null, null, number, null)
     } catch (e) {
       setStatus(b, 'gagal', { error: 'Bot gagal dipulihkan: ' + (e?.message || e) })
     }
@@ -299,7 +376,7 @@ setInterval(() => {
       Object.assign(b, { pairingCode: null, pairingExpiresAt: null, qrDataUrl: null, qrExpiresAt: null, connectedAt: b.connectedAt || now, error: null })
       botLog(b, '[OK] WhatsApp terhubung, bot aktif.', 'ok')
       setStatus(b, 'terhubung')
-    } else if (!connected && b.status === 'terhubung') {
+    } else if (!connected && b.status === 'terhubung' && b.sessionState !== 'sesi-keluar' && b.sessionState !== 'dipaksa-keluar') {
       // Durasi habis → jadibot menghentikan & menghapus sesi sendiri.
       const expired = b.expiresAt && b.expiresAt <= now
       Object.assign(b, { connectedAt: null })
@@ -331,6 +408,7 @@ rl.on('line', async (line) => {
   try {
     if (cmd.cmd === 'pair') await pairBot(cmd)
     else if (cmd.cmd === 'stop') await stopBot(cmd)
+    else if (cmd.cmd === 'control') await controlBot(cmd)
     else if (cmd.cmd === 'set-expiry') setExpiry(cmd)
     else if (cmd.cmd === 'settings') applySettings(cmd)
     else if (cmd.cmd === 'restore') await restoreBots(cmd.bots)
@@ -344,5 +422,15 @@ rl.on('line', async (line) => {
 process.on('uncaughtException', (e) => console.error('[worker] uncaught:', e?.message || e))
 process.on('unhandledRejection', (e) => console.error('[worker] unhandled:', e?.message || e))
 
+// Handler fitur (message.js + antidelete) dimuat lewat registry hotReload,
+// sama seperti bot utama di index.js (await initHotReload()).
+// Tanpa ini getHandler('message') undefined dan semua perintah jadibot
+// gagal "getHandler(...) is not a function" walau bot terhubung.
+try {
+  await initHotReload()
+  console.error(`[worker] handler fitur siap: message=${typeof getHandler('message')}, antidelete=${typeof getHandler('antidelete')}`)
+} catch (e) {
+  console.error('[worker] gagal memuat handler fitur:', e?.message || e)
+}
 emit({ type: 'ready' })
 console.error('[worker] bot worker siap (jadibot ReadSwEsm_V1, pairing hanya dari web)')

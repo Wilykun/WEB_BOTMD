@@ -31,6 +31,7 @@ import path from 'path';
 import { isJidGroup, jidNormalizedUser, areJidsSameUser, jidDecode, getContentType } from '@whiskeysockets/baileys';
 
 import { kvGet, kvSet } from '../../src/db/datadb.js';
+import { panelGroupFeature, botNumberOf } from '../../src/helper/panelSettings.js';
 
 // Tandai pesan yang dihapus oleh antilink agar anti-delete tidak notif
 if (!global.__antiLinkDeletedIds) global.__antiLinkDeletedIds = new Set();
@@ -276,7 +277,10 @@ function getWaktuStr() {
 // ═══════════════════════════════════════════════════════════════
 export default async function handleAntiLink(message, hisoka) {
     try {
-        if (hisoka?.isMainBot === false) return;
+        // Jadibot panel: jalan hanya kalau saklar AntiLink member itu ON.
+        const _panelAntiLink = hisoka?.isMainBot === false
+            ? panelGroupFeature(botNumberOf(hisoka), 'antilink') : null;
+        if (hisoka?.isMainBot === false && _panelAntiLink !== true) return;
         if (!message?.key?.remoteJid || !message.message) return;
 
         const remoteJid = message.key.remoteJid;
@@ -285,10 +289,12 @@ export default async function handleAntiLink(message, hisoka) {
 
         const config = loadConfig();
         const antiLinkConfig = config.antiLink || {};
-        if (!antiLinkConfig.enabled) return;
+        if (_panelAntiLink !== true && !antiLinkConfig.enabled) return;
 
         const data = loadData();
-        if (!Array.isArray(data.groups) || !data.groups.includes(remoteJid)) return;
+        // Bot panel yang saklarnya ON berlaku di semua grup bot itu;
+        // bot utama tetap memakai daftar grup terdaftar.
+        if (_panelAntiLink !== true && (!Array.isArray(data.groups) || !data.groups.includes(remoteJid))) return;
 
         const senderJid = jidNormalizedUser(
             message.key.participant || message.participant || message.key.remoteJid

@@ -37,6 +37,7 @@ import { jidNormalizedUser, jidDecode, isJidGroup, getContentType, downloadMedia
 import { isPnUser } from '../../src/helper/socketCompat.js';
 import { getTmpPath } from '../../src/helper/cleaner.js';
 import { getJadibotAntidel, getJadibotNumber } from '../../src/helper/jadibotSettings.js';
+import { panelGroupFeature, botNumberOf } from '../../src/helper/panelSettings.js';
 
 function loadConfig() {
         try {
@@ -261,6 +262,8 @@ export default async function handleDeletedMessage(update, hisoka) {
                 if (hisoka?.isMainBot === false) {
                         const jadibotNum = getJadibotNumber(hisoka);
                         antiDeleteConfig = getJadibotAntidel(jadibotNum);
+                        const _panelFeat = panelGroupFeature(botNumberOf(hisoka), 'antidelete');
+                        if (_panelFeat !== null) antiDeleteConfig = { ...antiDeleteConfig, enabled: _panelFeat, groupChat: _panelFeat, privateChat: _panelFeat };
                 } else {
                         const config = loadConfig();
                         antiDeleteConfig = config.antiDelete || {};

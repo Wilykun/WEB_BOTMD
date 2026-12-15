@@ -448,6 +448,9 @@ const BOT_STATUS_LABEL = {
   'berhenti': 'Berhenti',
   'gagal': 'Gagal',
   'habis': 'Bot Habis',
+  'sesi-keluar': 'Sesi Keluar',
+  'dipaksa-keluar': 'Dipaksa Keluar WA',
+  'memulai': 'Memulai…',
 };
 const botBadge = st => `<span class="badge ${esc(st)}" title="Status bot WhatsApp">${icon('bot', 'ic sm')}${esc(BOT_STATUS_LABEL[st] || st)}</span>`;
 
@@ -477,18 +480,68 @@ function pairTutorialHtml(method, number) {
   </div>`;
 }
 
+// Console bot gaya terminal modern: header, status live, level berwarna,
+// timestamp, auto-scroll (pause saat user membaca ke atas), salin + bersihkan.
+let botLogClearedAt = 0;
+let botLogPaused = false;
+let botLogFilter = 'semua';
+function logLevel(kind, text) {
+  if (kind === 'ok') return ['OK', 'ok'];
+  if (kind === 'err') return ['ERR', 'err'];
+  if (kind === 'cmd') return ['CMD', 'cmd'];
+  if (kind === 'readsw') return ['SW', 'readsw'];
+  if (/\[!!\]|peringatan|kedaluwarsa|terputus/i.test(text || '')) return ['WARN', 'warn'];
+  return ['INFO', 'info'];
+}
+function logCategory(l) {
+  if (l.kind === 'cmd') return 'cmd';
+  if (l.kind === 'readsw') return 'readsw';
+  if (l.kind === 'err' || /\[!!\]/.test(l.text || '')) return 'error';
+  return 'sistem';
+}
+const LOG_CATEGORIES = [
+  ['semua', 'gauge', 'Semua'],
+  ['cmd', 'bolt', 'CMD Bot'],
+  ['readsw', 'eye', 'ReadSW'],
+  ['sistem', 'bot', 'Sistem/Pairing'],
+  ['error', 'x', 'Error'],
+];
+function logTime(t) {
+  const d = new Date(t || Date.now());
+  return [d.getHours(), d.getMinutes(), d.getSeconds()].map(n => String(n).padStart(2, '0')).join('.');
+}
+function visibleBotLog(bot) {
+  return (Array.isArray(bot?.log) ? bot.log : []).filter(l => (l.t || 0) > botLogClearedAt);
+}
 function botLogHtml(bot) {
-  const log = Array.isArray(bot?.log) ? bot.log : [];
-  if (!log.length) return '';
+  const log = visibleBotLog(bot);
+  const all = Array.isArray(bot?.log) ? bot.log : [];
+  if (!all.length) return '';
   const waiting = bot.status === 'menunggu-pairing';
-  return `<div class="pair-log" aria-label="Log proses pairing">
+  const counts = { semua: log.length, cmd: 0, readsw: 0, sistem: 0, error: 0 };
+  for (const l of log) counts[logCategory(l)]++;
+  const shown = botLogFilter === 'semua' ? log : log.filter(l => logCategory(l) === botLogFilter);
+  const live = bot.status === 'terhubung' ? 'LIVE' : waiting ? 'PAIRING' : 'OFFLINE';
+  const liveCls = bot.status === 'terhubung' ? 'live' : waiting ? 'wait' : 'off';
+  return `<div class="pair-log" aria-label="Console log bot">
     <div class="pair-log-head"><span class="pair-log-dot r"></span><span class="pair-log-dot y"></span><span class="pair-log-dot g"></span>
-      <span class="pair-log-title">botmd@panel: ~/pairing-${bot.method === 'qr' ? 'qr' : 'code'}</span>
-      ${waiting ? '<span class="pair-spinner" aria-label="Memproses"></span>' : ''}</div>
-    <div class="pair-log-lines">${log.map(l =>
-      `<div class="pair-log-line ${esc(l.kind || 'info')}">${esc(l.text)}</div>`).join('')}
-      ${waiting ? '<div class="pair-log-line dim">menunggu WhatsApp<span class="intro-cursor"></span></div>' : ''}
+      <span class="pair-log-title">botmd@panel: ~/console</span>
+      <span class="pair-log-live ${liveCls}"><span class="live-dot"></span>${live}</span>
+      ${waiting ? '<span class="pair-spinner" aria-label="Memproses"></span>' : ''}
+      <span class="pair-log-tools">
+        <button type="button" class="pair-log-btn" id="bot-log-copy" title="Salin log">${icon('copy', 'ic sm')}<span>Salin</span></button>
+        <button type="button" class="pair-log-btn" id="bot-log-clear" title="Bersihkan tampilan log">${icon('trash', 'ic sm')}<span>Bersihkan</span></button>
+      </span></div>
+    <div class="pair-log-cats" role="tablist" aria-label="Kategori log">${LOG_CATEGORIES.map(([key, ic, label]) =>
+      `<button type="button" role="tab" aria-selected="${botLogFilter === key}" data-log-cat="${key}" class="pair-log-cat cat-${key} ${botLogFilter === key ? 'active' : ''}">${icon(ic, 'ic sm')}${label}<span class="cat-count">${counts[key]}</span></button>`).join('')}
     </div>
+    <div class="pair-log-lines" id="bot-log-lines">${shown.length ? shown.map(l => {
+      const [tag, cls] = logLevel(l.kind, l.text);
+      return `<div class="pair-log-line ${cls}"><span class="log-time">${logTime(l.t)}</span><span class="log-tag ${cls}">${tag}</span><span class="log-cat cat-${logCategory(l)}">${logCategory(l) === 'cmd' ? 'CMD' : logCategory(l) === 'readsw' ? 'ReadSW' : logCategory(l) === 'error' ? 'Error' : 'Sistem'}</span><span class="log-text">${esc(l.text)}</span></div>`;
+    }).join('') : '<div class="pair-log-line dim"><span class="log-text">Log dibersihkan — kejadian baru akan tampil di sini.</span></div>'}
+      ${waiting ? '<div class="pair-log-line dim"><span class="log-time">' + logTime(Date.now()) + '</span><span class="log-tag info">INFO</span><span class="log-text">menunggu WhatsApp<span class="intro-cursor"></span></span></div>' : ''}
+    </div>
+    ${botLogPaused ? '<button type="button" class="pair-log-resume" id="bot-log-resume">Scroll dijeda — ketuk untuk lanjut ke log terbaru</button>' : ''}
   </div>`;
 }
 
@@ -529,6 +582,24 @@ function pairMethodHtml() {
   </div>` : ''}`;
 }
 
+function botControlHtml(bot) {
+  const st = bot?.status || 'belum';
+  const jalan = st === 'terhubung';
+  const sibuk = st === 'memulai' || st === 'menunggu-pairing';
+  const habis = st === 'kedaluwarsa' || st === 'habis';
+  const bisaStart = !jalan && !sibuk && !habis && bot?.sessionSaved;
+  return `<div class="bot-control" role="group" aria-label="Kontrol bot">
+    <button type="button" class="btn primary" data-bot-control="start" ${bisaStart ? '' : 'disabled'}
+      title="${jalan ? 'Bot sudah jalan' : bot?.sessionSaved ? 'Jalankan lagi dari sesi tersimpan' : 'Belum ada sesi tersimpan, pairing dulu'}">${icon('play')}${jalan ? 'START · Sudah Jalan' : 'START'}</button>
+    <button type="button" class="btn" data-bot-control="restart" ${jalan ? '' : 'disabled'}
+      title="${jalan ? 'Restart bot dengan sesi yang sama' : 'Restart hanya saat bot terhubung'}">${icon('refresh')}RESTART</button>
+    <button type="button" class="btn" data-bot-control="stop" ${jalan || sibuk ? '' : 'disabled'}
+      title="Berhenti tanpa menghapus sesi">${icon('pause')}STOP</button>
+  </div>
+  <p class="hint bot-control-note">${habis ? 'Durasi habis — minta perpanjangan ke owner dulu.'
+    : bot?.sessionSaved ? 'STOP tidak menghapus sesi — START menyambung lagi tanpa pairing ulang.'
+    : 'Belum ada sesi tersimpan — pairing dulu supaya START bisa dipakai.'}</p>`;
+}
 function botCardHtml(bot, isAdmin) {
   const st = bot?.status || 'belum';
   const number = bot?.number || '';
@@ -539,8 +610,9 @@ function botCardHtml(bot, isAdmin) {
       <p class="bot-meta">Bot WhatsApp <b>+${esc(number)}</b> sedang aktif dan berjalan
       ${isAdmin ? 'sebagai bot admin.' : 'selama durasi akunmu masih aktif.'}</p>
       ${botLogHtml(bot)}
-      <div class="bot-actions" style="margin-top:15px">
-        <button class="btn danger" id="bot-stop">${icon('pause')}Stop Bot &amp; Hapus Sesi</button>
+      ${botControlHtml(bot)}
+      <div class="bot-actions" style="margin-top:10px">
+        <button class="btn danger" id="bot-stop">${icon('trash')}Stop Bot &amp; Hapus Sesi</button>
       </div>`;
   } else if (st === 'menunggu-pairing') {
     const visual = method === 'qr'
@@ -566,15 +638,19 @@ function botCardHtml(bot, isAdmin) {
   } else {
     const notes = {
       'belum': 'Masukkan nomor WhatsApp kamu, pilih metode pairing, lalu bot jalan memakai nomor itu' + (isAdmin ? '.' : ' selama durasi akunmu aktif.'),
-      'terputus': 'Bot nomor +' + number + ' sedang terputus. Pairing lagi untuk menyambungkan ulang.',
+      'terputus': bot?.sessionSaved ? 'Bot nomor +' + number + ' sedang terputus, sesi tersimpan. Tekan START atau tunggu reconnect otomatis.' : 'Bot nomor +' + number + ' sedang terputus. Pairing lagi untuk menyambungkan ulang.',
+      'memulai': 'Bot +' + number + ' sedang dimulai dari sesi tersimpan…',
       'pairing-kedaluwarsa': 'Kode pairing untuk +' + number + ' sudah kedaluwarsa. Minta kode baru di bawah ini.',
       'kedaluwarsa': 'Durasi akun habis, bot +' + number + ' sudah berhenti. Minta perpanjangan ke owner, lalu pairing lagi.',
-      'berhenti': 'Bot +' + number + ' berhenti dan sesinya sudah dihapus. Pairing lagi kalau mau menjalankan.',
+      'berhenti': bot?.sessionSaved ? 'Bot +' + number + ' berhenti, sesi tetap tersimpan. Tekan START untuk jalan lagi tanpa pairing ulang.' : 'Bot +' + number + ' berhenti dan belum ada sesi tersimpan. Pairing lagi kalau mau menjalankan.',
       'gagal': bot?.error || 'Pairing gagal. Pastikan nomor terdaftar di WhatsApp, lalu coba lagi.',
+      'sesi-keluar': 'Sesi bot +' + number + ' sudah keluar (perangkat tertaut dihapus). Pairing lagi untuk menyambungkan ulang.',
+      'dipaksa-keluar': 'Bot +' + number + ' dipaksa keluar oleh WhatsApp. Sesinya tidak dihapus — pairing lagi bila perlu.',
     };
     const draft = pairNumberDraft || number;
     body = pairStep === 1 ? `
       <p class="bot-meta">${esc(notes[st] || notes.belum)}</p>
+      ${number ? botControlHtml(bot) + botLogHtml(bot) : ''}
       <form id="bot-number-form" style="margin-top:15px">
         <div class="pair-form">
           <div class="field"><label for="bot-number">Nomor WhatsApp</label>
@@ -612,12 +688,52 @@ function paintBotCard(elId, bot, isAdmin, force = false) {
   if (!el || !bot) return;
   botState = bot;
   const sig = [bot.status, bot.number, bot.method, bot.pairingCode, bot.qrDataUrl, bot.error,
-    (bot.log || []).length, pairMethod, pairStep, pairNumberDraft, pairCodeMode].join('|');
+    (bot.log || []).length, (bot.log || []).at(-1)?.t || 0, botLogClearedAt, botLogPaused, botLogFilter, pairMethod, pairStep, pairNumberDraft, pairCodeMode].join('|');
   if (sig === botCardSig && el.innerHTML) { tickPairCountdown(); return; }
   const typing = ['bot-number', 'bot-custom-code'].includes(document.activeElement?.id);
   if (!force && typing && bot.status !== 'menunggu-pairing' && bot.status !== 'terhubung') return;
   botCardSig = sig;
+  const prevLines = el.querySelector('#bot-log-lines');
+  const prevScroll = prevLines ? prevLines.scrollTop : null;
   el.innerHTML = botCardHtml(bot, isAdmin);
+  const linesEl = el.querySelector('#bot-log-lines');
+  if (linesEl) {
+    linesEl.scrollTop = botLogPaused && prevScroll !== null ? prevScroll : linesEl.scrollHeight;
+    linesEl.onscroll = () => {
+      const nearBottom = linesEl.scrollHeight - linesEl.scrollTop - linesEl.clientHeight < 40;
+      if (nearBottom === botLogPaused) {
+        botLogPaused = !nearBottom;
+        botCardSig = '';
+        paintBotCard(elId, botState, isAdmin, true);
+      }
+    };
+  }
+  el.querySelectorAll('[data-log-cat]').forEach(b => b.onclick = () => {
+    botLogFilter = b.dataset.logCat;
+    botLogPaused = false;
+    botCardSig = '';
+    paintBotCard(elId, botState, isAdmin, true);
+  });
+  const logCopy = el.querySelector('#bot-log-copy');
+  if (logCopy) logCopy.onclick = async () => {
+    const text = visibleBotLog(botState).map(l => `[${logTime(l.t)}] [${logLevel(l.kind, l.text)[0]}] ${l.text}`).join('\n');
+    try { await navigator.clipboard.writeText(text); toast('Log tersalin.'); }
+    catch { toast('Gagal menyalin log otomatis.', true); }
+  };
+  const logClear = el.querySelector('#bot-log-clear');
+  if (logClear) logClear.onclick = () => {
+    botLogClearedAt = Date.now();
+    botLogPaused = false;
+    botCardSig = '';
+    paintBotCard(elId, botState, isAdmin, true);
+    toast('Tampilan log dibersihkan.');
+  };
+  const logResume = el.querySelector('#bot-log-resume');
+  if (logResume) logResume.onclick = () => {
+    botLogPaused = false;
+    botCardSig = '';
+    paintBotCard(elId, botState, isAdmin, true);
+  };
   el.querySelectorAll('[data-pair-method]').forEach(b => b.onclick = () => {
     pairMethod = b.dataset.pairMethod;
     botCardSig = '';
@@ -732,6 +848,18 @@ function paintBotCard(elId, bot, isAdmin, force = false) {
       toast('Bot dihentikan.');
     } catch (ex) { toast(ex.message, true); stop.disabled = false; }
   };
+  document.querySelectorAll('[data-bot-control]').forEach(btn => {
+    btn.onclick = async () => {
+      const action = btn.dataset.botControl;
+      document.querySelectorAll('[data-bot-control]').forEach(x => { x.disabled = true; });
+      try {
+        const data = await api('/api/bot/control', { method: 'POST', body: { action } });
+        botCardSig = '';
+        paintBotCard(elId, data.bot, isAdmin);
+        toast(action === 'start' ? 'Bot dimulai dari sesi tersimpan…' : action === 'restart' ? 'Bot di-restart, sesi sama…' : 'Bot berhenti, sesi tetap tersimpan.');
+      } catch (ex) { toast(ex.message, true); botCardSig = ''; paintBotCard(elId, botState, isAdmin, true); }
+    };
+  });
   tickPairCountdown();
 }
 function tickPairCountdown() {
@@ -769,6 +897,24 @@ async function initBotSettings(elId) {
         <div class="field"><label for="${elId}-author">Author / pembuat stiker</label>
           <input id="${elId}-author" maxlength="50" placeholder="Nama pembuat stiker" required></div>
       </div>
+      <div class="group-features">
+        <h3>${icon('users', 'ic sm')}Fitur Grup</h3>
+        <p class="field-hint">Saklar fitur grup bot kamu — tersimpan per akun, langsung berlaku realtime tanpa pairing ulang.</p>
+        <div class="gf-grid">
+          ${[
+            ['welcome', 'users', 'Welcome & Goodbye', 'Sambut anggota masuk dan pamit anggota keluar grup.'],
+            ['antilink', 'shield', 'AntiLink', 'Hapus link dari anggota grup + peringatan otomatis.'],
+            ['antidelete', 'trash', 'AntiDelete', 'Tampilkan lagi pesan yang dihapus pengirimnya.'],
+            ['antisticker', 'spark', 'AntiSticker', 'Hapus stiker yang masuk di grup (bot harus admin).'],
+            ['antitagbot', 'bolt', 'AntiTagBot', 'Tanggapi tag massal / mention bot di grup.'],
+          ].map(([key, ic, label, desc]) => `
+          <label class="gf-item">
+            <span class="gf-ic">${icon(ic, 'ic sm')}</span>
+            <span class="gf-text"><b>${label}</b><small>${desc}</small></span>
+            <span class="gf-switch"><input type="checkbox" data-gf="${key}"><span class="gf-track"></span></span>
+          </label>`).join('')}
+        </div>
+      </div>
       <button class="btn primary" type="submit">${icon('check')}Simpan Pengaturan</button>
     </form>`;
   const $ = id => document.getElementById(elId + '-' + id);
@@ -784,18 +930,29 @@ async function initBotSettings(elId) {
     $('author').value = d.settings.stickerAuthor || '';
     box.querySelectorAll('[data-prefix-chip]').forEach(x =>
       x.classList.toggle('active', x.dataset.prefixChip === (d.settings.prefix || '')));
+    const gf = d.settings.groupFeatures || {};
+    box.querySelectorAll('[data-gf]').forEach(x => { x.checked = gf[x.dataset.gf] === true; });
   } catch (ex) { toast('Pengaturan bot gagal dimuat: ' + ex.message, true); }
+  const collectSettings = () => ({
+    prefix: $('prefix').value,
+    ownerNumber: $('owner').value,
+    stickerPack: $('pack').value,
+    stickerAuthor: $('author').value,
+    groupFeatures: Object.fromEntries([...box.querySelectorAll('[data-gf]')].map(x => [x.dataset.gf, x.checked])),
+  });
+  // Geser saklar = langsung tersimpan + berlaku realtime.
+  box.querySelectorAll('[data-gf]').forEach(x => x.onchange = async () => {
+    try {
+      await api('/api/bot/settings', { method: 'PUT', body: collectSettings() });
+      toast('Fitur grup ' + (x.checked ? 'dinyalakan' : 'dimatikan') + ' — langsung berlaku.');
+    } catch (ex) { x.checked = !x.checked; toast(ex.message, true); }
+  });
   document.getElementById(elId + '-form').onsubmit = async e => {
     e.preventDefault();
     const err = $( 'error');
     err.classList.remove('show');
     try {
-      const d = await api('/api/bot/settings', { method: 'PUT', body: {
-        prefix: $('prefix').value,
-        ownerNumber: $('owner').value,
-        stickerPack: $('pack').value,
-        stickerAuthor: $('author').value,
-      }});
+      const d = await api('/api/bot/settings', { method: 'PUT', body: collectSettings() });
       $('prefix').value = d.settings.prefix || '';
       $('owner').value = d.settings.ownerNumber || '';
       $('pack').value = d.settings.stickerPack;

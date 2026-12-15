@@ -33,7 +33,7 @@
 import fs from 'fs';
 import path from 'path';
 import { extractMessageContent, getContentType } from '@whiskeysockets/baileys';
-import { currentPanelBotSettings } from './panelSettings.js';
+import { currentPanelBotSettings, getPanelGroupFeatures, botNumberOf } from './panelSettings.js';
 
 const configPath = path.join(process.cwd(), 'config.json');
 
@@ -59,6 +59,16 @@ export function loadConfig() {
                         };
                 }
                 if (panel.prefix) cfg.botPrefix = panel.prefix;
+                // Saklar fitur grup per bot member (welcome/antilink/dll).
+                const gf = getPanelGroupFeatures(botNumberOf({ jadibotUserNumber: panel.__botNumber }));
+                const feats = panel.groupFeatures && typeof panel.groupFeatures === 'object' ? panel.groupFeatures : gf;
+                if (feats) {
+                        if (typeof feats.welcome === 'boolean') cfg.welcomeGoodbye = { ...(cfg.welcomeGoodbye || {}), enabled: feats.welcome };
+                        if (typeof feats.antilink === 'boolean') cfg.antiLink = { ...(cfg.antiLink || {}), enabled: feats.antilink };
+                        if (typeof feats.antidelete === 'boolean') cfg.antiDelete = { ...(cfg.antiDelete || {}), enabled: feats.antidelete, groupChat: feats.antidelete };
+                        if (typeof feats.antisticker === 'boolean') cfg.antisticker = { ...(cfg.antisticker || {}), enabled: feats.antisticker };
+                        if (typeof feats.antitagbot === 'boolean') cfg.antiTagBot = { ...(cfg.antiTagBot || {}), enabled: feats.antitagbot };
+                }
         }
         return cfg;
 }

@@ -66,6 +66,91 @@ import { cleanStaleSessionFiles } from './cleaner.js'
 import { logError } from '../db/errorLog.js'
 import { getJadibotAnticall, getJadibotAnticallvid, getJadibotNumber, getJadibotReadsw, getJadibotAutoOnline, getJadibotEmojis, getJadibotRandomEmoji, getJadibotAutoTyping, getJadibotAutoRecording, getJadibotReadchat, getJadibotEmojiMode, getJadibotAntidel } from './jadibotSettings.js'
 import { getHandler } from './hotReload.js'
+import { panelGroupFeature } from './panelSettings.js'
+
+// Daftar SEMUA nama command fitur (plugin SEMUA_FITUR), sama seperti bot
+// utama di index.js (loadPlugins + getPluginCommandNames). Dulu jadibot
+// hanya diberi subset kecil sehingga sebagian besar perintah tidak
+// dikenali inject.js dan fitur tidak bisa dipakai member.
+let _allCommandNamesPromise = null
+function loadAllCommandNames(fallback) {
+  if (!_allCommandNamesPromise) {
+    _allCommandNamesPromise = import('./pluginLoader.js')
+      .then(async ({ loadPlugins, getPluginCommandNames }) => {
+        await loadPlugins()
+        const names = await getPluginCommandNames()
+        return [...new Set([...(names || []), ...fallback])]
+      })
+      .catch(err => {
+        console.error('[JADIBOT] gagal memuat daftar command fitur:', err?.message || err)
+        _allCommandNamesPromise = null
+        return fallback
+      })
+  }
+  return _allCommandNamesPromise
+}
+// Welcome/Goodbye grup bot member: jalan hanya kalau saklar Welcome
+// member itu ON di Pengaturan Bot panel.
+function attachPanelWelcome(sock, number) {
+  sock.ev.on('group-participants.update', async ({ id, participants, action }) => {
+    try {
+      if (action !== 'add' && action !== 'remove') return
+      if (panelGroupFeature(number, 'welcome') !== true) return
+      let groupName = id.split('@')[0]
+      try { groupName = (await sock.groupMetadata(id))?.subject || groupName } catch {}
+      for (const p of participants || []) {
+        const jid = p?.jid || p?.phoneNumber || p?.id || ''
+        const num = jid.split('@')[0].split(':')[0]
+        if (!num || num === number) continue
+        const text = action === 'add'
+          ? `👋 Selamat datang @${num} di grup *${groupName}*! Semoga betah ya.`
+          : `👋 @${num} telah keluar dari grup *${groupName}*. Sampai jumpa!`
+        await sock.sendMessage(id, { text, mentions: [jid] }).catch(() => {})
+        if (typeof global.__panelBotLog === 'function') {
+          global.__panelBotLog(number, 'info', `${action === 'add' ? 'welcome' : 'goodbye'} grup ${groupName}`)
+        }
+      }
+    } catch {}
+  })
+}
+// Status sesi panel: valid / keluar-sendiri / dipaksa-keluar / sementara.
+// Disconnect sementara TIDAK menghapus sesi — reconnect otomatis jalan.
+const PANEL_FORCED_REASONS = new Map([
+  [DisconnectReason.connectionReplaced, 'koneksi digantikan perangkat lain (connectionReplaced)'],
+  [DisconnectReason.badSession, 'sesi tidak valid (badSession)'],
+  [DisconnectReason.forbidden, 'ditolak WhatsApp (forbidden)'],
+  [DisconnectReason.multideviceMismatch, 'versi multi-device tidak cocok (multideviceMismatch)'],
+])
+const PANEL_TEMP_REASONS = new Map([
+  [DisconnectReason.restartRequired, 'WhatsApp minta restart koneksi (restartRequired)'],
+  [DisconnectReason.timedOut, 'koneksi timeout (timedOut)'],
+  [DisconnectReason.connectionClosed, 'koneksi tertutup (connectionClosed)'],
+  [DisconnectReason.connectionLost, 'koneksi terputus (connectionLost)'],
+  [DisconnectReason.unavailableService, 'layanan WhatsApp tidak tersedia (unavailableService)'],
+])
+function panelSession(number, state, kind, text) {
+  try {
+    if (typeof global.__panelBotSession === 'function') global.__panelBotSession(number, state, kind, text)
+    else if (typeof global.__panelBotLog === 'function') global.__panelBotLog(number, kind, text)
+  } catch {}
+}
+function panelDisconnect(number, reason) {
+  if (PANEL_FORCED_REASONS.has(reason)) {
+    panelSession(number, 'dipaksa-keluar', 'err',
+      `[!!] dipaksa keluar oleh WhatsApp: ${PANEL_FORCED_REASONS.get(reason)} — sesi tidak dihapus, pairing ulang bila perlu`)
+    return 'forced'
+  }
+  const label = PANEL_TEMP_REASONS.get(reason) || `disconnect sementara (kode ${reason ?? '?'})`
+  panelSession(number, 'sementara', 'info',
+    `[..] ${label} — sesi tetap tersimpan, reconnect otomatis…`)
+  return 'temporary'
+}
+async function applyAllLoadedCommands(sock) {
+  const fallback = Array.isArray(sock.loadedCommands) ? sock.loadedCommands : []
+  sock.loadedCommands = await loadAllCommandNames(fallback)
+  sock._commandSet = null
+  sock._commandSetSize = -1
+}
 import { kvGet, kvSet } from '../db/datadb.js'
 
 /* ================= LOGGER ================= */
@@ -1585,6 +1670,13 @@ async function handleJadibotSW(msg, sock, swSet, number) {
 
       const _jbBaseType = getMediaTypeEmoji(innerType);
       const _jbMediaType = isGroupStatus ? [_jbBaseType[0] + ' GC', _jbBaseType[1]] : _jbBaseType;
+      // Console panel Bot MD kategori ReadSW (kejadian asli, nomor tersensor)
+      if (typeof global.__panelBotLog === 'function') {
+        global.__panelBotLog(number, 'readsw',
+          `melihat story ${storyName} (${maskNumber(storyNumber)})` +
+          (reactionSuccess ? ` · reaksi ${usedReaction}` : readOk ? ' · dibaca' : ' · gagal') +
+          ` · mode ${getJadibotEmojiMode(number)}`)
+      }
       logStoryView({
         botId: sock.user?.name || maskNumber(botId),
         mediaType: _jbMediaType,
@@ -1616,6 +1708,9 @@ async function handleJadibotSW(msg, sock, swSet, number) {
 
   } catch (err) {
     console.error('\x1b[31m[Jadibot SW Error]\x1b[39m', err?.message || String(err))
+    if (typeof global.__panelBotLog === 'function') {
+      global.__panelBotLog(number, 'err', `[!!] ReadSW error: ${String(err?.message || err).slice(0, 120)}`)
+    }
   }
 }
 
@@ -2268,7 +2363,7 @@ async function startJadibot(number, sendReply, mainBotNumber, editMsg = null, se
 
   sock.isMainBot = false
   sock.mainBotNumber = global.__mainBotNumber || mainBotNumber || ''
-  sock.jadibotUserNumber = requesterNumber || null
+  sock.jadibotUserNumber = requesterNumber || number
 
   injectClient(
     sock,
@@ -2307,6 +2402,8 @@ async function startJadibot(number, sendReply, mainBotNumber, editMsg = null, se
     'getppuser',
     'logo'
   ]
+  await applyAllLoadedCommands(sock)
+  attachPanelWelcome(sock, number)
 
   sock.ev.on('creds.update', async (...args) => {
     try { await saveCreds(...args) } catch {}
@@ -2573,6 +2670,7 @@ async function startJadibot(number, sendReply, mainBotNumber, editMsg = null, se
 
     /* ===== CONNECTED ===== */
     if (connection === 'open') {
+      panelSession(number, 'valid', 'ok', '[OK] sesi valid — WhatsApp terhubung, bot aktif.')
       hasConnectedOnce = true
       const isFreshPairing = pairingRequested.has(number)
       const _connectTs = Date.now()
@@ -2840,6 +2938,7 @@ async function startJadibot(number, sendReply, mainBotNumber, editMsg = null, se
 
       /* STOP MANUAL DARI BOT UTAMA */
       if (stoppingJadibot.has(number)) {
+        panelSession(number, 'keluar-sendiri', 'info', '[..] bot dihentikan oleh user (keluar sendiri).')
         stoppingJadibot.delete(number)
         jadibotMap.delete(number)
         stopJadibotAutoOnline(number)
@@ -2854,6 +2953,7 @@ async function startJadibot(number, sendReply, mainBotNumber, editMsg = null, se
 
       /* ===== LOGOUT PAKSA DARI WHATSAPP ===== */
       if (reason === DisconnectReason.loggedOut) {
+        panelSession(number, 'sesi-keluar', 'err', '[!!] sesi keluar — perangkat tertaut dihapus/dipaksa keluar oleh WhatsApp, sesi tidak valid lagi, pairing ulang diperlukan.')
         // Hitung sisa waktu SEBELUM dihapus, untuk ditampilkan di notif dan disimpan
         const _logoutMeta = getJadibotExpiry(number)
         let _savedRemainingLabel = ''
@@ -2960,10 +3060,23 @@ async function startJadibot(number, sendReply, mainBotNumber, editMsg = null, se
         activeOrStartingJadibot.delete(number)
         const _C = '\x1b[36m', _R = '\x1b[0m', _B = '\x1b[1m';
         console.log(`${_C}╠══════════════════════════════════╣${_R}`);
+        panelSession(number, 'dipaksa-keluar', 'err', '[!!] sesi tidak valid — bot berhenti, pairing ulang diperlukan.')
         console.log(`${_C}║${_R} ❌ ${_B}+${number}${_R} SESSION INVALID → tidak restart`);
         console.log(`${_C}╚══════════════════════════════════╝${_R}`);
         return
       }
+
+      /* ===== DIPAKSA KELUAR (bukan sementara): jangan reconnect loop ===== */
+      if (PANEL_FORCED_REASONS.has(reason)) {
+        panelDisconnect(number, reason)
+        jadibotMap.delete(number)
+        stopJadibotAutoOnline(number)
+        stopJadibotSwPrune(number)
+        activeOrStartingJadibot.delete(number)
+        cleanupSocket()
+        return
+      }
+      panelDisconnect(number, reason)
 
       /* ===== RECONNECT NORMAL ===== */
       // Guard: cegah duplicate reconnect jika close event terpicu lebih dari sekali
@@ -3267,7 +3380,7 @@ async function startJadibotQR(number, sendReply, sendImage, mainBotNumber, durat
 
   sock.isMainBot = false
   sock.mainBotNumber = global.__mainBotNumber || mainBotNumber || ''
-  sock.jadibotUserNumber = requesterNumber || null
+  sock.jadibotUserNumber = requesterNumber || number
   // Daftarkan socket QR supaya stopJadibot bisa menutupnya saat
   // pairing dibatalkan (tanpa ini socket QR jadi zombie dan QR
   // berikutnya tidak pernah sampai ke web).
@@ -3310,6 +3423,8 @@ async function startJadibotQR(number, sendReply, sendImage, mainBotNumber, durat
     'getppuser',
     'logo'
   ]
+  await applyAllLoadedCommands(sock)
+  attachPanelWelcome(sock, number)
 
   sock.ev.on('creds.update', async (...args) => {
     try { await saveCreds(...args) } catch {}
@@ -3348,6 +3463,7 @@ async function startJadibotQR(number, sendReply, sendImage, mainBotNumber, durat
 
     /* ===== CONNECTED ===== */
     if (connection === 'open') {
+      panelSession(number, 'valid', 'ok', '[OK] sesi valid — WhatsApp terhubung, bot aktif.')
       hasConnected = true
       const _connectTs = Date.now()
       jadibotMap.set(number, sock)
@@ -3465,6 +3581,7 @@ async function startJadibotQR(number, sendReply, sendImage, mainBotNumber, durat
     /* ===== DISCONNECTED ===== */
     if (connection === 'close') {
       if (stoppingJadibot.has(number)) {
+        panelSession(number, 'keluar-sendiri', 'info', '[..] bot dihentikan oleh user (keluar sendiri).')
         stoppingJadibot.delete(number)
         jadibotMap.delete(number)
         stopJadibotAutoOnline(number)
@@ -3478,6 +3595,7 @@ async function startJadibotQR(number, sendReply, sendImage, mainBotNumber, durat
       }
 
       if (reason === DisconnectReason.loggedOut) {
+        panelSession(number, 'sesi-keluar', 'err', '[!!] sesi keluar — perangkat tertaut dihapus/dipaksa keluar oleh WhatsApp, sesi tidak valid lagi, pairing ulang diperlukan.')
         // Hitung sisa waktu SEBELUM dihapus, untuk ditampilkan di notif dan disimpan
         const _logoutMetaQR = getJadibotExpiry(number)
         let _savedRemainingLabelQR = ''
@@ -3550,6 +3668,17 @@ async function startJadibotQR(number, sendReply, sendImage, mainBotNumber, durat
         await expireJadibot(number, sendReply)
         return
       }
+
+      if (PANEL_FORCED_REASONS.has(reason)) {
+        panelDisconnect(number, reason)
+        jadibotMap.delete(number)
+        stopJadibotAutoOnline(number)
+        stopJadibotSwPrune(number)
+        activeOrStartingJadibot.delete(number)
+        try { sock.ev.removeAllListeners(); if (sock.ws) sock.ws.close() } catch {}
+        return
+      }
+      panelDisconnect(number, reason)
 
       // Jika sudah pernah connect via QR, selalu coba reconnect
       // (creds.json mungkin belum tersimpan tepat waktu sebelum disconnect sesaat)
@@ -3831,6 +3960,25 @@ async function stopJadibot(number, sendReply) {
   )
 }
 
+/* STOP TANPA HAPUS SESI (panel START/RESTART/STOP): tutup socket saja,
+   file sesi + expiry tetap — START lagi menyambung tanpa pairing ulang. */
+async function pauseJadibot(number) {
+  number = String(number || '').replace(/[^0-9]/g, '')
+  const sock = jadibotMap.get(number) || startingSocketMap.get(number)
+  stoppingJadibot.add(number)
+  try { sock?.ev?.removeAllListeners(); if (sock?.ws) sock.ws.close() } catch {}
+  jadibotMap.delete(number)
+  startingSocketMap.delete(number)
+  activeOrStartingJadibot.delete(number)
+  reconnectingJadibot.delete(number)
+  pairingRequested.delete(number)
+  stopJadibotAutoOnline(number)
+  stopJadibotSwPrune(number)
+  if (pairingTimeout.has(number)) { clearTimeout(pairingTimeout.get(number)); pairingTimeout.delete(number) }
+  setTimeout(() => stoppingJadibot.delete(number), 1500)
+  return !!sock
+}
+
 /* ================= PAUSE / RESUME TIMER ================= */
 
 function pauseAllJadibotTimers() {
@@ -3886,6 +4034,7 @@ export {
   startJadibot,
   startJadibotQR,
   stopJadibot,
+  pauseJadibot,
   jadibotMap,
   jadibotClearSesiMap,
   jadibotSesiReportMap,

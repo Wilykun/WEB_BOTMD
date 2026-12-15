@@ -279,6 +279,8 @@ function defaultBotSettings() {
     ownerNumber: '',
     stickerPack: sticker.pack || 'WhatsApp Bot',
     stickerAuthor: sticker.author || 'Wilykun',
+    // Saklar fitur grup per bot (welcome/antilink/antidelete/antisticker/antitagbot)
+    groupFeatures: { welcome: false, antilink: false, antidelete: false, antisticker: false, antitagbot: false },
   };
 }
 function loadBotSettings(u) {
@@ -370,11 +372,12 @@ function publicBot(username, savedNumber, expiresAt) {
     pairingExpiresAt: b?.pairingExpiresAt || null,
     qrDataUrl: b?.qrDataUrl || null,
     qrExpiresAt: b?.qrExpiresAt || null,
-    log: Array.isArray(b?.log) ? b.log.slice(-30) : [],
+    log: Array.isArray(b?.log) ? b.log.slice(-80) : [],
     connectedAt: b?.connectedAt || null,
     expiresAt: expiresAt || null,
     error: b?.error || null,
     workerReady: botWorkerReady,
+    sessionSaved: botSessionRegistered(b?.number || savedNumber || ''),
   };
 }
 function ownBot(u) {
@@ -879,6 +882,22 @@ async function handleApi(req, res, url) {
     botSend({ cmd: 'pair', username: u.username, number, expiresAt, method, customCode, settings: loadBotSettings(u) });
     return sendJson(res, 202, { serverTime: now, bot: ownBot(u) });
   }
+  if (p === '/api/bot/control' && req.method === 'POST') {
+    const u = currentUser(req);
+    if (!u) return sendJson(res, 401, { error: 'Belum login.' });
+    const b = await readBody(req);
+    const action = ['start', 'restart', 'stop'].includes(b.action) ? b.action : null;
+    if (!action) return sendJson(res, 400, { error: 'Aksi kontrol tidak dikenal.' });
+    if (!botWorkerReady) return sendJson(res, 503, { error: 'Mesin bot sedang memuat, coba lagi beberapa detik.' });
+    const number = u.role === 'admin' ? store.admin.botNumber : findMember(u.username)?.botNumber;
+    if (!number) return sendJson(res, 400, { error: 'Belum ada nomor bot. Pairing dulu dari web.' });
+    const expiresAt = u.role === 'admin' ? null : Date.now() + Math.max(0, findMember(u.username)?.remainingMs || 0);
+    if (action !== 'stop' && u.role !== 'admin' && expiresAt <= now) {
+      return sendJson(res, 403, { error: 'Durasi akun kamu sudah habis. Minta perpanjangan ke owner.' });
+    }
+    botSend({ cmd: 'control', username: u.username, action, number, expiresAt, settings: loadBotSettings(u) });
+    return sendJson(res, 202, { serverTime: now, bot: ownBot(u) });
+  }
   if (p === '/api/bot/stop' && req.method === 'POST') {
     const u = currentUser(req);
     if (!u) return sendJson(res, 401, { error: 'Belum login.' });
@@ -908,7 +927,14 @@ async function handleApi(req, res, url) {
     const stickerAuthor = clean(b.stickerAuthor, 50);
     if (!stickerPack) return sendJson(res, 400, { error: 'Nama pack stiker wajib diisi (maksimal 50 karakter).' });
     if (!stickerAuthor) return sendJson(res, 400, { error: 'Author/pembuat stiker wajib diisi (maksimal 50 karakter).' });
-    const settings = { prefix, ownerNumber, stickerPack, stickerAuthor };
+    const prev = loadBotSettings(u);
+    const groupFeatures = { ...prev.groupFeatures };
+    if (b.groupFeatures && typeof b.groupFeatures === 'object') {
+      for (const k of ['welcome', 'antilink', 'antidelete', 'antisticker', 'antitagbot']) {
+        if (typeof b.groupFeatures[k] === 'boolean') groupFeatures[k] = b.groupFeatures[k];
+      }
+    }
+    const settings = { prefix, ownerNumber, stickerPack, stickerAuthor, groupFeatures };
     saveBotSettings(u, settings);
     // Terapkan realtime ke bot yang sedang jalan (tanpa pairing ulang);
     // kalau bot belum jalan, worker menyimpannya untuk saat bot start.

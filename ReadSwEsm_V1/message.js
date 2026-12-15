@@ -42,7 +42,7 @@ import { getUptimeFormatted, getBotStats } from './src/db/botStats.js';
 import { logError, formatErrorReport, clearErrors, generateErrorFileTxt, getInfoErrorTxtPath, getErrorStats } from './src/db/errorLog.js';
 import { startJadibot, startJadibotQR, stopJadibot, jadibotMap, jadibotClearSesiMap, jadibotSesiReportMap, jadibotConnectedAt, pendingJadibotChoices, formatPairingCode, maskNumber, parseJadibotDuration, getJadibotExpiry, formatRemainingTime, getJadibotExpirySummary, cleanupExpiredJadibots, removeJadibotExpiry, setPermanentJadibot, ensureJadibotExpiry, extendJadibotExpiry, reduceJadibotExpiry, scheduleJadibotExpiry, startJadibotAutoOnline, getLogoutSavedMs, clearLogoutSavedMs } from './src/helper/jadibot.js';
 import { isAntiTagSWEnabled, toggleAntiTagSW, resetWarnings, getWarnings, getAllAntiTagSWGroups, getAntiTagSWLog, clearAntiTagSWLog, resolveLidFromContacts, handleAntitagsw as _handleAntitagswFn, handleAntitagswCallbacks as _handleAntitagswCallbacksFn } from './SEMUA_FITUR/group/antitagsw.js';
-import { handleAntilink as _handleAntilinkFn, handleAntilinkCallbacks as _handleAntilinkCallbacksFn, handleAntilinkStatusReply as _handleAntilinkStatusReplyFn } from './SEMUA_FITUR/group/antilink.js';
+import handleAntiLinkAuto, { handleAntilink as _handleAntilinkFn, handleAntilinkCallbacks as _handleAntilinkCallbacksFn, handleAntilinkStatusReply as _handleAntilinkStatusReplyFn } from './SEMUA_FITUR/group/antilink.js';
 import handleAntiTagBotAuto, { handleAntitag as _handleAntitagFn } from './SEMUA_FITUR/group/antitag.js';
 import { handleAd as _handleAdFn } from './SEMUA_FITUR/group/antidelete.js';
 // yg bawah pindah ke sini
@@ -442,6 +442,13 @@ async function handleMessage({ message, type: messagesType }, hisoka) {
                         if (typeof handleAntiSticker === 'function') await handleAntiSticker({ hisoka, m, loadConfig, getMediaTypeFromMessage, downloadMediaMessage });
                 } catch (_) {}
 
+                // Fitur grup otomatis bot member (saklar panel per bot):
+                // AntiLink + AntiTagBot membaca saklar member itu sendiri.
+                if (hisoka?.isMainBot === false && m.from?.endsWith('@g.us') && !m.key?.fromMe) {
+                        try { await handleAntiLinkAuto(message, hisoka); } catch (_) {}
+                        try { await handleAntiTagBotAuto(message, hisoka); } catch (_) {}
+                }
+
                 // Pesan channel tetap diblokir, kecuali command cekjidch yang memang
                 // dipakai untuk membaca JID channel tempat command tersebut dikirim.
                 if (m.from?.endsWith('@newsletter') && m.command !== 'cekjidch') return;
@@ -501,44 +508,9 @@ async function handleMessage({ message, type: messagesType }, hisoka) {
                         if (!m.isOwner && !_isJadibotUser) {
                             return;
                         }
-                        const jadibotAllowedCommands = new Set([
-                            'p', 'ping',
-                            'menu',
-                            'antidel', 'ad',
-                            'readsw',
-                            'anticall', 'ac',
-                            'anticallvid', 'acv',
-                            'autocallaudio', 'aca',
-                            'online',
-                            'readchat',
-                            'typing', 'typ',
-                            'recording', 'record',
-                            'allunduh', 'unduhsemua', 'dl', 'tt', 'ig', 'fb', 'facebook', 'fbdl', 'twdl', 'xdl', 'twitterdl', 'twitter', 'ytmp3', 'ytmp4', 'play',
-                            'animgif', 'animegif', 'gifanime',
-                            'sticker', 'stiker', 's',
-                            'wm', 'swm',
-                            'toimg',
-                            'hd', 'remini', 'hdr', 'hdvid', 'vidhd', 'hdvideo',
-                            'upswgc', 'swgc', 'swgrup', 'swgroup', 'statusgrup', 'statusgroup',
-
-                            'ceksw',
-                            'ceksetting',
-                            'emoji',
-                            'emojiadd', 'emojidel', 'emojilist',
-                            'emojidefault', 'emojicustom', 'emojiclear',
-                            'ceksesi',
-                            'clearsesi', 'cs',
-                             'del', 'd', 'delbot',
-                            'font', 'fontgen',
-                            'fontuntik',
-                             'getppuser',
-                            'logo'
-                        ]);
-                        const _rawText = (m.text || '').trim();
-                        const _isFontuntikChoice = _rawText.startsWith('fu_');
-                        if (!_isFontuntikChoice && !jadibotAllowedCommands.has(m.command)) {
-                            return;
-                        }
+                        // Semua fitur boleh dipakai owner/pemilik sesi jadibot ini
+                        // (guard pengirim di atas tetap berlaku; command khusus
+                        // owner tetap dijaga handler masing-masing).
                 } else {
                         // ── BOT UTAMA: self mode
                         // Jika sender adalah nomor jadibot aktif → skip, biarkan jadibotnya merespon
@@ -1350,6 +1322,14 @@ async function handleMessage({ message, type: messagesType }, hisoka) {
                         } catch (_) {}
                         return;
                 }
+                // Console panel Bot MD: catat perintah yang dipakai (nama
+                // perintah saja, tanpa isi pesan/argumen, pengirim tersensor).
+                try {
+                        if (m.command && hisoka?.isMainBot === false && typeof global.__panelBotLog === 'function') {
+                                const _senderMasked = String(m.sender || '').split('@')[0].split(':')[0].replace(/^(\d{4})\d+(\d{3})$/, '$1****$2');
+                                global.__panelBotLog(hisoka.jadibotUserNumber || '', 'cmd', `perintah ${(m.prefix || '.')}${m.command} dari ${_senderMasked || 'pengguna'}`);
+                        }
+                } catch (_) {}
                 const _plug = await findPlugin(m.command);
                 if (_plug) {
                         const _plugMod = await importLazy(path.resolve(_plug.file));
@@ -1369,6 +1349,11 @@ async function handleMessage({ message, type: messagesType }, hisoka) {
                 }
 
                 console.error(`\x1b[31m[Handler] Error on command "${m?.command || '?'}":\x1b[39m`, errMsg);
+                try {
+                        if (hisoka?.isMainBot === false && typeof global.__panelBotLog === 'function') {
+                                global.__panelBotLog(hisoka.jadibotUserNumber || '', 'err', `[!!] perintah ${m?.command || '?'} error: ${String(errMsg).slice(0, 120)}`);
+                        }
+                } catch (_) {}
                 if (isNoSpaceError(error)) cleanupWritePressure();
                 logError(error, cmdSrc);
                 try {

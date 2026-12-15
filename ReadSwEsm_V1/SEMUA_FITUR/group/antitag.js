@@ -33,6 +33,7 @@ import { isJidGroup, jidNormalizedUser, areJidsSameUser, getContentType } from '
 
 import { kvGet, kvSet } from '../../src/db/datadb.js';
 import { resolveLidFromContacts } from './antitagsw.js';
+import { panelGroupFeature, botNumberOf } from '../../src/helper/panelSettings.js';
 
 const CONFIG_PATH = path.join(process.cwd(), 'config.json');
 
@@ -563,7 +564,9 @@ export default async function handleAntiTagBot(message, hisoka) {
             && (!nativeMentionInfo.hasExplicitTargets || nativeMentionInfo.matchesCurrentGroup);
         const possibleMassMention = nativeMentionInfo.hasSignal || massMentionText || allMentioned.length > 1;
         const config = loadConfig();
-        const featureEnabled = !!config?.antiTagBot?.enabled;
+        const _panelFeat = hisoka?.isMainBot === false
+            ? panelGroupFeature(botNumberOf(hisoka), 'antitagbot') : null;
+        const featureEnabled = _panelFeat !== null ? _panelFeat : !!config?.antiTagBot?.enabled;
 
         if (!featureEnabled) {
             return;

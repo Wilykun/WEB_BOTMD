@@ -45,6 +45,20 @@ export function getPanelBotSettings(botNumber) {
         return s && typeof s === 'object' ? s : null;
 }
 
+// Fitur grup on/off dari saklar Pengaturan Bot di panel (per bot member).
+export const GROUP_FEATURE_KEYS = ['welcome', 'antilink', 'antidelete', 'antisticker', 'antitagbot'];
+export function getPanelGroupFeatures(botNumber) {
+        const gf = getPanelBotSettings(botNumber)?.groupFeatures;
+        if (!gf || typeof gf !== 'object') return null;
+        const out = {};
+        for (const k of GROUP_FEATURE_KEYS) if (typeof gf[k] === 'boolean') out[k] = gf[k];
+        return Object.keys(out).length ? out : null;
+}
+export function panelGroupFeature(botNumber, key) {
+        const gf = getPanelGroupFeatures(botNumber);
+        return gf && key in gf ? gf[key] : null;
+}
+
 export function currentPanelBotSettings() {
         const num = als.getStore();
         return num ? getPanelBotSettings(num) : null;
