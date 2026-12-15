@@ -15,6 +15,7 @@ import path from 'path'
 import readline from 'readline'
 import {
   startJadibot,
+  startJadibotQR,
   stopJadibot,
   jadibotMap,
   activeOrStartingJadibot,
@@ -71,6 +72,15 @@ function setStatus(b, status, extra = {}) {
   Object.assign(b, extra, { status })
   emitBot(b)
 }
+// Log proses pairing gaya terminal untuk web — isinya kejadian ASLI
+// worker/jadibot (permintaan masuk, koneksi, kode/QR siap, terhubung,
+// kedaluwarsa, gagal), bukan animasi palsu.
+function botLog(b, text, kind = 'info') {
+  if (!Array.isArray(b.log)) b.log = []
+  b.log.push({ t: Date.now(), text, kind })
+  if (b.log.length > 30) b.log = b.log.slice(-30)
+  emitBot(b)
+}
 
 // sendReply jadibot: notifikasi teks script tidak dikirim ke WA siapa pun
 // (tidak ada bot utama); cukup dicatat ringkas ke log worker.
@@ -82,32 +92,36 @@ function makeSendReply(b) {
   }
 }
 
-async function pairBot({ username, number, expiresAt, settings }) {
+async function pairBot({ username, number, expiresAt, settings, method }) {
+  method = method === 'qr' ? 'qr' : 'code'
   if (settings) applySettings({ username, number, settings })
   number = String(number || '').replace(/[^0-9]/g, '')
   let b = bots.get(username)
-  // Double-submit: pairing yang sama sedang berjalan → kembalikan yang ada,
-  // jangan buat sesi kedua.
-  if (b && b.number === number && b.status === 'menunggu-pairing' && b.pairingCode
-      && b.pairingExpiresAt > Date.now()) {
+  // Double-submit metode+nomor sama yang masih berlaku: kembalikan yang
+  // ada, jangan buat sesi kedua.
+  if (b && b.number === number && b.method === method && b.status === 'menunggu-pairing'
+      && ((method === 'code' && b.pairingCode && b.pairingExpiresAt > Date.now())
+       || (method === 'qr' && b.qrDataUrl && b.qrExpiresAt > Date.now()))) {
     emitBot(b)
     return
   }
   if (b && b.number === number && jadibotMap.has(number)) {
-    setStatus(b, 'terhubung', { pairingCode: null, expiresAt })
+    setStatus(b, 'terhubung', { pairingCode: null, qrDataUrl: null, expiresAt })
     return
   }
-  // Ganti nomor: stop sesi nomor lama dulu.
-  if (b && b.number && b.number !== number) {
+  // Ganti nomor/metode: stop sesi lama dulu supaya tidak dobel.
+  if (b && b.number && (b.number !== number || b.method !== method || b.status === 'menunggu-pairing')) {
     try { await stopJadibot(b.number, async () => null) } catch {}
   }
   b = {
-    username, number, status: 'menunggu-pairing',
+    username, number, method, status: 'menunggu-pairing',
     pairingCode: null, pairingExpiresAt: null,
-    connectedAt: null, expiresAt: expiresAt || null, error: null,
+    qrDataUrl: null, qrExpiresAt: null, qrCount: 0,
+    connectedAt: null, expiresAt: expiresAt || null, error: null, log: [],
   }
   bots.set(username, b)
-  emitBot(b)
+  botLog(b, `$ botmd pair --${method === 'qr' ? 'qr' : 'code'} +${number}`, 'cmd')
+  botLog(b, '[..] menghubungi WhatsApp, membuat sesi jadibot…')
 
   const durationMs = expiresAt ? Math.max(1000, expiresAt - Date.now()) : 'permanent'
   const sendReply = makeSendReply(b)
@@ -115,26 +129,49 @@ async function pairBot({ username, number, expiresAt, settings }) {
   // ke pemanggil (di script aslinya ke chat WA; di sini ke web panel).
   const sendPairingMsg = async (code) => {
     if (bots.get(username) !== b) return null
-    setStatus(b, 'menunggu-pairing', {
+    Object.assign(b, {
       pairingCode: formatPairingCode(code),
       pairingExpiresAt: Date.now() + PAIRING_TTL_MS,
       error: null,
     })
+    botLog(b, '[OK] kode pairing dibuat, menunggu dimasukkan di WhatsApp…', 'ok')
+    return null
+  }
+  // sendImage: jalur resmi jadibot QR — buffer PNG QR asli dari Baileys
+  // diteruskan ke web sebagai data URL.
+  const sendImage = async (buffer) => {
+    if (bots.get(username) !== b) return null
+    b.qrCount = (b.qrCount || 0) + 1
+    Object.assign(b, {
+      qrDataUrl: 'data:image/png;base64,' + Buffer.from(buffer).toString('base64'),
+      qrExpiresAt: Date.now() + 60000,
+      error: null,
+    })
+    botLog(b, `[OK] QR ke-${b.qrCount} siap, menunggu di-scan…`, 'ok')
     return null
   }
   try {
-    await startJadibot(number, sendReply, '', null, sendPairingMsg, durationMs, null, null, null, null)
+    if (method === 'qr') {
+      await startJadibotQR(number, sendReply, sendImage, '', durationMs, null, null, number)
+    } else {
+      await startJadibot(number, sendReply, '', null, sendPairingMsg, durationMs, null, null, number, null)
+    }
     const sock = startingSocketMap.get(number)
     if (sock) {
       sock.ev.on('connection.update', (u) => {
         const reason = u.lastDisconnect?.error?.output?.statusCode
         console.error(`[worker:${username}] connection=${u.connection || '-'} reason=${reason ?? '-'}`)
+        if (bots.get(username) === b && u.connection === 'connecting') {
+          botLog(b, '[..] koneksi WhatsApp sedang dibuka…')
+        }
       })
-    } else {
+    } else if (!jadibotMap.has(number)) {
       console.error(`[worker:${username}] socket pairing tidak ditemukan sesudah start`)
     }
   } catch (e) {
-    setStatus(b, 'gagal', { error: 'Bot gagal dimulai: ' + (e?.message || e) })
+    Object.assign(b, { error: 'Bot gagal dimulai: ' + (e?.message || e) })
+    botLog(b, '[!!] bot gagal dimulai: ' + (e?.message || e), 'err')
+    setStatus(b, 'gagal')
   }
 }
 
@@ -147,7 +184,9 @@ async function stopBot({ username }) {
     return
   }
   try { await stopJadibot(b.number, async () => null) } catch {}
-  setStatus(b, 'berhenti', { pairingCode: null, pairingExpiresAt: null, connectedAt: null })
+  Object.assign(b, { pairingCode: null, pairingExpiresAt: null, qrDataUrl: null, qrExpiresAt: null, connectedAt: null })
+  botLog(b, '[OK] bot dihentikan, sesi dibersihkan.', 'ok')
+  setStatus(b, 'berhenti')
 }
 
 // Sinkronkan masa run jadibot dengan expiresAt panel (admin edit durasi /
@@ -207,13 +246,19 @@ setInterval(() => {
     const connected = jadibotMap.has(b.number)
     const starting = activeOrStartingJadibot.has(b.number)
     if (connected && b.status !== 'terhubung') {
-      setStatus(b, 'terhubung', { pairingCode: null, pairingExpiresAt: null, connectedAt: b.connectedAt || now, error: null })
+      Object.assign(b, { pairingCode: null, pairingExpiresAt: null, qrDataUrl: null, qrExpiresAt: null, connectedAt: b.connectedAt || now, error: null })
+      botLog(b, '[OK] WhatsApp terhubung, bot aktif.', 'ok')
+      setStatus(b, 'terhubung')
     } else if (!connected && b.status === 'terhubung') {
       // Durasi habis → jadibot menghentikan & menghapus sesi sendiri.
       const expired = b.expiresAt && b.expiresAt <= now
-      setStatus(b, expired ? 'kedaluwarsa' : 'terputus', { connectedAt: null })
+      Object.assign(b, { connectedAt: null })
+      botLog(b, expired ? '[!!] durasi habis, bot berhenti.' : '[!!] koneksi WhatsApp terputus.', 'err')
+      setStatus(b, expired ? 'kedaluwarsa' : 'terputus')
     } else if (b.status === 'menunggu-pairing' && b.pairingExpiresAt && b.pairingExpiresAt <= now && !connected) {
-      setStatus(b, 'pairing-kedaluwarsa', { pairingCode: null, pairingExpiresAt: null })
+      Object.assign(b, { pairingCode: null, pairingExpiresAt: null })
+      botLog(b, '[!!] kode pairing kedaluwarsa, minta kode baru.', 'err')
+      setStatus(b, 'pairing-kedaluwarsa')
     } else if (b.status === 'menunggu-pairing' && !starting && !connected
                && b.pairingExpiresAt && b.pairingExpiresAt > now) {
       // Socket pairing mati sebelum kode kedaluwarsa (mis. nomor tidak

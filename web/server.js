@@ -236,8 +236,12 @@ function publicBot(username, savedNumber, expiresAt) {
     username,
     number: b?.number || savedNumber || null,
     status: b?.status || (savedNumber ? 'terputus' : 'belum'),
+    method: b?.method || 'code',
     pairingCode: b?.pairingCode || null,
     pairingExpiresAt: b?.pairingExpiresAt || null,
+    qrDataUrl: b?.qrDataUrl || null,
+    qrExpiresAt: b?.qrExpiresAt || null,
+    log: Array.isArray(b?.log) ? b.log.slice(-30) : [],
     connectedAt: b?.connectedAt || null,
     expiresAt: expiresAt || null,
     error: b?.error || null,
@@ -503,16 +507,19 @@ async function handleApi(req, res, url) {
     if (u.role !== 'admin' && (!expiresAt || expiresAt <= now)) {
       return sendJson(res, 403, { error: 'Durasi akun kamu sudah habis. Minta perpanjangan ke owner.' });
     }
-    // Double-submit: pairing sama sedang berjalan → kembalikan kode yang sama.
+    const method = b.method === 'qr' ? 'qr' : 'code';
+    // Double-submit metode+nomor sama yang masih berlaku: kembalikan yang ada.
     const cur = botStates.get(u.username);
-    if (cur && cur.number === number && cur.status === 'menunggu-pairing' && cur.pairingCode && cur.pairingExpiresAt > now) {
+    if (cur && cur.number === number && cur.method === method && cur.status === 'menunggu-pairing'
+        && ((method === 'code' && cur.pairingCode && cur.pairingExpiresAt > now)
+         || (method === 'qr' && cur.qrDataUrl && cur.qrExpiresAt > now))) {
       return sendJson(res, 200, { serverTime: now, bot: ownBot(u) });
     }
     if (!botWorkerReady) return sendJson(res, 503, { error: 'Mesin bot sedang memuat, coba lagi beberapa detik.' });
     if (u.role === 'admin') store.admin.botNumber = number;
     else findMember(u.username).botNumber = number;
     saveStore(store);
-    botSend({ cmd: 'pair', username: u.username, number, expiresAt, settings: loadBotSettings(u) });
+    botSend({ cmd: 'pair', username: u.username, number, expiresAt, method, settings: loadBotSettings(u) });
     return sendJson(res, 202, { serverTime: now, bot: ownBot(u) });
   }
   if (p === '/api/bot/stop' && req.method === 'POST') {

@@ -269,42 +269,99 @@ const BOT_STATUS_LABEL = {
 };
 const botBadge = st => `<span class="badge ${esc(st)}"><span class="dot"></span>${esc(BOT_STATUS_LABEL[st] || st)}</span>`;
 
+let pairMethod = 'code';
+
+function pairTutorialHtml(method, number) {
+  const steps = method === 'qr' ? [
+    ['phone', 'Buka <b>WhatsApp</b> di HP nomor <b>+' + esc(number || 'kamu') + '</b>'],
+    ['x', 'Ketuk <b>titik tiga</b> kanan atas'],
+    ['users', 'Pilih <b>Perangkat Tertaut</b>'],
+    ['plus', 'Ketuk <b>Tautkan Perangkat</b>'],
+    ['scan', '<b>Scan QR</b> yang tampil di panel ini'],
+  ] : [
+    ['phone', 'Buka <b>WhatsApp</b> di HP nomor <b>+' + esc(number || 'kamu') + '</b>'],
+    ['x', 'Ketuk <b>titik tiga</b> kanan atas'],
+    ['users', 'Pilih <b>Perangkat Tertaut</b>'],
+    ['plus', 'Ketuk <b>Tautkan Perangkat</b>'],
+    ['key', 'Pilih <b>Tautkan dengan nomor telepon</b>, lalu masukkan kode pairing'],
+  ];
+  return `<div class="pair-tutorial">
+    <h3>${icon(method === 'qr' ? 'scan' : 'key', 'ic sm')}Tutorial ${method === 'qr' ? 'QR Code' : 'Pairing Code'}</h3>
+    <ol>${steps.map(([ic, s]) => `<li><span class="step-ic">${icon(ic, 'ic sm')}</span><span>${s}</span></li>`).join('')}</ol>
+  </div>`;
+}
+
+function botLogHtml(bot) {
+  const log = Array.isArray(bot?.log) ? bot.log : [];
+  if (!log.length) return '';
+  const waiting = bot.status === 'menunggu-pairing';
+  return `<div class="pair-log" aria-label="Log proses pairing">
+    <div class="pair-log-head"><span class="pair-log-dot r"></span><span class="pair-log-dot y"></span><span class="pair-log-dot g"></span>
+      <span class="pair-log-title">botmd@panel: ~/pairing-${bot.method === 'qr' ? 'qr' : 'code'}</span>
+      ${waiting ? '<span class="pair-spinner" aria-label="Memproses"></span>' : ''}</div>
+    <div class="pair-log-lines">${log.map(l =>
+      `<div class="pair-log-line ${esc(l.kind || 'info')}">${esc(l.text)}</div>`).join('')}
+      ${waiting ? '<div class="pair-log-line dim">menunggu WhatsApp<span class="intro-cursor"></span></div>' : ''}
+    </div>
+  </div>`;
+}
+
+function pairMethodHtml() {
+  return `<div class="pair-methods" role="radiogroup" aria-label="Metode pairing">
+    <button type="button" role="radio" aria-checked="${pairMethod === 'code'}" data-pair-method="code"
+      class="pair-method ${pairMethod === 'code' ? 'active' : ''}">
+      <span class="pm-badge">Recommended — 1 device</span>
+      <span class="pm-ic">${icon('key')}</span>
+      <span class="pm-title">Pairing Code</span>
+      <span class="pm-desc">Cuma satu HP: masukkan kode di WhatsApp HP yang sama.</span>
+    </button>
+    <button type="button" role="radio" aria-checked="${pairMethod === 'qr'}" data-pair-method="qr"
+      class="pair-method ${pairMethod === 'qr' ? 'active' : ''}">
+      <span class="pm-badge alt">2 device</span>
+      <span class="pm-ic">${icon('qr')}</span>
+      <span class="pm-title">QR Code</span>
+      <span class="pm-desc">HP + perangkat lain: QR tampil di sini, scan pakai WhatsApp di HP.</span>
+    </button>
+  </div>`;
+}
+
 function botCardHtml(bot, isAdmin) {
   const st = bot?.status || 'belum';
   const number = bot?.number || '';
+  const method = bot?.method || pairMethod;
   let body = '';
   if (st === 'terhubung') {
     body = `
-      <p class="bot-meta">Bot WhatsApp <b>+${esc(number)}</b> sedang terhubung dan berjalan
+      <p class="bot-meta">Bot WhatsApp <b>+${esc(number)}</b> sedang aktif dan berjalan
       ${isAdmin ? 'sebagai bot admin.' : 'selama durasi akunmu masih aktif.'}</p>
+      ${botLogHtml(bot)}
       <div class="bot-actions" style="margin-top:15px">
         <button class="btn danger" id="bot-stop">${icon('pause')}Stop Bot &amp; Hapus Sesi</button>
       </div>`;
-  } else if (st === 'menunggu-pairing' && bot.pairingCode) {
-    body = `
-      <div class="pair-code-wrap">
-        <div class="pair-code">${esc(bot.pairingCode)}</div>
-        <div class="pair-count" id="pair-countdown">Kode berlaku 3 menit</div>
-      </div>
-      <ol class="pair-steps">
-        <li>Buka <b>WhatsApp</b> di HP nomor <b>+${esc(number)}</b></li>
-        <li>Ketuk <b>titik tiga</b> kanan atas, pilih <b>Perangkat Tertaut</b></li>
-        <li>Ketuk <b>Tautkan Perangkat</b>, lalu <b>Tautkan dengan nomor telepon</b></li>
-        <li>Masukkan kode di atas sebelum kedaluwarsa</li>
-      </ol>
-      <div class="bot-actions">
-        <button class="btn" id="bot-retry">${icon('key')}Minta Kode Baru</button>
-        <button class="btn danger" id="bot-stop">${icon('x')}Batalkan</button>
-      </div>`;
   } else if (st === 'menunggu-pairing') {
-    body = `<p class="bot-meta">Meminta kode pairing untuk <b>+${esc(number)}</b>… tunggu sebentar, kodenya muncul di sini.</p>
+    const visual = method === 'qr'
+      ? (bot.qrDataUrl
+        ? `<div class="pair-visual"><img class="pair-qr" src="${bot.qrDataUrl}" alt="QR pairing WhatsApp">
+             <div class="pair-count" id="pair-countdown">QR berlaku ±60 detik</div></div>`
+        : `<div class="pair-visual"><div class="pair-waiting">${icon('qr', 'ic lg')}<span>Menyiapkan QR…</span></div></div>`)
+      : (bot.pairingCode
+        ? `<div class="pair-visual"><div class="pair-code">${esc(bot.pairingCode)}</div>
+             <div class="pair-count" id="pair-countdown">Kode berlaku 3 menit</div></div>`
+        : `<div class="pair-visual"><div class="pair-waiting">${icon('key', 'ic lg')}<span>Meminta kode pairing…</span></div></div>`);
+    body = `
+      <div class="pair-layout">
+        ${visual}
+        ${pairTutorialHtml(method, number)}
+      </div>
+      ${botLogHtml(bot)}
       <div class="bot-actions" style="margin-top:15px">
+        <button class="btn" id="bot-retry">${icon('refresh')}${method === 'qr' ? 'Minta QR Baru' : 'Minta Kode Baru'}</button>
         <button class="btn danger" id="bot-stop">${icon('x')}Batalkan</button>
       </div>`;
   } else {
     const notes = {
-      'belum': 'Masukkan nomor WhatsApp kamu, lalu minta kode pairing. Bot jalan memakai nomor itu' + (isAdmin ? '.' : ' selama durasi akunmu aktif.'),
-      'terputus': 'Bot nomor +' + number + ' sedang terputus. Minta kode pairing lagi untuk menyambungkan ulang.',
+      'belum': 'Masukkan nomor WhatsApp kamu, pilih metode pairing, lalu bot jalan memakai nomor itu' + (isAdmin ? '.' : ' selama durasi akunmu aktif.'),
+      'terputus': 'Bot nomor +' + number + ' sedang terputus. Pairing lagi untuk menyambungkan ulang.',
       'pairing-kedaluwarsa': 'Kode pairing untuk +' + number + ' sudah kedaluwarsa. Minta kode baru di bawah ini.',
       'kedaluwarsa': 'Durasi akun habis, bot +' + number + ' sudah berhenti. Minta perpanjangan ke owner, lalu pairing lagi.',
       'berhenti': 'Bot +' + number + ' berhenti dan sesinya sudah dihapus. Pairing lagi kalau mau menjalankan.',
@@ -312,18 +369,23 @@ function botCardHtml(bot, isAdmin) {
     };
     body = `
       <p class="bot-meta">${esc(notes[st] || notes.belum)}</p>
-      <form class="pair-form" id="bot-pair-form" style="margin-top:15px">
-        <div class="field"><label for="bot-number">Nomor WhatsApp</label>
-          <input id="bot-number" inputmode="tel" autocomplete="tel" placeholder="Contoh: 62812xxxxxxx"
-            value="${esc(number)}" required maxlength="20"></div>
-        <button class="btn primary" type="submit" id="bot-pair-btn">${icon('key')}Minta Kode Pairing</button>
+      <form id="bot-pair-form" style="margin-top:15px">
+        ${pairMethodHtml()}
+        <div class="pair-form">
+          <div class="field"><label for="bot-number">Nomor WhatsApp</label>
+            <input id="bot-number" inputmode="tel" autocomplete="tel" placeholder="Contoh: 62812xxxxxxx"
+              value="${esc(number)}" required maxlength="20"></div>
+          <button class="btn primary" type="submit" id="bot-pair-btn">${icon(pairMethod === 'qr' ? 'qr' : 'key')}<span>${pairMethod === 'qr' ? 'Tampilkan QR Code' : 'Minta Kode Pairing'}</span></button>
+        </div>
       </form>
+      <div id="pair-tutorial-preview">${pairTutorialHtml(pairMethod, number)}</div>
+      ${botLogHtml(bot)}
       <div class="form-error" id="bot-error" style="margin-top:12px"></div>`;
   }
   return `
     <div class="bot-head">
       <div><h2>${icon('bot')}Bot WhatsApp Saya</h2>
-      <p class="sub" style="margin:0">Pairing nomor dilakukan dari web ini — masukkan nomor, kode pairing tampil di sini.</p></div>
+      <p class="sub" style="margin:0">Pairing nomor dilakukan dari web ini — pilih Pairing Code atau QR Code, lalu ikuti tutorialnya.</p></div>
       ${botBadge(st)}
     </div>
     <div style="margin-top:16px">${body}</div>`;
@@ -333,10 +395,18 @@ function paintBotCard(elId, bot, isAdmin) {
   const el = document.getElementById(elId);
   if (!el || !bot) return;
   botState = bot;
-  const sig = [bot.status, bot.number, bot.pairingCode, bot.error].join('|');
+  const sig = [bot.status, bot.number, bot.method, bot.pairingCode, bot.qrDataUrl, bot.error,
+    (bot.log || []).length, pairMethod].join('|');
   if (sig === botCardSig && el.innerHTML) { tickPairCountdown(); return; }
+  const typing = document.activeElement?.id === 'bot-number';
+  if (typing && bot.status !== 'menunggu-pairing' && bot.status !== 'terhubung') return;
   botCardSig = sig;
   el.innerHTML = botCardHtml(bot, isAdmin);
+  el.querySelectorAll('[data-pair-method]').forEach(b => b.onclick = () => {
+    pairMethod = b.dataset.pairMethod;
+    botCardSig = '';
+    paintBotCard(elId, botState, isAdmin);
+  });
   const form = document.getElementById('bot-pair-form');
   if (form) form.onsubmit = async e => {
     e.preventDefault();
@@ -347,13 +417,15 @@ function paintBotCard(elId, bot, isAdmin) {
     try {
       const data = await api('/api/bot/pair', { method: 'POST', body: {
         number: document.getElementById('bot-number').value,
+        method: pairMethod,
       }});
       botCardSig = '';
       paintBotCard(elId, data.bot, isAdmin);
-      toast('Meminta kode pairing…');
+      toast(pairMethod === 'qr' ? 'Menyiapkan QR Code…' : 'Meminta kode pairing…');
     } catch (ex) {
       err.textContent = ex.message;
       err.classList.add('show');
+      toast(ex.message, true);
       btn.disabled = false;
     }
   };
@@ -362,7 +434,9 @@ function paintBotCard(elId, bot, isAdmin) {
     retry.disabled = true;
     try {
       await api('/api/bot/stop', { method: 'POST' });
-      const data = await api('/api/bot/pair', { method: 'POST', body: { number: botState.number } });
+      const data = await api('/api/bot/pair', { method: 'POST', body: {
+        number: botState.number, method: botState.method || pairMethod,
+      }});
       botCardSig = '';
       paintBotCard(elId, data.bot, isAdmin);
     } catch (ex) { toast(ex.message, true); retry.disabled = false; }
@@ -384,11 +458,14 @@ function paintBotCard(elId, bot, isAdmin) {
 }
 function tickPairCountdown() {
   const el = document.getElementById('pair-countdown');
-  if (!el || !botState?.pairingExpiresAt) return;
-  const remain = botState.pairingExpiresAt - serverNow();
+  if (!el || !botState) return;
+  const isQr = botState.method === 'qr';
+  const exp = isQr ? botState.qrExpiresAt : botState.pairingExpiresAt;
+  if (!exp) return;
+  const remain = exp - serverNow();
   el.textContent = remain > 0
-    ? 'Kode kedaluwarsa dalam ' + fmtRemaining(remain)
-    : 'Kode sudah kedaluwarsa, minta kode baru.';
+    ? (isQr ? 'QR berganti otomatis dalam ' : 'Kode kedaluwarsa dalam ') + fmtRemaining(remain)
+    : (isQr ? 'QR sedang diperbarui…' : 'Kode sudah kedaluwarsa, minta kode baru.');
 }
 
 // ---------- pengaturan bot sendiri (prefix, owner, sticker) ----------
@@ -733,7 +810,7 @@ function paintAdmin() {
       <p class="s-note">Bot member + admin yang sedang aktif.</p></article>
     <article class="card stat"><div class="s-label">${icon('spark', 'ic sm')}Total Fitur</div>
       <div class="s-value">${adminData.totalFitur ?? '–'}</div>
-      <p class="s-note">Fitur plugin terdaftar di SEMUA_FITUR ReadSwEsm_V1.</p></article>`;
+      <p class="s-note">Fitur plugin bot yang terdaftar.</p></article>`;
   paintBotCard('admin-bot-card', adminData.bot, true);
   const bl = document.getElementById('bots-list');
   if (bl) {
