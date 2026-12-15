@@ -308,6 +308,7 @@ function publicMember(m, now = Date.now()) {
     status: memberStatus(m, now),
     remainingMs: Math.max(0, m.expiresAt - now),
     botNumber: m.botNumber || null,
+    note: m.note || '',
     botStatus: botStates.get(m.username)?.status || (m.botNumber ? 'terputus' : 'belum'),
   };
 }
@@ -444,7 +445,7 @@ async function handleApi(req, res, url) {
       if (findMember(username)) return sendJson(res, 409, { error: 'Username sudah dipakai member lain.' });
       if (password.length < 4) return sendJson(res, 400, { error: 'Password minimal 4 karakter.' });
       if (!ms) return sendJson(res, 400, { error: 'Durasi tidak valid.' });
-      const m = { username, passwordHash: hashPassword(password), createdAt: now, expiresAt: now + ms, disabled: false };
+      const m = { username, passwordHash: hashPassword(password), createdAt: now, expiresAt: now + ms, disabled: false, botNumber: null, note: clean(b.note, 300) };
       store.members.push(m); saveStore(store);
       return sendJson(res, 201, { member: publicMember(m, now) });
     }

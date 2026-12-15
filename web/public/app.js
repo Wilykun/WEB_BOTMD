@@ -442,16 +442,39 @@ function renderAdmin() {
   </section>
   <div class="admin-grid">
     <div>
-      <form class="card panel" id="create-member-form">
+      <form class="card panel" id="create-member-form" novalidate>
         <h2>${icon('plus')}Buat Akun Member</h2>
-        <p class="sub">Member langsung bisa login dengan username dan password ini, durasinya jalan sejak dibuat.</p>
+        <p class="sub">Member langsung bisa login di tab MEMBER dan pairing bot dari dashboard-nya. Durasinya jalan sejak akun dibuat.</p>
         <div class="form-error" id="create-error"></div>
-        <div class="field"><label>Username member</label>
-          <input id="cm-username" placeholder="Contoh: budi01" required maxlength="32"></div>
-        <div class="field"><label>Password member</label>
-          <input id="cm-password" placeholder="Minimal 4 karakter" required></div>
+        <div class="field"><label for="cm-username">Username member</label>
+          <input id="cm-username" placeholder="Contoh: budi01" required maxlength="32" autocomplete="off">
+          <span class="hint" id="cm-username-hint">3-32 karakter: huruf, angka, titik, strip, underscore.</span></div>
+        <div class="field"><label for="cm-password">Password member</label>
+          <div class="pw-wrap">
+            <input id="cm-password" type="password" placeholder="Minimal 4 karakter" required autocomplete="new-password">
+            <div class="pw-tools">
+              <button type="button" id="cm-pw-toggle" title="Lihat / sembunyikan password" aria-label="Lihat atau sembunyikan password">${icon('eye', 'ic sm')}</button>
+              <button type="button" id="cm-pw-gen" title="Generate password acak" aria-label="Generate password acak">${icon('refresh', 'ic sm')}</button>
+            </div>
+          </div>
+          <span class="hint">Tombol mata untuk lihat password, tombol putar untuk buat password acak.</span></div>
+        <div class="field"><label>Durasi cepat</label>
+          <div class="chip-row" id="cm-presets">
+            <button type="button" class="chip" data-preset="1:hari">1 hari</button>
+            <button type="button" class="chip" data-preset="7:hari">7 hari</button>
+            <button type="button" class="chip active" data-preset="30:hari">30 hari</button>
+            <button type="button" class="chip" data-preset="90:hari">90 hari</button>
+            <button type="button" class="chip" data-preset="12:jam">12 jam</button>
+            <button type="button" class="chip" data-preset="60:menit">60 menit</button>
+          </div></div>
         ${durationFields('cm')}
-        <button class="btn primary" type="submit">${icon('user')}Buat Member</button>
+        <div class="expiry-preview">${icon('calendar')}
+          <div><b id="cm-expiry-title">Berakhir —</b>
+          <p id="cm-expiry-note">Pratinjau kedaluwarsa terhitung dari sekarang, realtime.</p></div>
+        </div>
+        <div class="field"><label for="cm-note">${icon('note', 'ic sm')} Catatan untuk member (boleh kosong)</label>
+          <textarea id="cm-note" placeholder="Misal: paket 30 hari, bayar via DANA" maxlength="300"></textarea></div>
+        <button class="btn primary" type="submit" id="cm-submit">${icon('user')}Buat Member Sekarang</button>
       </form>
       <section class="card panel">
         <h2>${icon('inbox')}Permintaan Akses</h2>
@@ -467,22 +490,111 @@ function renderAdmin() {
   </div>
   <div id="modal-root"></div>`;
 
+  const cmVal = document.getElementById('cm-value');
+  const cmUnit = document.getElementById('cm-unit');
+  const cmUser = document.getElementById('cm-username');
+  const cmPw = document.getElementById('cm-password');
+  const UNIT_MS = { menit: 60e3, jam: 3600e3, hari: 24 * 3600e3 };
+  const cmDurationMs = () => {
+    const v = Number(cmVal.value);
+    return Number.isFinite(v) && v > 0 && UNIT_MS[cmUnit.value] ? v * UNIT_MS[cmUnit.value] : null;
+  };
+  const paintExpiryPreview = () => {
+    const ms = cmDurationMs();
+    const title = document.getElementById('cm-expiry-title');
+    const note = document.getElementById('cm-expiry-note');
+    if (!title) return;
+    if (!ms) {
+      title.textContent = 'Durasi belum valid';
+      note.textContent = 'Isi angka durasi lebih dari 0, lalu pilih satuannya.';
+      return;
+    }
+    const end = serverNow() + ms;
+    title.textContent = 'Berakhir ' + fmtDate(end);
+    note.textContent = 'Masa aktif ' + fmtRemaining(ms) + ' sejak akun dibuat. Bot member berhenti otomatis saat durasi habis.';
+  };
+  const paintUsernameHint = () => {
+    const hint = document.getElementById('cm-username-hint');
+    const u = cmUser.value.trim();
+    hint.className = 'hint';
+    if (!u) { hint.textContent = '3-32 karakter: huruf, angka, titik, strip, underscore.'; return; }
+    if (!/^[A-Za-z0-9_.-]{3,32}$/.test(u)) {
+      hint.textContent = 'Username belum valid: 3-32 karakter huruf/angka/titik/strip/underscore.';
+      hint.classList.add('err'); return;
+    }
+    if (u.toLowerCase() === 'wilykun') {
+      hint.textContent = 'Username itu dipakai admin.';
+      hint.classList.add('err'); return;
+    }
+    if (adminData.members.some(m => m.username.toLowerCase() === u.toLowerCase())) {
+      hint.textContent = 'Username "' + u + '" sudah dipakai member lain.';
+      hint.classList.add('err'); return;
+    }
+    hint.textContent = 'Username "' + u + '" tersedia.';
+    hint.classList.add('ok');
+  };
+  cmVal.oninput = () => { paintExpiryPreview(); document.querySelectorAll('#cm-presets .chip').forEach(c => c.classList.remove('active')); };
+  cmUnit.onchange = () => { paintExpiryPreview(); document.querySelectorAll('#cm-presets .chip').forEach(c => c.classList.remove('active')); };
+  cmUser.oninput = paintUsernameHint;
+  document.querySelectorAll('#cm-presets .chip').forEach(chip => chip.onclick = () => {
+    const [v, unit] = chip.dataset.preset.split(':');
+    cmVal.value = v; cmUnit.value = unit;
+    document.querySelectorAll('#cm-presets .chip').forEach(c => c.classList.toggle('active', c === chip));
+    paintExpiryPreview();
+  });
+  document.getElementById('cm-pw-toggle').onclick = (e) => {
+    const show = cmPw.type === 'password';
+    cmPw.type = show ? 'text' : 'password';
+    e.currentTarget.innerHTML = icon(show ? 'eye-off' : 'eye', 'ic sm');
+    cmPw.focus();
+  };
+  document.getElementById('cm-pw-gen').onclick = () => {
+    const chars = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789';
+    const buf = new Uint32Array(12);
+    crypto.getRandomValues(buf);
+    cmPw.value = [...buf].map(n => chars[n % chars.length]).join('');
+    cmPw.type = 'text';
+    document.getElementById('cm-pw-toggle').innerHTML = icon('eye-off', 'ic sm');
+    toast('Password acak dibuat. Catat dan kirim ke member ya.');
+  };
+  paintExpiryPreview();
+  const cmTick = setInterval(() => {
+    if (!document.getElementById('cm-expiry-title')) { clearInterval(cmTick); return; }
+    paintExpiryPreview();
+  }, 30000);
+
   document.getElementById('create-member-form').onsubmit = async e => {
     e.preventDefault();
     const err = document.getElementById('create-error');
+    const btn = document.getElementById('cm-submit');
     err.classList.remove('show');
+    const fail = msg => { err.textContent = msg; err.classList.add('show'); toast(msg, true); };
+    const username = cmUser.value.trim();
+    if (!/^[A-Za-z0-9_.-]{3,32}$/.test(username)) return fail('Username belum valid: 3-32 karakter huruf/angka/titik/strip/underscore.');
+    if (username.toLowerCase() === 'wilykun') return fail('Username itu dipakai admin.');
+    if (adminData.members.some(m => m.username.toLowerCase() === username.toLowerCase()))
+      return fail('Username "' + username + '" sudah dipakai member lain.');
+    if (cmPw.value.length < 4) return fail('Password terlalu pendek, minimal 4 karakter.');
+    if (!cmDurationMs()) return fail('Durasi tidak valid. Isi angka lebih dari 0 dan pilih satuannya.');
+    btn.disabled = true;
     try {
-      await api('/api/admin/members', { method: 'POST', body: {
-        username: document.getElementById('cm-username').value,
-        password: document.getElementById('cm-password').value,
-        durationValue: document.getElementById('cm-value').value,
-        durationUnit: document.getElementById('cm-unit').value,
+      const data = await api('/api/admin/members', { method: 'POST', body: {
+        username,
+        password: cmPw.value,
+        durationValue: cmVal.value,
+        durationUnit: cmUnit.value,
+        note: document.getElementById('cm-note').value,
       }});
-      toast('Member berhasil dibuat.');
+      toast('Member ' + data.member.username + ' dibuat, berakhir ' + fmtDate(data.member.expiresAt) + '.');
       e.target.reset();
-      document.getElementById('cm-value').value = 30;
+      cmVal.value = 30; cmUnit.value = 'hari';
+      document.querySelectorAll('#cm-presets .chip').forEach(c =>
+        c.classList.toggle('active', c.dataset.preset === '30:hari'));
+      cmPw.type = 'password';
+      paintExpiryPreview(); paintUsernameHint();
       refreshAdmin();
-    } catch (ex) { err.textContent = ex.message; err.classList.add('show'); }
+    } catch (ex) { fail(ex.message); }
+    btn.disabled = false;
   };
 
   const refreshAdmin = async () => {
