@@ -106,7 +106,7 @@ async function pairBot({ username, number, expiresAt, settings, method }) {
     return
   }
   if (b && b.number === number && jadibotMap.has(number)) {
-    setStatus(b, 'terhubung', { pairingCode: null, qrDataUrl: null, expiresAt })
+    botLog(b, '[OK] terhubung! Bot jalan memakai nomor ini.', 'ok'); setStatus(b, 'terhubung', { pairingCode: null, qrDataUrl: null, expiresAt })
     return
   }
   // Ganti nomor/metode: stop sesi lama dulu supaya tidak dobel.
@@ -121,7 +121,16 @@ async function pairBot({ username, number, expiresAt, settings, method }) {
   }
   bots.set(username, b)
   botLog(b, `$ botmd pair --${method === 'qr' ? 'qr' : 'code'} +${number}`, 'cmd')
-  botLog(b, '[..] menghubungi WhatsApp, membuat sesi jadibot…')
+  // Log bertahap ±3 detik mengikuti proses asli; baris sukses hanya
+  // dari kejadian worker/jadibot yang benar-benar terjadi.
+  const stage = (ms, text) => setTimeout(() => {
+    if (bots.get(username) === b && b.status === 'menunggu-pairing' && !b.pairingCode && !b.qrDataUrl)
+      botLog(b, text)
+  }, ms)
+  stage(700, '[..] inisialisasi panel pairing…')
+  stage(1500, '[..] menghubungi WhatsApp…')
+  stage(2300, '[..] membuat sesi jadibot…')
+  stage(3100, method === 'qr' ? '[..] meminta QR Code dari WhatsApp…' : '[..] meminta kode pairing dari WhatsApp…')
 
   const durationMs = expiresAt ? Math.max(1000, expiresAt - Date.now()) : 'permanent'
   const sendReply = makeSendReply(b)
@@ -150,11 +159,29 @@ async function pairBot({ username, number, expiresAt, settings, method }) {
     botLog(b, `[OK] QR ke-${b.qrCount} siap, menunggu di-scan…`, 'ok')
     return null
   }
-  try {
+  const startPairing = async () => {
     if (method === 'qr') {
       await startJadibotQR(number, sendReply, sendImage, '', durationMs, null, null, number)
     } else {
       await startJadibot(number, sendReply, '', null, sendPairingMsg, durationMs, null, null, number, null)
+    }
+  }
+  try {
+    await startPairing()
+    // QR kadang tidak keluar sesudah sesi pairing sebelumnya (socket lama
+    // WhatsApp belum bersih): kalau 20 detik QR belum tampil, tutup socket
+    // QR itu dan mulai ulang sekali, log-nya jujur di web.
+    if (method === 'qr') {
+      setTimeout(async () => {
+        if (bots.get(username) !== b || b.status !== 'menunggu-pairing' || b.qrDataUrl) return
+        botLog(b, '[..] QR belum keluar, membuka ulang koneksi WhatsApp…')
+        try { await stopJadibot(number, async () => null) } catch {}
+        await new Promise(r => setTimeout(r, 2000))
+        if (bots.get(username) !== b || b.status !== 'menunggu-pairing') return
+        try { await startPairing() } catch (e) {
+          botLog(b, '[!!] QR gagal dimulai ulang: ' + (e?.message || e), 'err')
+        }
+      }, 20000)
     }
     const sock = startingSocketMap.get(number)
     if (sock) {

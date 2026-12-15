@@ -436,3 +436,51 @@ body.no-topbar .app{padding-top:26px}
 table.members tbody tr{transition:background .15s}
 table.members tbody tr:hover{background:rgba(148,184,255,.035)}
 @media (max-width:760px){.m-bot{align-items:flex-end;text-align:right}}
+
+/* persen peluang benar: merah rendah, kuning tengah, hijau 100 */
+.le-badge.low{background:linear-gradient(135deg,#f87171,#ef4444);color:#fff}
+.le-badge.mid{background:linear-gradient(135deg,#facc15,#f59e0b);color:#1a1000}
+.le-badge.ok{background:var(--grad);color:#04140a}
+.le-bar span.low{background:linear-gradient(90deg,#ef4444,#f87171)}
+.le-bar span.mid{background:linear-gradient(90deg,#f59e0b,#facc15)}
+.le-bar span.ok{background:var(--grad)}
+/* daftar member: teks pas, tidak kebesaran */
+table.members{font-size:13px}
+table.members td{padding:11px 9px}
+table.members .m-name{font-size:13.5px}
+table.members .m-sub{font-size:11.5px}
+table.members .badge{font-size:11px;padding:3px 9px}
+.m-runtime{font-weight:800;font-variant-numeric:tabular-nums}
+.member-stats{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.badge.habis{background:rgba(248,113,113,.16);color:#fca5a5;border:1px solid rgba(248,113,113,.55)}
+
+/* Daftar Member: kolom lega, header sejajar isi */
+table.members{table-layout:fixed}
+table.members th:nth-child(1){width:21%}
+table.members th:nth-child(2){width:11%}
+table.members th:nth-child(3){width:17%}
+table.members th:nth-child(4){width:14%}
+table.members th:nth-child(5){width:16%}
+table.members th:nth-child(6){width:21%}
+table.members th{padding:12px 14px}
+table.members td{padding:13px 14px;vertical-align:middle;overflow-wrap:break-word}
+table.members .m-actions{display:flex;flex-wrap:wrap;gap:6px}
+table.members .icon-btn{font-size:12px;padding:7px 10px}
+.icon-btn.ok{border-color:rgba(34,197,94,.5);color:var(--green2)}
+@media(max-width:640px){
+  table.members td{padding:6px 0}
+  table.members .m-actions{width:100%}
+  table.members .icon-btn{flex:1 1 auto;justify-content:center}
+}
+/* tombol kembali ke atas */
+#to-top{position:fixed;right:18px;bottom:22px;width:46px;height:46px;border-radius:50%;
+  border:1px solid var(--line);background:rgba(10,18,34,.92);color:var(--green2);cursor:pointer;
+  display:grid;place-items:center;opacity:0;pointer-events:none;transform:translateY(8px);
+  transition:opacity .2s,transform .2s;z-index:60;box-shadow:0 10px 26px rgba(0,0,0,.35)}
+#to-top svg{width:20px;height:20px}
+#to-top.show{opacity:1;pointer-events:auto;transform:none}
+@media(max-width:640px){#to-top{right:14px;bottom:calc(84px + env(safe-area-inset-bottom,0px))}}
+.admin-grid{grid-template-columns:minmax(0,4fr) minmax(0,8fr)}
+table.members .badge{white-space:nowrap}
+table.members .m-sub{white-space:normal}
+@media(max-width:980px){.admin-grid{grid-template-columns:1fr}}

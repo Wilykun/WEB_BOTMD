@@ -120,6 +120,17 @@ function saveStore(store) {
   writeJsonAtomic(REQUESTS_FILE, store.requests);
 }
 const store = loadStore();
+// Aturan durasi baru (Wily): durasi hanya berkurang saat bot benar-benar
+// jalan/terhubung; bot mati = pause. Sisa durasi member lama (dari
+// expiresAt) jadi sisa awal akumulasi, tidak hilang.
+for (const m of store.members) {
+  if (m.remainingMs == null) m.remainingMs = Math.max(0, (m.expiresAt || Date.now()) - Date.now());
+  if (m.runtimeTotalMs == null) m.runtimeTotalMs = 0;
+  if (!m.runtimeState) m.runtimeState = 'pause';
+  if (m.lastRunStartedAt === undefined) m.lastRunStartedAt = null;
+  if (m.lastStoppedAt === undefined) m.lastStoppedAt = null;
+}
+saveStore(store);
 if (!store.admin.botNumber) store.admin.botNumber = null;
 
 // ---------- bot worker (jadibot ReadSwEsm_V1) ----------
@@ -167,8 +178,8 @@ function restoreList() {
   const list = [];
   if (store.admin.botNumber) list.push({ username: store.admin.username, number: store.admin.botNumber, expiresAt: null, settings: loadBotSettings({ username: store.admin.username, role: 'admin' }) });
   for (const m of store.members) {
-    if (m.botNumber && !m.disabled && m.expiresAt > Date.now()) {
-      list.push({ username: m.username, number: m.botNumber, expiresAt: m.expiresAt, settings: loadBotSettings({ username: m.username, role: 'member' }) });
+    if (m.botNumber && !m.disabled && (m.remainingMs || 0) > 0) {
+      list.push({ username: m.username, number: m.botNumber, expiresAt: Date.now() + m.remainingMs, settings: loadBotSettings({ username: m.username, role: 'member' }) });
     }
   }
   return list;
@@ -251,19 +262,38 @@ function publicBot(username, savedNumber, expiresAt) {
 function ownBot(u) {
   if (u.role === 'admin') return publicBot(store.admin.username, store.admin.botNumber, null);
   const m = findMember(u.username);
-  return publicBot(u.username, m?.botNumber, m?.expiresAt);
+  return publicBot(u.username, m?.botNumber, botStates.get(u.username)?.status === 'terhubung' ? Date.now() + Math.max(0, m?.remainingMs || 0) : null);
 }
-// Durasi member habis/dinonaktifkan → masa run bot ikut berhenti.
+// Akuntansi runtime: sisa durasi member HANYA berkurang saat bot-nya
+// benar-benar terhubung; bot mati/pause = sisa tetap. Tersimpan di file
+// akun member masing-masing (AKSES_WEB/member/<username>.json).
+let lastRuntimeTick = Date.now();
 setInterval(() => {
   const now = Date.now();
+  const elapsed = now - lastRuntimeTick;
+  lastRuntimeTick = now;
+  let dirty = false;
   for (const m of store.members) {
-    if (!m.botNumber) continue;
-    const b = botStates.get(m.username);
-    if (!b || b.status === 'kedaluwarsa' || b.status === 'berhenti' || b.status === 'belum') continue;
-    if (m.disabled) botSend({ cmd: 'stop', username: m.username });
-    else if (m.expiresAt <= now) botSend({ cmd: 'set-expiry', username: m.username, expiresAt: m.expiresAt });
+    const running = botStates.get(m.username)?.status === 'terhubung' && !m.disabled;
+    if (running && (m.remainingMs || 0) > 0) {
+      if (m.runtimeState !== 'jalan') { m.runtimeState = 'jalan'; m.lastRunStartedAt = now; }
+      const used = Math.min(elapsed, m.remainingMs);
+      m.remainingMs -= used;
+      m.runtimeTotalMs = (m.runtimeTotalMs || 0) + used;
+      m.expiresAt = now + m.remainingMs;
+      dirty = true;
+      if (m.remainingMs <= 0) {
+        m.remainingMs = 0; m.runtimeState = 'pause'; m.lastStoppedAt = now;
+        botSend({ cmd: 'stop', username: m.username });
+      }
+    } else if (m.runtimeState === 'jalan') {
+      m.runtimeState = 'pause'; m.lastStoppedAt = now; dirty = true;
+    }
+    if (m.disabled && botStates.get(m.username)?.status === 'terhubung')
+      botSend({ cmd: 'stop', username: m.username });
   }
-}, 15000);
+  if (dirty) saveStore(store);
+}, 1000);
 
 // ---------- sesi login PERSISTEN (bertahan restart/update panel) ----------
 // Token cookie tidak disimpan mentah: yang di disk hanya hash SHA-256-nya,
@@ -321,7 +351,7 @@ function findMember(username) {
 }
 function memberStatus(m, now = Date.now()) {
   if (m.disabled) return 'nonaktif';
-  if (m.expiresAt <= now) return 'kedaluwarsa';
+  if ((m.remainingMs ?? Math.max(0, m.expiresAt - now)) <= 0) return 'kedaluwarsa';
   return 'aktif';
 }
 
@@ -380,33 +410,33 @@ function evaluateLogin(username, password, wantRole, now = Date.now()) {
   };
   const out = (code, error, label, percent, ready = false) =>
     ({ code, error, quip: quipFor(code), prediction: { label, percent }, ready });
-  if (!wantRole) return out('TAB_WAJIB', 'Pilih tab MEMBER atau ADMIN dulu ya.', 'tab belum dipilih', 10);
-  if (!username) return out('KOSONG', 'Username-nya masih kosong.', 'isi username dulu', 0);
+  if (!wantRole) return out('TAB_WAJIB', 'Pilih tab MEMBER atau ADMIN dulu ya.', 'peluang benar', 10);
+  if (!username) return out('KOSONG', 'Username-nya masih kosong.', 'peluang benar', 0);
   const isAdminName = username.toLowerCase() === store.admin.username.toLowerCase();
   const member = findMember(username);
   if (wantRole === 'admin' && !isAdminName && member)
-    return out('SALAH_TAB', 'Eh, ini akun member, kok masuknya lewat tab Admin? Member masuknya lewat tab MEMBER ya.', 'salah tab — pindah ke MEMBER', 20);
+    return out('SALAH_TAB', 'Eh, ini akun member, kok masuknya lewat tab Admin? Member masuknya lewat tab MEMBER ya.', 'peluang benar — pindah ke MEMBER', 15);
   if (wantRole === 'member' && isAdminName)
-    return out('SALAH_TAB', 'Eh, admin kok nyasar ke member? Admin masuknya lewat tab ADMIN ya.', 'salah tab — pindah ke ADMIN', 20);
+    return out('SALAH_TAB', 'Eh, admin kok nyasar ke member? Admin masuknya lewat tab ADMIN ya.', 'peluang benar — pindah ke ADMIN', 15);
   if (!isAdminName && !member)
-    return out('BELUM_TERDAFTAR', 'Username "' + username + '" belum terdaftar. Cek lagi ejaannya, atau minta akses ke owner.', 'username belum terdaftar / salah ketik', 5);
+    return out('BELUM_TERDAFTAR', 'Username "' + username + '" belum terdaftar. Cek lagi ejaannya, atau minta akses ke owner.', 'peluang benar', 5);
   if (!password)
-    return out('SANDI_KOSONG', 'Username benar. Tinggal isi password-nya.', 'username benar — password belum diisi', 50);
+    return out('SANDI_KOSONG', 'Username benar. Tinggal isi password-nya.', 'peluang benar', 40);
   const hash = isAdminName ? store.admin.passwordHash : member.passwordHash;
   if (!verifyPassword(password, hash)) {
-    const pct = Math.min(90, 50 + password.length * 5);
+    const pct = 45; // username+tab benar, password belum cocok: tetap rendah
     return out('SANDI_SALAH',
       isAdminName ? 'Username admin benar, tapi password-nya belum cocok.'
         : 'Username benar, tapi password belum cocok untuk akun "' + member.username + '".',
-      'password belum cocok — teruskan mengetik', pct);
+      'peluang benar', pct);
   }
   if (!isAdminName) {
     const st = memberStatus(member, now);
-    if (st === 'nonaktif') return out('NONAKTIF', 'Akun kamu sedang dinonaktifkan admin. Hubungi owner untuk mengaktifkan lagi.', 'akun dinonaktifkan admin', 60);
-    if (st === 'kedaluwarsa') return out('KEDALUWARSA', 'Durasi akun kamu sudah habis. Minta perpanjangan durasi ke owner.', 'durasi akun habis', 60);
+    if (st === 'nonaktif') return out('NONAKTIF', 'Akun kamu sedang dinonaktifkan admin. Hubungi owner untuk mengaktifkan lagi.', 'peluang benar', 30);
+    if (st === 'kedaluwarsa') return out('KEDALUWARSA', 'Durasi akun kamu sudah habis. Minta perpanjangan durasi ke owner.', 'peluang benar', 30);
   }
   return { code: 'SIAP', error: 'Semua benar. Tekan Masuk Sekarang untuk masuk.',
-    quip: 'Nah, ini baru jodoh.', prediction: { label: 'siap masuk', percent: 100 }, ready: true };
+    quip: 'Nah, ini baru jodoh.', prediction: { label: 'peluang benar — siap masuk', percent: 100 }, ready: true };
 }
 
 function currentUser(req) {
@@ -417,7 +447,7 @@ function currentUser(req) {
   if (s.role === 'admin') return { username: store.admin.username, role: 'admin' };
   const m = findMember(s.username);
   if (!m || memberStatus(m) !== 'aktif') { deleteSession(token); return null; }
-  return { username: m.username, role: 'member', expiresAt: m.expiresAt, createdAt: m.createdAt };
+  return { username: m.username, role: 'member', createdAt: m.createdAt, remainingMs: Math.max(0, m.remainingMs || 0), runtimeTotalMs: m.runtimeTotalMs || 0, runtimeState: botStates.get(m.username)?.status === 'terhubung' ? 'jalan' : 'pause', expiresAt: botStates.get(m.username)?.status === 'terhubung' ? Date.now() + Math.max(0, m.remainingMs || 0) : null };
 }
 
 // ---------- http helpers ----------
@@ -454,13 +484,17 @@ function publicMember(m, now = Date.now()) {
   return {
     username: m.username,
     createdAt: m.createdAt,
-    expiresAt: m.expiresAt,
+    expiresAt: botStates.get(m.username)?.status === 'terhubung' ? now + Math.max(0, m.remainingMs || 0) : null,
     disabled: !!m.disabled,
     status: memberStatus(m, now),
-    remainingMs: Math.max(0, m.expiresAt - now),
+    remainingMs: Math.max(0, m.remainingMs || 0),
+    runtimeTotalMs: m.runtimeTotalMs || 0,
+    runtimeState: botStates.get(m.username)?.status === 'terhubung' ? 'jalan' : 'pause',
+    lastRunStartedAt: m.lastRunStartedAt || null,
+    lastStoppedAt: m.lastStoppedAt || null,
     botNumber: m.botNumber || null,
     note: m.note || '',
-    botStatus: botStates.get(m.username)?.status || (m.botNumber ? 'terputus' : 'belum'),
+    botStatus: (m.remainingMs || 0) <= 0 ? 'habis' : (botStates.get(m.username)?.status || (m.botNumber ? 'terputus' : 'belum')),
     botStoppedAt: m.botStoppedAt || null,
     botStoppedBy: m.botStoppedBy || null,
   };
@@ -566,7 +600,7 @@ async function handleApi(req, res, url) {
     if (st === 'nonaktif') return loginError(res, 403, 'NONAKTIF', 'Akun kamu sedang dinonaktifkan admin. Hubungi owner untuk mengaktifkan lagi.', 'akun dinonaktifkan admin', 100);
     if (st === 'kedaluwarsa') return loginError(res, 403, 'KEDALUWARSA', 'Durasi akun kamu sudah habis. Minta perpanjangan durasi ke owner.', 'durasi akun habis', 100);
     const token = newSession(m.username, 'member');
-    return sendJson(res, 200, { username: m.username, role: 'member', expiresAt: m.expiresAt, createdAt: m.createdAt, serverTime: now },
+    return sendJson(res, 200, { username: m.username, role: 'member', remainingMs: Math.max(0, m.remainingMs || 0), runtimeTotalMs: m.runtimeTotalMs || 0, runtimeState: 'pause', expiresAt: null, createdAt: m.createdAt, serverTime: now },
       { 'set-cookie': `botmd_session=${token}; HttpOnly; Path=/; SameSite=Lax; Max-Age=${SESSION_TTL_MS / 1000}` });
   }
 
@@ -608,7 +642,7 @@ async function handleApi(req, res, url) {
     if (!number) return sendJson(res, 400, { error: 'Nomor WhatsApp tidak valid. Masukkan nomor lengkap dengan kode negara, contoh 62812xxxxxxx.' });
     const owner = botOwnerOf(number, u.username);
     if (owner) return sendJson(res, 409, { error: 'Nomor itu sudah dipakai akun lain di panel ini.' });
-    const expiresAt = u.role === 'admin' ? null : findMember(u.username)?.expiresAt;
+    const expiresAt = u.role === 'admin' ? null : Date.now() + Math.max(0, findMember(u.username)?.remainingMs || 0);
     if (u.role !== 'admin' && (!expiresAt || expiresAt <= now)) {
       return sendJson(res, 403, { error: 'Durasi akun kamu sudah habis. Minta perpanjangan ke owner.' });
     }
@@ -677,7 +711,7 @@ async function handleApi(req, res, url) {
         bot: ownBot(u),
         bots: [
           publicBot(store.admin.username, store.admin.botNumber, null),
-          ...store.members.map(m => publicBot(m.username, m.botNumber, m.expiresAt)),
+          ...store.members.map(m => publicBot(m.username, m.botNumber, botStates.get(m.username)?.status === 'terhubung' ? now + Math.max(0, m.remainingMs || 0) : null)),
         ],
         members: store.members.map(m => publicMember(m, now)),
         requests: store.requests.slice().sort((a, b) => b.createdAt - a.createdAt),
@@ -694,7 +728,7 @@ async function handleApi(req, res, url) {
       if (findMember(username)) return sendJson(res, 409, { error: 'Username sudah dipakai member lain.' });
       if (password.length < 4) return sendJson(res, 400, { error: 'Password minimal 4 karakter.' });
       if (!ms) return sendJson(res, 400, { error: 'Durasi tidak valid.' });
-      const m = { username, passwordHash: hashPassword(password), createdAt: now, expiresAt: now + ms, disabled: false, botNumber: null, note: clean(b.note, 300) };
+      const m = { username, passwordHash: hashPassword(password), createdAt: now, expiresAt: now + ms, remainingMs: ms, runtimeTotalMs: 0, runtimeState: 'pause', lastRunStartedAt: null, lastStoppedAt: null, disabled: false, botNumber: null, note: clean(b.note, 300) };
       store.members.push(m); saveStore(store);
       return sendJson(res, 201, { member: publicMember(m, now) });
     }
@@ -729,16 +763,17 @@ async function handleApi(req, res, url) {
       if (!m) return sendJson(res, 404, { error: 'Member tidak ditemukan.' });
       const b = await readBody(req);
       if (b.durationValue != null || b.durationUnit != null) {
-        const ms = durationMs(b.durationValue, b.durationUnit);
-        if (!ms) return sendJson(res, 400, { error: 'Durasi tidak valid.' });
-        if (b.mode === 'tambah') m.expiresAt = Math.max(now, m.expiresAt) + ms;
-        else m.expiresAt = now + ms; // mode 'atur': durasi baru dihitung dari sekarang
+        const ms = Number(b.durationValue) === 0 ? 0 : durationMs(b.durationValue, b.durationUnit);
+        if (ms == null) return sendJson(res, 400, { error: 'Durasi tidak valid.' });
+        if (b.mode === 'tambah') m.remainingMs = Math.max(0, m.remainingMs || 0) + ms;
+        else m.remainingMs = ms; // mode 'atur': sisa durasi diatur ulang
+        m.expiresAt = now + m.remainingMs;
       }
       if (typeof b.disabled === 'boolean') m.disabled = b.disabled;
       // Masa run bot mengikuti durasi panel secara realtime.
       if (m.botNumber) {
         if (m.disabled) botSend({ cmd: 'stop', username: m.username });
-        else botSend({ cmd: 'set-expiry', username: m.username, expiresAt: m.expiresAt });
+        else botSend({ cmd: 'set-expiry', username: m.username, expiresAt: now + Math.max(0, m.remainingMs || 0) });
       }
       if (b.password) {
         if (String(b.password).length < 4) return sendJson(res, 400, { error: 'Password minimal 4 karakter.' });
@@ -771,7 +806,7 @@ async function handleApi(req, res, url) {
           return sendJson(res, 409, { error: 'Username sudah dipakai.' });
         if (password.length < 4) return sendJson(res, 400, { error: 'Password minimal 4 karakter.' });
         if (!ms) return sendJson(res, 400, { error: 'Durasi tidak valid.' });
-        const m = { username, passwordHash: hashPassword(password), createdAt: now, expiresAt: now + ms, disabled: false };
+        const m = { username, passwordHash: hashPassword(password), createdAt: now, expiresAt: now + ms, remainingMs: ms, runtimeTotalMs: 0, runtimeState: 'pause', lastRunStartedAt: null, lastStoppedAt: null, disabled: false };
         store.members.push(m);
         r.status = 'disetujui'; r.memberUsername = username;
         saveStore(store);

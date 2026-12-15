@@ -245,9 +245,9 @@ function renderLanding() {
       <div class="le-head">${icon(d.ready ? 'check' : 'spark', 'ic sm')}<b>${esc(d.quip || 'Ups, ada yang meleset.')}</b></div>
       <p>${esc(d.error || '')}</p>
       ${d.prediction ? `<div class="le-pred">
-        <span>Prediksi: ${esc(d.prediction.label)}</span>
-        <span class="le-badge">${pct}%</span></div>
-        <div class="le-bar"><span style="width:${pct}%"></span></div>` : ''}`;
+        <span>${esc(d.prediction.label)}</span>
+        <span class="le-badge ${pct>=100?'ok':pct>=50?'mid':'low'}">${pct}%</span></div>
+        <div class="le-bar"><span class="${pct>=100?'ok':pct>=50?'mid':'low'}" style="width:${pct}%"></span></div>` : ''}`;
     err.classList.add('show');
   };
   // Prediksi persen realtime saat mengetik: debounce 450ms, hasil basi
@@ -346,6 +346,7 @@ const BOT_STATUS_LABEL = {
   'kedaluwarsa': 'Kedaluwarsa',
   'berhenti': 'Berhenti',
   'gagal': 'Gagal',
+  'habis': 'Bot Habis',
 };
 const botBadge = st => `<span class="badge ${esc(st)}"><span class="dot"></span>${esc(BOT_STATUS_LABEL[st] || st)}</span>`;
 
@@ -564,6 +565,7 @@ function paintBotCard(elId, bot, isAdmin, force = false) {
     stop.disabled = true;
     try {
       await api('/api/bot/stop', { method: 'POST' });
+      pairStep = 1; pairNumberDraft = '';
       botCardSig = '';
       const data = await api('/api/bot');
       paintBotCard(elId, data.bot, isAdmin);
@@ -668,6 +670,11 @@ function renderMember() {
       <p class="s-note" id="bot-note"></p>
     </article>
     <article class="card stat">
+      <div class="s-label">${icon('gauge', 'ic sm')}Runtime Bot</div>
+      <div class="s-value" id="member-runtime">—</div>
+      <p class="s-note" id="member-runtime-note">Total bot sudah jalan.</p>
+    </article>
+    <article class="card stat">
       <div class="s-label">${icon('spark', 'ic sm')}Total Fitur</div>
       <div class="s-value" id="member-fitur">–</div>
       <p class="s-note">Fitur plugin bot yang terdaftar.</p>
@@ -675,30 +682,46 @@ function renderMember() {
   </section>
   <section class="card bot-card" id="member-bot-card"></section>
   <section class="card panel bot-settings" id="member-bot-settings"></section>`;
+  let lastPollAt = Date.now();
   const update = () => {
-    const remain = me.expiresAt - serverNow();
     const cd = document.getElementById('member-countdown');
     if (!cd) return;
-    cd.textContent = fmtRemaining(remain);
-    document.getElementById('member-expires').textContent = 'Berakhir ' + fmtDate(me.expiresAt);
-    if (remain <= 0) {
+    // Durasi hanya berkurang saat bot jalan; bot mati = pause.
+    if (me.runtimeState === 'jalan' && me.remainingMs > 0) {
+      const el = Date.now() - lastPollAt;
+      me.remainingMs = Math.max(0, me.remainingMs - el);
+      me.runtimeTotalMs = (me.runtimeTotalMs || 0) + el;
+    }
+    lastPollAt = Date.now();
+    cd.textContent = fmtRemaining(me.remainingMs || 0);
+    document.getElementById('member-expires').textContent = me.runtimeState === 'jalan'
+      ? 'Bot jalan — durasi berkurang realtime.'
+      : 'Pause — bot mati, durasi tidak berkurang.';
+    const rt = document.getElementById('member-runtime');
+    if (rt) rt.textContent = fmtRemaining(me.runtimeTotalMs || 0) === 'Habis' ? '0 dtk' : fmtRemaining(me.runtimeTotalMs || 0);
+    const rn = document.getElementById('member-runtime-note');
+    if (rn) rn.textContent = me.runtimeState === 'jalan' ? 'Bot sedang jalan.' : 'Bot pause, runtime berhenti.';
+    if ((me.remainingMs || 0) <= 0) {
       document.getElementById('member-status').textContent = 'Kedaluwarsa';
-      toast('Durasi akun kamu sudah habis.', true);
-      logout();
     }
   };
   const poll = async () => {
     try {
       const data = await api('/api/me');
-      me.expiresAt = data.expiresAt;
+      me.expiresAt = data.expiresAt; me.remainingMs = data.remainingMs;
+      me.runtimeTotalMs = data.runtimeTotalMs; me.runtimeState = data.runtimeState;
+      lastPollAt = Date.now();
       const mf = document.getElementById('member-fitur');
       if (mf && data.totalFitur != null) mf.textContent = data.totalFitur;
       const bs = document.getElementById('bot-status');
       if (bs && data.bot) {
         bs.textContent = BOT_STATUS_LABEL[data.bot.status] || data.bot.status;
-        document.getElementById('bot-note').textContent = data.bot.number
-          ? 'Nomor bot: +' + data.bot.number
-          : 'Pairing nomor kamu dari kartu di bawah ini.';
+        document.getElementById('bot-note').textContent = (me.remainingMs || 0) <= 0
+          ? 'Bot Habis — durasi kamu habis, minta perpanjangan ke owner.'
+          : data.bot.number
+            ? 'Nomor bot: +' + data.bot.number
+            : 'Pairing nomor kamu dari kartu di bawah ini.';
+        if ((me.remainingMs || 0) <= 0) bs.textContent = 'Bot Habis';
         paintBotCard('member-bot-card', data.bot, false);
       }
       update();
@@ -743,7 +766,7 @@ function renderAdmin() {
     <div>
       <form class="card panel" id="create-member-form" novalidate>
         <h2>${icon('plus')}Buat Akun Member</h2>
-        <p class="sub">Member langsung bisa login di tab MEMBER dan pairing bot dari dashboard-nya. Durasinya jalan sejak akun dibuat.</p>
+        <p class="sub">Member langsung bisa login di tab MEMBER dan pairing bot dari dashboard-nya. Durasi hanya berkurang saat bot member jalan; bot mati = pause.</p>
         <div class="form-error" id="create-error"></div>
         <div class="field"><label for="cm-username">Username member</label>
           <input id="cm-username" placeholder="Contoh: budi01" required maxlength="32" autocomplete="off">
@@ -769,7 +792,7 @@ function renderAdmin() {
         ${durationFields('cm')}
         <div class="expiry-preview">${icon('calendar')}
           <div><b id="cm-expiry-title">Berakhir —</b>
-          <p id="cm-expiry-note">Pratinjau kedaluwarsa terhitung dari sekarang, realtime.</p></div>
+          <p id="cm-expiry-note">Sisa durasi ini pause sampai bot member jalan.</p></div>
         </div>
         <div class="field"><label for="cm-note">${icon('note', 'ic sm')} Catatan untuk member (boleh kosong)</label>
           <textarea id="cm-note" placeholder="Misal: paket 30 hari, bayar via DANA" maxlength="300"></textarea></div>
@@ -884,7 +907,7 @@ function renderAdmin() {
         durationUnit: cmUnit.value,
         note: document.getElementById('cm-note').value,
       }});
-      toast('Member ' + data.member.username + ' dibuat, berakhir ' + fmtDate(data.member.expiresAt) + '.');
+      toast('Member ' + data.member.username + ' dibuat, sisa durasi ' + fmtRemaining(data.member.remainingMs || 0) + ' (pause sampai bot jalan).');
       e.target.reset();
       cmVal.value = 30; cmUnit.value = 'hari';
       document.querySelectorAll('#cm-presets .chip').forEach(c =>
@@ -913,10 +936,12 @@ function paintAdmin() {
   const stats = document.getElementById('admin-stats');
   if (!stats) return;
   const sig = JSON.stringify([
-    adminData.members.map(m => [m.username, m.status, m.expiresAt, m.disabled, m.botNumber, m.botStatus]),
+    adminData.members.map(m => [m.username, m.status, Math.floor((m.remainingMs||0)/1000), Math.floor((m.runtimeTotalMs||0)/1000), m.runtimeState, m.disabled, m.botNumber, m.botStatus]),
     adminData.requests.map(r => [r.id, r.status, r.memberUsername]),
     (adminData.bots || []).map(b => [b.username, b.number, b.status]),
-    adminData.bot?.status, adminData.bot?.pairingCode, approveOpenId, adminData.totalFitur,
+    adminData.bot?.status, adminData.bot?.pairingCode, adminData.bot?.method,
+    (adminData.bot?.qrDataUrl || '').length, (adminData.bot?.log || []).length,
+    approveOpenId, adminData.totalFitur,
   ]);
   if (sig === adminPaintSig) return; // data sama: DOM tidak disentuh, scroll tetap ringan
   adminPaintSig = sig;
@@ -952,22 +977,25 @@ function paintAdmin() {
     wrap.innerHTML = `<div class="empty">${icon('users')}<p>Belum ada member.<br>Buat akun pertama dari form di sebelah.</p></div>`;
   } else {
     wrap.innerHTML = `<table class="members"><thead><tr>
-      <th>Member</th><th>Status</th><th>Bot</th><th>Sisa Durasi</th><th>Berakhir</th><th>Aksi</th></tr></thead>
+      <th>Member</th><th>Akun</th><th>Bot</th><th>Runtime Bot</th><th>Sisa Durasi</th><th>Aksi</th></tr></thead>
       <tbody>${adminData.members.map(m => `
       <tr>
         <td class="cell-name"><div><div class="m-name">${esc(m.username)}</div>
           <div class="m-sub">Dibuat ${fmtDate(m.createdAt)}</div></div></td>
-        <td data-label="Status">${statusBadge(m.status)}</td>
+        <td data-label="Akun">${statusBadge(m.status)}</td>
         <td data-label="Bot"><div class="m-bot">${botBadge(m.botStatus || 'belum')}
           <div class="m-sub">${m.botNumber ? '+' + esc(m.botNumber) : 'Belum ada nomor bot'}${m.botStoppedAt ? '<br>Berhenti ' + fmtDate(m.botStoppedAt) : ''}</div></div></td>
-        <td data-label="Sisa durasi"><span class="m-remain" data-remain="${m.expiresAt}">${fmtRemaining(m.expiresAt - serverNow())}</span></td>
-        <td data-label="Berakhir">${fmtDate(m.expiresAt)}</td>
+        <td data-label="Runtime bot"><span class="m-runtime">${fmtRemaining(m.runtimeTotalMs || 0) === 'Habis' ? '0 dtk' : fmtRemaining(m.runtimeTotalMs || 0)}</span>
+          <div class="m-sub">${m.runtimeState === 'jalan' ? 'Sedang jalan' : 'Pause'}</div></td>
+        <td data-label="Sisa durasi"><span class="m-remain">${fmtRemaining(m.remainingMs || 0)}</span>
+          <div class="m-sub">${m.runtimeState === 'jalan' ? 'Berkurang realtime' : 'Pause, tidak berkurang'}</div></td>
         <td class="cell-actions"><div class="m-actions">
           <button class="icon-btn" data-edit="${esc(m.username)}">${icon('clock', 'ic sm')}Durasi</button>
           <button class="icon-btn" data-toggle="${esc(m.username)}" data-disabled="${m.disabled ? '0' : '1'}">
             ${icon(m.disabled ? 'play' : 'pause', 'ic sm')}${m.disabled ? 'Aktifkan' : 'Nonaktifkan'}</button>
+          ${(m.remainingMs || 0) <= 0 ? `<button class="icon-btn ok" data-extend="${esc(m.username)}">${icon('plus', 'ic sm')}Perpanjang</button>` : ''}
           <button class="icon-btn stop" data-stop-bot="${esc(m.username)}"
-            ${(m.botStatus === 'terhubung' || m.botStatus === 'menunggu-pairing') ? '' : 'disabled title="Bot member ini sedang tidak jalan"'}>${icon('pause', 'ic sm')}Stop Bot</button>
+            ${(m.botStatus === 'terhubung' || m.botStatus === 'menunggu-pairing') ? '' : 'disabled title="Bot member ini sedang tidak jalan"'}>${icon('pause', 'ic sm')}${(m.botStatus === 'terhubung' || m.botStatus === 'menunggu-pairing') ? 'Stop Bot' : 'Bot Tidak Jalan'}</button>
           <button class="icon-btn danger" data-delete="${esc(m.username)}">${icon('trash', 'ic sm')}Hapus</button>
         </div></td>
       </tr>`).join('')}</tbody></table>`;
@@ -980,6 +1008,7 @@ function paintAdmin() {
         adminData = await api('/api/admin/overview'); paintAdmin();
       } catch (ex) { toast(ex.message, true); }
     });
+    wrap.querySelectorAll('[data-extend]').forEach(b => b.onclick = () => openEditDuration(b.dataset.extend, 'tambah'));
     wrap.querySelectorAll('[data-stop-bot]').forEach(b => b.onclick = async () => {
       if (b.disabled) return;
       if (!(await confirmModal('Stop Bot Member?', 'Bot member "' + b.dataset.stopBot + '" dihentikan sekarang. Member bisa pairing lagi dari dashboard-nya.', 'Ya, Stop Bot'))) return;
@@ -1066,20 +1095,22 @@ function paintAdminCountdowns() {
   });
 }
 
-function openEditDuration(username) {
+function openEditDuration(username, startMode = 'atur') {
   const m = adminData.members.find(x => x.username === username);
   const root = document.getElementById('modal-root');
-  let mode = 'atur';
+  let mode = startMode;
   root.innerHTML = `
   <div class="modal-back" id="modal-back">
     <form class="card modal" id="edit-form">
       <h2>${icon('clock')}Durasi ${esc(username)}</h2>
-      <p class="sub">Sisa sekarang: <b>${m ? fmtRemaining(m.expiresAt - serverNow()) : '—'}</b>${m ? ' (berakhir ' + fmtDate(m.expiresAt) + ')' : ''}.</p>
+      <p class="sub">Sisa sekarang: <b>${m ? fmtRemaining(m.remainingMs || 0) : '—'}</b>${m ? (m.runtimeState === 'jalan' ? ' (bot jalan, berkurang realtime)' : ' (pause, tidak berkurang)') : ''}.</p>
       <div class="seg" role="tablist">
-        <button type="button" data-mode="atur" class="active">Atur Ulang</button>
-        <button type="button" data-mode="tambah">Tambah Durasi</button>
+        <button type="button" data-mode="atur" class="${mode === 'atur' ? 'active' : ''}">Atur Ulang</button>
+        <button type="button" data-mode="tambah" class="${mode === 'tambah' ? 'active' : ''}">Tambah / Perpanjang</button>
       </div>
       <div class="form-error" id="edit-error"></div>
+      <div class="chip-row" id="ed-presets">${[[1,'hari','1 hari'],[7,'hari','7 hari'],[30,'hari','30 hari']].map(([v,u,l]) =>
+        `<button type="button" class="chip" data-ed-preset="${v}|${u}">${l}</button>`).join('')}</div>
       ${durationFields('ed')}
       <div class="field"><label>Password baru (kosongkan kalau tidak diganti)</label>
         <input id="ed-password" placeholder="Password baru member"></div>
@@ -1087,6 +1118,13 @@ function openEditDuration(username) {
       <button class="btn ghost" type="button" id="edit-cancel" style="margin-top:9px">Batal</button>
     </form>
   </div>`;
+  root.querySelectorAll('[data-ed-preset]').forEach(b => b.onclick = () => {
+    const [v, u] = b.dataset.edPreset.split('|');
+    document.getElementById('ed-value').value = v;
+    document.getElementById('ed-unit').value = u;
+    mode = 'tambah';
+    root.querySelectorAll('[data-mode]').forEach(x => x.classList.toggle('active', x.dataset.mode === 'tambah'));
+  });
   root.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => {
     mode = b.dataset.mode;
     root.querySelectorAll('[data-mode]').forEach(x => x.classList.toggle('active', x === b));
@@ -1235,3 +1273,16 @@ function playLogoutLog() {
   if (!me) playIntroLog();
   else playEnterLog(me.role);
 })();
+
+
+// Tombol scroll ke atas: muncul sesudah scroll, klik = halus ke atas.
+const toTop = document.createElement('button');
+toTop.id = 'to-top'; toTop.type = 'button'; toTop.setAttribute('aria-label', 'Kembali ke atas');
+toTop.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
+toTop.onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' });
+document.body.appendChild(toTop);
+let toTopTick = false;
+addEventListener('scroll', () => {
+  if (toTopTick) return; toTopTick = true;
+  requestAnimationFrame(() => { toTop.classList.toggle('show', scrollY > 420); toTopTick = false; });
+}, { passive: true });

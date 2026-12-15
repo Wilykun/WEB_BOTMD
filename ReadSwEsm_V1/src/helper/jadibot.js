@@ -3268,6 +3268,10 @@ async function startJadibotQR(number, sendReply, sendImage, mainBotNumber, durat
   sock.isMainBot = false
   sock.mainBotNumber = global.__mainBotNumber || mainBotNumber || ''
   sock.jadibotUserNumber = requesterNumber || null
+  // Daftarkan socket QR supaya stopJadibot bisa menutupnya saat
+  // pairing dibatalkan (tanpa ini socket QR jadi zombie dan QR
+  // berikutnya tidak pernah sampai ke web).
+  startingSocketMap.set(number, sock)
 
   injectClient(
     sock,
