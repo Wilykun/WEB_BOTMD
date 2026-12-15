@@ -98,7 +98,7 @@ global.__panelBotSession = (number, state, kind, text) => {
     // Status dashboard mengikuti keadaan sesi yang sebenarnya.
     if (state === 'sesi-keluar' && b.status !== 'menunggu-pairing') setStatus(b, 'sesi-keluar')
     else if (state === 'dipaksa-keluar' && b.status !== 'menunggu-pairing') setStatus(b, 'dipaksa-keluar')
-    else if (state === 'keluar-sendiri' && b.status === 'terhubung') setStatus(b, 'berhenti')
+    else if (state === 'keluar-sendiri' && b.status === 'terhubung' && !b.busy) setStatus(b, 'berhenti')
     return
   }
 }
@@ -291,7 +291,7 @@ async function controlBot({ username, action, number, expiresAt, settings }) {
       }
       if (settings) applySettings({ username, number: b.number, settings })
       botLog(b, `[..] ${label} bot dari sesi tersimpan (tanpa pairing ulang)…`)
-      setStatus(b, 'memulai', { pairingCode: null, qrDataUrl: null, error: null })
+      setStatus(b, b.restartingAt ? 'restarting' : 'memulai', { pairingCode: null, qrDataUrl: null, error: null })
       const durationMs = b.expiresAt ? Math.max(1000, b.expiresAt - Date.now()) : 'permanent'
       await startJadibot(b.number, makeSendReply(b), '', null, async () => null, durationMs, null, null, b.number, null)
     }
@@ -300,7 +300,8 @@ async function controlBot({ username, action, number, expiresAt, settings }) {
       else await startSame('START')
     } else if (action === 'restart') {
       botLog(b, '[..] RESTART bot — sesi yang sama, runtime tidak reset…')
-      setStatus(b, 'memulai', { connectedAt: null })
+      b.restartingAt = Date.now()
+      setStatus(b, 'restarting', { connectedAt: null })
       try { await pauseJadibot(b.number) } catch {}
       await new Promise(r => setTimeout(r, 1800))
       await startSame('RESTART')
@@ -395,6 +396,12 @@ setInterval(() => {
         error: 'Pairing gagal — pastikan nomor terdaftar di WhatsApp, lalu coba lagi.',
       })
     }
+    if ((b.status === 'restarting' || b.status === 'memulai') && b.restartingAt && now - b.restartingAt > 60000 && !connected) {
+      b.restartingAt = null
+      botLog(b, '[!!] restart belum tersambung dalam 60 detik — sesi tetap tersimpan, tekan START untuk coba lagi.', 'err')
+      setStatus(b, 'terputus')
+    }
+    if (connected) b.restartingAt = null
     if (b.expiresAt && b.expiresAt <= now && (b.status === 'menunggu-pairing' || b.status === 'terputus')) {
       setStatus(b, 'kedaluwarsa', { pairingCode: null, pairingExpiresAt: null })
     }

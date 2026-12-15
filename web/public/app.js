@@ -451,6 +451,7 @@ const BOT_STATUS_LABEL = {
   'sesi-keluar': 'Sesi Keluar',
   'dipaksa-keluar': 'Dipaksa Keluar WA',
   'memulai': 'Memulai…',
+  'restarting': 'Restarting…',
 };
 const botBadge = st => `<span class="badge ${esc(st)}" title="Status bot WhatsApp">${icon('bot', 'ic sm')}${esc(BOT_STATUS_LABEL[st] || st)}</span>`;
 
@@ -586,7 +587,7 @@ function pairMethodHtml() {
 function botControlHtml(bot) {
   const st = bot?.status || 'belum';
   const jalan = st === 'terhubung';
-  const sibuk = st === 'memulai' || st === 'menunggu-pairing';
+  const sibuk = st === 'memulai' || st === 'restarting' || st === 'menunggu-pairing';
   const habis = st === 'kedaluwarsa' || st === 'habis';
   const bisaStart = !jalan && !sibuk && !habis && (bot?.sessionSaved || jalan);
   return `<div class="bot-control" role="group" aria-label="Kontrol bot">
@@ -599,7 +600,7 @@ function botControlHtml(bot) {
   </div>
   <p class="hint bot-control-note">${habis ? 'Durasi habis — minta perpanjangan ke owner dulu.'
     : jalan ? 'Bot sedang jalan dan sesinya tersimpan — RESTART memakai sesi yang sama, STOP tidak menghapus sesi.'
-    : sibuk ? 'Bot sedang dimulai dari sesi tersimpan…'
+    : sibuk ? 'Bot sedang ' + (st === 'restarting' ? 'di-restart' : 'dimulai') + ' dari sesi tersimpan — tunggu sebentar…'
     : bot?.sessionSaved ? 'STOP tidak menghapus sesi — START menyambung lagi tanpa pairing ulang.'
     : 'Belum ada sesi tersimpan — pairing dulu supaya START bisa dipakai.'}</p>`;
 }
@@ -608,10 +609,10 @@ function botCardHtml(bot, isAdmin) {
   const number = bot?.number || '';
   const method = bot?.method || pairMethod;
   let body = '';
-  if (st === 'terhubung' || st === 'memulai') {
+  if (st === 'terhubung' || st === 'memulai' || st === 'restarting') {
     body = `
-      <p class="bot-meta">${st === 'memulai'
-        ? 'Bot WhatsApp <b>+' + esc(number) + '</b> sedang di-restart dari sesi tersimpan…'
+      <p class="bot-meta">${st === 'restarting' || st === 'memulai'
+        ? 'Bot WhatsApp <b>+' + esc(number) + '</b> sedang ' + (st === 'restarting' ? 'di-restart' : 'dimulai') + ' dari sesi tersimpan…'
         : 'Bot WhatsApp <b>+' + esc(number) + '</b> sedang aktif dan berjalan ' + (isAdmin ? 'sebagai bot admin.' : 'selama durasi akunmu masih aktif.')}</p>
       ${botLogHtml(bot)}
       ${botControlHtml(bot)}

@@ -683,3 +683,5 @@ table.members .m-sub{white-space:normal}
   .stat .s-value{font-size:16px}
   .stat .s-note{font-size:11px}
 }
+.badge.restarting{color:#fcd34d;border-color:rgba(245,158,11,.5);background:rgba(245,158,11,.12)}
+.bot-control .btn:disabled{opacity:.38;filter:grayscale(.7);cursor:not-allowed}
