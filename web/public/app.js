@@ -459,6 +459,7 @@ let pairStep = 1; // 1 = masukkan nomor, 2 = pilih metode pairing
 let pairNumberDraft = '';
 let pairCodeMode = 'random'; // random = acak dari WhatsApp, custom = tulis sendiri
 let pairCustomCode = '';
+let showPairForm = false;
 
 function pairTutorialHtml(method, number) {
   const steps = method === 'qr' ? [
@@ -587,7 +588,7 @@ function botControlHtml(bot) {
   const jalan = st === 'terhubung';
   const sibuk = st === 'memulai' || st === 'menunggu-pairing';
   const habis = st === 'kedaluwarsa' || st === 'habis';
-  const bisaStart = !jalan && !sibuk && !habis && bot?.sessionSaved;
+  const bisaStart = !jalan && !sibuk && !habis && (bot?.sessionSaved || jalan);
   return `<div class="bot-control" role="group" aria-label="Kontrol bot">
     <button type="button" class="btn primary" data-bot-control="start" ${bisaStart ? '' : 'disabled'}
       title="${jalan ? 'Bot sudah jalan' : bot?.sessionSaved ? 'Jalankan lagi dari sesi tersimpan' : 'Belum ada sesi tersimpan, pairing dulu'}">${icon('play')}${jalan ? 'START · Sudah Jalan' : 'START'}</button>
@@ -597,6 +598,8 @@ function botControlHtml(bot) {
       title="Berhenti tanpa menghapus sesi">${icon('pause')}STOP</button>
   </div>
   <p class="hint bot-control-note">${habis ? 'Durasi habis — minta perpanjangan ke owner dulu.'
+    : jalan ? 'Bot sedang jalan dan sesinya tersimpan — RESTART memakai sesi yang sama, STOP tidak menghapus sesi.'
+    : sibuk ? 'Bot sedang dimulai dari sesi tersimpan…'
     : bot?.sessionSaved ? 'STOP tidak menghapus sesi — START menyambung lagi tanpa pairing ulang.'
     : 'Belum ada sesi tersimpan — pairing dulu supaya START bisa dipakai.'}</p>`;
 }
@@ -605,10 +608,11 @@ function botCardHtml(bot, isAdmin) {
   const number = bot?.number || '';
   const method = bot?.method || pairMethod;
   let body = '';
-  if (st === 'terhubung') {
+  if (st === 'terhubung' || st === 'memulai') {
     body = `
-      <p class="bot-meta">Bot WhatsApp <b>+${esc(number)}</b> sedang aktif dan berjalan
-      ${isAdmin ? 'sebagai bot admin.' : 'selama durasi akunmu masih aktif.'}</p>
+      <p class="bot-meta">${st === 'memulai'
+        ? 'Bot WhatsApp <b>+' + esc(number) + '</b> sedang di-restart dari sesi tersimpan…'
+        : 'Bot WhatsApp <b>+' + esc(number) + '</b> sedang aktif dan berjalan ' + (isAdmin ? 'sebagai bot admin.' : 'selama durasi akunmu masih aktif.')}</p>
       ${botLogHtml(bot)}
       ${botControlHtml(bot)}
       <div class="bot-actions" style="margin-top:10px">
@@ -648,7 +652,16 @@ function botCardHtml(bot, isAdmin) {
       'dipaksa-keluar': 'Bot +' + number + ' dipaksa keluar oleh WhatsApp. Sesinya tidak dihapus — pairing lagi bila perlu.',
     };
     const draft = pairNumberDraft || number;
-    body = pairStep === 1 ? `
+    if (number && bot?.sessionSaved && !showPairForm && ['berhenti','terputus','dipaksa-keluar'].includes(st)) {
+      body = `
+      <p class="bot-meta">${esc(notes[st] || notes.belum)}</p>
+      ${botControlHtml(bot)}
+      ${botLogHtml(bot)}
+      <div class="bot-actions" style="margin-top:10px">
+        <button class="btn" type="button" id="bot-repair">${icon('refresh')}Pairing Ulang / Ganti Nomor</button>
+        <button class="btn danger" id="bot-stop">${icon('trash')}Stop Bot &amp; Hapus Sesi</button>
+      </div>`;
+    } else body = pairStep === 1 ? `
       <p class="bot-meta">${esc(notes[st] || notes.belum)}</p>
       ${number ? botControlHtml(bot) + botLogHtml(bot) : ''}
       <form id="bot-number-form" style="margin-top:15px">
@@ -659,7 +672,7 @@ function botCardHtml(bot, isAdmin) {
           <button class="btn primary" type="submit" id="bot-number-btn">${icon('check')}Lanjut Pilih Metode</button>
         </div>
       </form>
-      ${botLogHtml(bot)}
+      ${number && !bot?.sessionSaved ? botLogHtml(bot) : ''}
       <div class="form-error" id="bot-error" style="margin-top:12px"></div>`
     : `
       <p class="bot-meta">Nomor bot: <b>+${esc(draft)}</b> — sekarang pilih metode pairing-nya.</p>
@@ -688,7 +701,7 @@ function paintBotCard(elId, bot, isAdmin, force = false) {
   if (!el || !bot) return;
   botState = bot;
   const sig = [bot.status, bot.number, bot.method, bot.pairingCode, bot.qrDataUrl, bot.error,
-    (bot.log || []).length, (bot.log || []).at(-1)?.t || 0, botLogClearedAt, botLogPaused, botLogFilter, pairMethod, pairStep, pairNumberDraft, pairCodeMode].join('|');
+    (bot.log || []).length, (bot.log || []).at(-1)?.t || 0, botLogClearedAt, botLogPaused, botLogFilter, bot.sessionSaved, showPairForm, pairMethod, pairStep, pairNumberDraft, pairCodeMode].join('|');
   if (sig === botCardSig && el.innerHTML) { tickPairCountdown(); return; }
   const typing = ['bot-number', 'bot-custom-code'].includes(document.activeElement?.id);
   if (!force && typing && bot.status !== 'menunggu-pairing' && bot.status !== 'terhubung') return;
@@ -834,6 +847,8 @@ function paintBotCard(elId, bot, isAdmin, force = false) {
       paintBotCard(elId, data.bot, isAdmin);
     } catch (ex) { toast(ex.message, true); retry.disabled = false; }
   };
+  const repair = document.getElementById('bot-repair');
+  if (repair) repair.onclick = () => { showPairForm = true; pairStep = 1; botCardSig = ''; paintBotCard(elId, botState, isAdmin, true); };
   const stop = document.getElementById('bot-stop');
   if (stop) stop.onclick = async () => {
     if (botState.status === 'terhubung' &&

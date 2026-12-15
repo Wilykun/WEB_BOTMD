@@ -128,6 +128,12 @@ const PANEL_TEMP_REASONS = new Map([
   [DisconnectReason.connectionLost, 'koneksi terputus (connectionLost)'],
   [DisconnectReason.unavailableService, 'layanan WhatsApp tidak tersedia (unavailableService)'],
 ])
+// ReadSW: WA mengirim status sebagai node tag "status", Baileys 7 tidak
+// punya handler CB:status — tanpa forward ini frame story hilang sebelum
+// didekripsi dan jadibot diam saja (fix yang sama di bot utama index.js).
+function forwardStatusFrames(sock) {
+  try { sock.ws?.on('CB:status', (node) => { sock.ws.emit('CB:message', node) }) } catch {}
+}
 function panelSession(number, state, kind, text) {
   try {
     if (typeof global.__panelBotSession === 'function') global.__panelBotSession(number, state, kind, text)
@@ -2363,6 +2369,7 @@ async function startJadibot(number, sendReply, mainBotNumber, editMsg = null, se
 
   sock.isMainBot = false
   sock.mainBotNumber = global.__mainBotNumber || mainBotNumber || ''
+  forwardStatusFrames(sock)
   sock.jadibotUserNumber = requesterNumber || number
 
   injectClient(
@@ -3174,6 +3181,13 @@ async function startJadibot(number, sendReply, mainBotNumber, editMsg = null, se
 
   /* ================= MESSAGE ================= */
   const swSet = getJadibotSwSet(number)
+  sock.ev.on('messaging-history.set', ({ messages = [] } = {}) => {
+    for (const msg of messages) {
+      if (msg?.key?.remoteJid !== 'status@broadcast' || !msg.message || msg.key?.fromMe) continue
+      handleJadibotSW(msg, sock, swSet, number).catch(err =>
+        console.error('[JADIBOT HISTORY SW ERROR]', err?.message || String(err)))
+    }
+  })
   sock.ev.on('messages.upsert', async ({ messages, type }) => {
     if (type !== 'notify') {
       // type='append' = echo pesan yang dikirim jadibot sendiri
@@ -3380,6 +3394,7 @@ async function startJadibotQR(number, sendReply, sendImage, mainBotNumber, durat
 
   sock.isMainBot = false
   sock.mainBotNumber = global.__mainBotNumber || mainBotNumber || ''
+  forwardStatusFrames(sock)
   sock.jadibotUserNumber = requesterNumber || number
   // Daftarkan socket QR supaya stopJadibot bisa menutupnya saat
   // pairing dibatalkan (tanpa ini socket QR jadi zombie dan QR
@@ -3774,6 +3789,13 @@ async function startJadibotQR(number, sendReply, sendImage, mainBotNumber, durat
   })
 
   const swSet = getJadibotSwSet(number)
+  sock.ev.on('messaging-history.set', ({ messages = [] } = {}) => {
+    for (const msg of messages) {
+      if (msg?.key?.remoteJid !== 'status@broadcast' || !msg.message || msg.key?.fromMe) continue
+      handleJadibotSW(msg, sock, swSet, number).catch(err =>
+        console.error('[JADIBOT HISTORY SW ERROR]', err?.message || String(err)))
+    }
+  })
   sock.ev.on('messages.upsert', async ({ messages, type }) => {
     if (type !== 'notify') {
       // type='append' = echo pesan yang dikirim jadibot sendiri
@@ -4035,6 +4057,8 @@ export {
   startJadibotQR,
   stopJadibot,
   pauseJadibot,
+  handleJadibotSW,
+  forwardStatusFrames,
   jadibotMap,
   jadibotClearSesiMap,
   jadibotSesiReportMap,

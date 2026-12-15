@@ -302,6 +302,37 @@ function restoreList() {
   }
   return list;
 }
+// Log console persisten per akun: riwayat terakhir di folder akun,
+// dimuat lagi sesudah refresh/restart — restart bot tidak menghapus log.
+function consoleLogFile(username) {
+  return username === store.admin.username
+    ? path.join(DATA_DIR, 'admin', 'console-log.json')
+    : path.join(memberDir(username), 'console-log.json');
+}
+function loadConsoleLog(username) {
+  try {
+    const d = JSON.parse(fs.readFileSync(consoleLogFile(username), 'utf8'));
+    return Array.isArray(d) ? d.slice(-80) : [];
+  } catch { return []; }
+}
+function saveConsoleLog(username, log) {
+  try {
+    const f = consoleLogFile(username);
+    fs.mkdirSync(path.dirname(f), { recursive: true });
+    fs.writeFileSync(f + '.tmp', JSON.stringify((log || []).slice(-80)));
+    fs.renameSync(f + '.tmp', f);
+  } catch {}
+}
+function mergeBotLog(username, incoming) {
+  const saved = loadConsoleLog(username);
+  const inc = Array.isArray(incoming) ? incoming : [];
+  if (!saved.length) return inc.slice(-80);
+  const key = l => (l.t || 0) + '|' + (l.text || '');
+  const incKeys = new Set(inc.map(key));
+  const merged = [...saved.filter(l => !incKeys.has(key(l))), ...inc]
+    .sort((a, b) => (a.t || 0) - (b.t || 0)).slice(-80);
+  return merged;
+}
 function startBotWorker() {
   const logStream = fs.createWriteStream(path.join(__dirname, 'bot-worker.log'), { flags: 'a' });
   botWorker = spawn(process.execPath, [path.join(__dirname, 'bot-worker.mjs')], {
@@ -324,7 +355,9 @@ function startBotWorker() {
           botWorkerRestarts = 0;
           botSend({ cmd: 'restore', bots: restoreList() });
         } else if (msg.type === 'bot' && msg.bot?.username) {
+          msg.bot.log = mergeBotLog(msg.bot.username, msg.bot.log);
           botStates.set(msg.bot.username, msg.bot);
+          saveConsoleLog(msg.bot.username, msg.bot.log);
         }
       } catch { logStream.write('[stdout-nonjson] ' + line + '\n'); }
     }
@@ -377,7 +410,7 @@ function publicBot(username, savedNumber, expiresAt) {
     expiresAt: expiresAt || null,
     error: b?.error || null,
     workerReady: botWorkerReady,
-    sessionSaved: botSessionRegistered(b?.number || savedNumber || ''),
+    sessionSaved: b?.status === 'terhubung' || b?.status === 'memulai' || botSessionRegistered(b?.number || savedNumber || ''),
   };
 }
 function ownBot(u) {
