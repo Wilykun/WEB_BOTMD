@@ -630,13 +630,19 @@ function botControlHtml(bot) {
   const bisaStart = !jalan && !sibuk && !habis && (bot?.sessionSaved || jalan);
   return `<div class="bot-control" role="group" aria-label="Kontrol bot">
     <button type="button" class="btn primary" data-bot-control="start" ${bisaStart ? '' : 'disabled'}
-      title="${jalan ? 'Bot sudah jalan' : bot?.sessionSaved ? 'Jalankan lagi dari sesi tersimpan' : 'Belum ada sesi tersimpan, pairing dulu'}">${icon('play')}${jalan ? 'START · Sudah Jalan' : 'START'}</button>
+      title="${jalan ? 'Bot sudah jalan' : bot?.sessionSaved ? 'Jalankan lagi dari sesi tersimpan' : 'Belum ada sesi tersimpan, pairing dulu'}"><span class="bc-main">${icon('play')}START</span>${jalan ? '<span class="bc-badge">Sudah Jalan</span>' : ''}</button>
     <button type="button" class="btn" data-bot-control="restart" ${jalan ? '' : 'disabled'}
-      title="${jalan ? 'Restart bot dengan sesi yang sama' : 'Restart hanya saat bot terhubung'}">${icon('refresh')}RESTART</button>
+      title="${jalan ? 'Restart bot dengan sesi yang sama' : 'Restart hanya saat bot terhubung'}"><span class="bc-main">${icon('refresh')}RESTART</span></button>
     <button type="button" class="btn" data-bot-control="stop" ${jalan || sibuk ? '' : 'disabled'}
-      title="Berhenti tanpa menghapus sesi">${icon('pause')}STOP</button>
-  </div>
-  <p class="hint bot-control-note">${habis ? 'Durasi habis — minta perpanjangan ke owner dulu.'
+      title="Berhenti tanpa menghapus sesi"><span class="bc-main">${icon('pause')}STOP</span></button>
+  </div>`;
+}
+function botControlNoteHtml(bot) {
+  const st = bot?.status || 'belum';
+  const jalan = st === 'terhubung';
+  const sibuk = st === 'memulai' || st === 'restarting' || st === 'menunggu-pairing';
+  const habis = st === 'kedaluwarsa' || st === 'habis';
+  return `<p class="hint bot-control-note">${habis ? 'Durasi habis — minta perpanjangan ke owner dulu.'
     : jalan ? 'Bot sedang jalan dan sesinya tersimpan — RESTART memakai sesi yang sama, STOP tidak menghapus sesi.'
     : sibuk ? 'Bot sedang ' + (st === 'restarting' ? 'di-restart' : 'dimulai') + ' dari sesi tersimpan — tunggu sebentar…'
     : bot?.sessionSaved ? 'STOP tidak menghapus sesi — START menyambung lagi tanpa pairing ulang.'
@@ -652,8 +658,9 @@ function botCardHtml(bot, isAdmin) {
       <p class="bot-meta">${st === 'restarting' || st === 'memulai'
         ? 'Bot WhatsApp <b>+' + esc(number) + '</b> sedang ' + (st === 'restarting' ? 'di-restart' : 'dimulai') + ' dari sesi tersimpan…'
         : 'Bot WhatsApp <b>+' + esc(number) + '</b> sedang aktif dan berjalan ' + (isAdmin ? 'sebagai bot admin.' : 'selama durasi akunmu masih aktif.')}</p>
-      ${botLogHtml(bot)}
       ${botControlHtml(bot)}
+      ${botLogHtml(bot)}
+      ${botControlNoteHtml(bot)}
       <div class="bot-actions" style="margin-top:10px">
         <button class="btn danger" id="bot-stop">${icon('trash')}Stop Bot &amp; Hapus Sesi</button>
       </div>`;
@@ -696,13 +703,14 @@ function botCardHtml(bot, isAdmin) {
       <p class="bot-meta">${esc(notes[st] || notes.belum)}</p>
       ${botControlHtml(bot)}
       ${botLogHtml(bot)}
+      ${botControlNoteHtml(bot)}
       <div class="bot-actions" style="margin-top:10px">
         <button class="btn" type="button" id="bot-repair">${icon('refresh')}Pairing Ulang / Ganti Nomor</button>
         <button class="btn danger" id="bot-stop">${icon('trash')}Stop Bot &amp; Hapus Sesi</button>
       </div>`;
     } else body = pairStep === 1 ? `
       <p class="bot-meta">${esc(notes[st] || notes.belum)}</p>
-      ${number ? botControlHtml(bot) + botLogHtml(bot) : ''}
+      ${number ? botControlHtml(bot) + botLogHtml(bot) + botControlNoteHtml(bot) : ''}
       <form id="bot-number-form" style="margin-top:15px">
         <div class="pair-form">
           <div class="field"><label for="bot-number">Nomor WhatsApp</label>

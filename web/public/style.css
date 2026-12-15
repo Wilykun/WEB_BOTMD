@@ -773,3 +773,19 @@ table.members .m-sub{white-space:normal}
   .mobile-menu{width:min(86vw,300px)}
   .mm-ic{width:31px;height:31px}
 }
+
+/* START/RESTART/STOP di atas log console: tiga sejajar, teks tengah,
+   badge "Sudah Jalan" kecil di bawah START (tidak kepotong dua baris) */
+.bot-control{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0 14px}
+.bot-control .btn{flex:none;width:100%;min-height:52px;padding:8px 6px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:2px;text-align:center}
+.bc-main{display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap}
+.bc-badge{font-size:10px;font-weight:800;letter-spacing:.04em;line-height:1.2;padding:1px 8px;border-radius:999px;
+  background:rgba(4,20,10,.28);color:inherit;white-space:nowrap}
+.bot-control-note{margin-top:10px}
+@media (max-width:560px){
+  .bot-control{gap:8px}
+  .bot-control .btn{padding:8px 4px;font-size:13.5px}
+  .bc-main{gap:5px}
+  .bc-main .ic{width:16px;height:16px}
+}
