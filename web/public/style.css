@@ -168,15 +168,21 @@ table.members tr:last-child td{border-bottom:none}
 .seg button{flex:1;padding:10px;border:none;border-radius:9px;background:transparent;color:var(--muted);font-weight:700;font-size:14px}
 .seg button.active{background:var(--grad);color:#04140a}
 
-/* footer: jam realtime + cuaca + copyright */
-.footer{border-top:1px solid var(--line);background:rgba(5,10,19,.85)}
-.footer-inner{max-width:1180px;margin:0 auto;padding:26px clamp(16px,4vw,40px);display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
-.footer-card{display:flex;align-items:center;gap:14px;padding:14px 20px;border:1px solid var(--line);border-radius:16px;background:rgba(148,184,255,.045);min-width:280px}
-.footer-ic{flex:none;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:rgba(34,197,94,.13);border:1px solid rgba(34,197,94,.35);color:var(--green2)}
-.footer-ic.weather{background:rgba(34,211,238,.12);border-color:rgba(34,211,238,.4);color:var(--cyan)}
-.footer-clock,.footer-weather{margin:0;font-size:19px;font-weight:850;font-variant-numeric:tabular-nums}
-.footer-sub{margin:3px 0 0;color:var(--muted);font-size:13.5px}
-.footer-copy{margin:0;color:var(--faint);font-size:13px;width:100%;text-align:center;padding-top:4px}
+/* footer ramping gaya GitHub: bar kecil, teks 12px, logo kecil, tautan sejajar */
+.footer{border-top:1px solid var(--line);background:rgba(5,10,19,.85);font-size:12px;color:var(--faint)}
+.footer-inner{max-width:1180px;margin:0 auto;padding:20px clamp(16px,4vw,40px) 22px;display:flex;flex-direction:column;gap:10px}
+.footer-row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.footer-brand{display:inline-flex;align-items:center;gap:8px;color:var(--muted)}
+.footer-mark{display:grid;place-items:center;width:24px;height:24px;border-radius:7px;background:rgba(34,197,94,.13);border:1px solid rgba(34,197,94,.35);color:var(--green2)}
+.footer-mark .ic{width:14px;height:14px}
+.footer-links{display:inline-flex;align-items:center;gap:18px;flex-wrap:wrap}
+.footer-links a{color:var(--muted);text-decoration:none}
+.footer-links a:hover{color:var(--green2);text-decoration:underline}
+.footer-meta{margin:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+.footer-item{display:inline-flex;align-items:center;gap:5px}
+.footer-item .ic{width:13px;height:13px;color:var(--green2)}
+.footer-item .ic#footer-weather-icon{color:var(--cyan)}
+.footer-sep{opacity:.55}
 
 /* bottom nav: hanya mobile */
 .bottomnav{display:none}
@@ -233,10 +239,11 @@ table.members tr:last-child td{border-bottom:none}
   .row{flex-direction:column;gap:0}
   .row.keep{flex-direction:row;gap:11px}
   .field input,.field select,.field textarea{font-size:16px;padding:14px 15px} /* cegah zoom iOS */
-  /* footer mobile: bertumpuk tengah, di atas bottom nav */
-  .footer-inner{flex-direction:column;align-items:stretch;padding:22px 16px 24px;gap:13px}
-  .footer-card{min-width:0;width:100%}
-  .footer-copy{padding-top:2px}
+  /* footer mobile: ramping bertumpuk tengah, di atas bottom nav */
+  .footer-inner{padding:18px 16px 20px;gap:9px}
+  .footer-row{flex-direction:column;justify-content:center;gap:9px;text-align:center}
+  .footer-links{justify-content:center}
+  .footer-meta{justify-content:center;text-align:center}
   /* bottom navigation ala aplikasi */
   .bottomnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:50;background:rgba(6,12,22,.92);backdrop-filter:blur(16px);border-top:1px solid var(--line);padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
   .bottomnav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border:none;border-radius:13px;background:transparent;color:var(--faint);font-size:11.5px;font-weight:800;letter-spacing:.02em}
