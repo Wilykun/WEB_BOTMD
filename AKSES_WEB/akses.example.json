@@ -1,0 +1,37 @@
+{
+  "admin": {
+    "username": "",
+    "passwordHash": "",
+    "createdAt": 0,
+    "botNumber": ""
+  },
+  "members": [
+    {
+      "username": "",
+      "passwordHash": "",
+      "createdAt": 0,
+      "expiresAt": 0,
+      "disabled": false,
+      "botNumber": "",
+      "note": "",
+      "remainingMs": 0,
+      "runtimeTotalMs": 0,
+      "runtimeState": "pause",
+      "lastRunStartedAt": null,
+      "lastStoppedAt": null,
+      "runtimeResetAt": null,
+      "runtimeSessionNumber": null,
+      "runtimeResetReason": null
+    }
+  ],
+  "requests": [
+    {
+      "id": "",
+      "name": "",
+      "contact": "",
+      "note": "",
+      "status": "",
+      "createdAt": 0
+    }
+  ]
+}
