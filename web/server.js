@@ -7,6 +7,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const os = require('os');
 const { spawn } = require('child_process');
 
 const HOST = process.env.HOST || '127.0.0.1';
@@ -518,6 +519,165 @@ function loadSessions() {
   saveSessions('member'); // bersihkan yang kedaluwarsa, per folder member
 }
 loadSessions();
+
+// ---------- pengunjung web (folder khusus PENGUNJUNG/) ----------
+// Data pengunjung persisten di PENGUNJUNG/pengunjung.json (root project),
+// TIDAK ikut upload GitHub — yang di-upload hanya template
+// PENGUNJUNG/pengunjung.example.json. Pengunjung unik dihitung per
+// perangkat/browser lewat cookie id acak httpOnly; yang disimpan di file
+// hanya HASH id perangkat + hash IP (IP tampil tersensor), tanpa data
+// pribadi berlebih. Footer publik hanya menerima angka total + hari ini;
+// daftar kunjungan terakhir khusus admin login (Panel Admin).
+const PENGUNJUNG_DIR = path.join(ROOT, 'PENGUNJUNG');
+const PENGUNJUNG_FILE = path.join(PENGUNJUNG_DIR, 'pengunjung.json');
+const VISITOR_COOKIE = 'botmd_visitor';
+const VISITOR_PAGES = new Set(['landing', 'request', 'member', 'admin', 'server', 'policy', 'dmca']);
+function emptyVisitorData() {
+  return { version: 1, totalUnique: 0, totalVisits: 0, daily: {}, devices: {}, visits: [], updatedAt: null };
+}
+function loadVisitorData() {
+  try {
+    const d = JSON.parse(fs.readFileSync(PENGUNJUNG_FILE, 'utf8'));
+    return { ...emptyVisitorData(), ...d,
+      daily: d.daily && typeof d.daily === 'object' ? d.daily : {},
+      devices: d.devices && typeof d.devices === 'object' ? d.devices : {},
+      visits: Array.isArray(d.visits) ? d.visits : [] };
+  } catch { return emptyVisitorData(); }
+}
+const visitorData = loadVisitorData();
+function saveVisitorData() {
+  visitorData.updatedAt = Date.now();
+  writeJsonAtomic(PENGUNJUNG_FILE, visitorData);
+}
+// Tanggal "hari ini" mengikuti zona Wily (Asia/Jakarta), bukan UTC server.
+function jakartaDateKey(ts = Date.now()) {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta',
+    year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(ts));
+}
+function detectDevice(ua) {
+  if (/iPad|Tablet|PlayBook|Silk/i.test(ua) || (/Android/i.test(ua) && !/Mobile/i.test(ua))) return 'tablet';
+  if (/Mobi|iPhone|iPod|Android.*Mobile|Windows Phone/i.test(ua)) return 'hp';
+  return 'desktop';
+}
+function detectBrowser(ua) {
+  if (/Edg\//i.test(ua)) return 'Microsoft Edge';
+  if (/OPR\/|Opera/i.test(ua)) return 'Opera';
+  if (/SamsungBrowser/i.test(ua)) return 'Samsung Internet';
+  if (/Firefox\/|FxiOS/i.test(ua)) return 'Firefox';
+  if (/CriOS/i.test(ua)) return 'Chrome';
+  if (/Chrome\/|Chromium\//i.test(ua)) return 'Chrome';
+  if (/Safari\//i.test(ua)) return 'Safari';
+  if (/curl\//i.test(ua)) return 'curl';
+  return 'Browser lain';
+}
+function detectOs(ua) {
+  if (/Android/i.test(ua)) return 'Android';
+  if (/iPhone|iPad|iPod/i.test(ua)) return 'iOS';
+  if (/Windows/i.test(ua)) return 'Windows';
+  if (/CrOS/i.test(ua)) return 'ChromeOS';
+  if (/Mac OS X|Macintosh/i.test(ua)) return 'macOS';
+  if (/Linux/i.test(ua)) return 'Linux';
+  return 'OS lain';
+}
+function visitorIp(req) {
+  return String(req.headers['x-forwarded-for'] || '').split(',')[0].trim()
+    || req.socket.remoteAddress || '';
+}
+function maskIp(ip) {
+  const cleanIp = String(ip || '').replace(/^::ffff:/, '');
+  // Lewat OpenTunnel IP asli pengunjung tidak diteruskan (semua terlihat
+  // lokal) — label jujur, bukan angka lokal yang membingungkan.
+  if (!cleanIp || cleanIp === '::1' || /^127\./.test(cleanIp)) return 'tunnel/lokal';
+  if (/^\d+\.\d+\.\d+\.\d+$/.test(cleanIp)) return cleanIp.replace(/\.\d+$/, '.***');
+  if (cleanIp.includes(':')) return cleanIp.split(':').slice(0, 2).join(':') + ':****';
+  return '***';
+}
+function visitorCounts() {
+  const today = jakartaDateKey();
+  return {
+    total: visitorData.totalUnique,
+    today: Array.isArray(visitorData.daily[today]) ? visitorData.daily[today].length : 0,
+    totalVisits: visitorData.totalVisits,
+  };
+}
+// Catat kunjungan: perangkat baru menaikkan total unik; perangkat sama
+// (cookie sama) tidak dobel. visit=true hanya saat halaman dimuat/berpindah
+// halaman (heartbeat footer 15 detik tidak membuat baris kunjungan baru).
+function recordVisitor(req, rawPage, isVisit) {
+  const now = Date.now();
+  const page = VISITOR_PAGES.has(rawPage) ? rawPage : 'landing';
+  let deviceId = parseCookies(req)[VISITOR_COOKIE] || '';
+  let setCookie = null;
+  if (!/^[a-f0-9]{64}$/.test(deviceId)) {
+    deviceId = crypto.randomBytes(32).toString('hex');
+    const secure = String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim() === 'https';
+    setCookie = `${VISITOR_COOKIE}=${deviceId}; HttpOnly; Path=/; SameSite=Lax; Max-Age=${365 * 24 * 3600}${secure ? '; Secure' : ''}`;
+  }
+  const deviceHash = hashToken(deviceId);
+  const ua = String(req.headers['user-agent'] || '').slice(0, 300);
+  const ip = visitorIp(req);
+  const user = currentUser(req);
+  const info = {
+    device: detectDevice(ua), browser: detectBrowser(ua), os: detectOs(ua),
+    page, username: user?.username || null, role: user?.role || null,
+    ipMasked: maskIp(ip), ipHash: ip ? hashToken(ip) : null,
+  };
+  let dirty = false;
+  let dev = visitorData.devices[deviceHash];
+  if (!dev) {
+    dev = { firstSeen: now, lastSeen: now, lastVisitAt: 0, visits: 0, ...info };
+    visitorData.devices[deviceHash] = dev;
+    visitorData.totalUnique++;
+    dirty = true;
+    // Jaga file tetap ramping: perangkat terlama dibuang kalau sudah sangat
+    // banyak (total unik tetap tersimpan di counter).
+    const hashes = Object.keys(visitorData.devices);
+    if (hashes.length > 10000) {
+      hashes.sort((a, b) => (visitorData.devices[a].lastSeen || 0) - (visitorData.devices[b].lastSeen || 0));
+      for (const h of hashes.slice(0, hashes.length - 10000)) delete visitorData.devices[h];
+    }
+  }
+  const today = jakartaDateKey(now);
+  if (!Array.isArray(visitorData.daily[today])) visitorData.daily[today] = [];
+  if (!visitorData.daily[today].includes(deviceHash)) {
+    visitorData.daily[today].push(deviceHash);
+    dirty = true;
+    // Riwayat harian cukup 90 hari terakhir.
+    const cutoff = jakartaDateKey(now - 90 * 24 * 3600 * 1000);
+    for (const day of Object.keys(visitorData.daily)) if (day < cutoff) delete visitorData.daily[day];
+  }
+  // Baris kunjungan baru: muat/pindah halaman, di-throttle supaya refresh
+  // beruntun halaman+user yang sama tidak memenuhi daftar admin.
+  const last = visitorData.visits[0];
+  const duplicate = last && last.deviceHash === deviceHash && last.page === page
+    && (last.username || null) === info.username && now - last.at < 10000;
+  if (isVisit && !duplicate) {
+    visitorData.visits.unshift({ at: now, deviceHash, ...info });
+    visitorData.visits = visitorData.visits.slice(0, 200);
+    visitorData.totalVisits++;
+    dev.visits = (dev.visits || 0) + 1;
+    dev.lastVisitAt = now;
+    dirty = true;
+  }
+  for (const k of Object.keys(info)) {
+    if (dev[k] !== info[k]) { dev[k] = info[k]; dirty = true; }
+  }
+  if (now - (dev.lastSeen || 0) > 60000) dirty = true;
+  dev.lastSeen = now;
+  if (dirty) saveVisitorData();
+  return { counts: visitorCounts(), setCookie };
+}
+function visitorSummary() {
+  return {
+    ...visitorCounts(),
+    recent: visitorData.visits.slice(0, 20).map(v => ({
+      at: v.at, device: v.device, browser: v.browser, os: v.os, page: v.page,
+      username: v.username || null, role: v.role || null, ipMasked: v.ipMasked || '***',
+      deviceHash: String(v.deviceHash || '').slice(0, 8),
+    })),
+  };
+}
+
 function newSession(username, role) {
   const token = crypto.randomBytes(32).toString('hex');
   sessions.set(hashToken(token), { username, role, expiresAt: Date.now() + SESSION_TTL_MS });
@@ -758,6 +918,90 @@ function countTotalFitur() {
   return total;
 }
 
+
+// ---------- info server (khusus user login) ----------
+// Angka realtime mesin panel: CPU, RAM, disk, load, uptime, jaringan.
+// TIDAK menampilkan IP, hostname, path folder, token, atau data pribadi.
+let cpuSample = null, netSample = null;
+function cpuTimesTotal() {
+  let idle = 0, total = 0;
+  for (const c of os.cpus()) {
+    for (const k of Object.keys(c.times)) total += c.times[k];
+    idle += c.times.idle;
+  }
+  return { idle, total };
+}
+function cpuUsagePercent() {
+  const cur = cpuTimesTotal();
+  const prev = cpuSample;
+  cpuSample = cur;
+  if (!prev || cur.total <= prev.total) return null;
+  const pct = 100 * (1 - (cur.idle - prev.idle) / (cur.total - prev.total));
+  return Math.max(0, Math.min(100, Math.round(pct * 10) / 10));
+}
+function networkTotals() {
+  try {
+    let rx = 0, tx = 0;
+    for (const line of fs.readFileSync('/proc/net/dev', 'utf8').split('\n').slice(2)) {
+      const [name, rest] = line.split(':');
+      if (!rest || name.trim() === 'lo') continue;
+      const f = rest.trim().split(/\s+/).map(Number);
+      if (Number.isFinite(f[0])) rx += f[0];
+      if (Number.isFinite(f[8])) tx += f[8];
+    }
+    return { rx, tx };
+  } catch { return null; }
+}
+function networkInfo() {
+  const cur = networkTotals();
+  if (!cur) return null;
+  const now = Date.now();
+  const prev = netSample;
+  netSample = { ...cur, at: now };
+  const rate = prev && now > prev.at
+    ? { rxRate: Math.max(0, (cur.rx - prev.rx) * 1000 / (now - prev.at)),
+        txRate: Math.max(0, (cur.tx - prev.tx) * 1000 / (now - prev.at)) }
+    : { rxRate: null, txRate: null };
+  return { rxTotal: cur.rx, txTotal: cur.tx, ...rate };
+}
+function diskInfo() {
+  try {
+    const st = fs.statfsSync(ROOT);
+    const total = st.blocks * st.bsize;
+    const free = st.bavail * st.bsize;
+    return { total, free, used: total - free };
+  } catch { return null; }
+}
+function serverInfo() {
+  const totalMem = os.totalmem();
+  let freeMem = os.freemem();
+  try {
+    const avail = fs.readFileSync('/proc/meminfo', 'utf8').match(/^MemAvailable:\s+(\d+) kB/m);
+    if (avail) freeMem = Number(avail[1]) * 1024;
+  } catch { /* fallback os.freemem */ }
+  const mem = process.memoryUsage();
+  return {
+    serverTime: Date.now(),
+    cpu: { percent: cpuUsagePercent(), cores: os.cpus().length,
+      model: (os.cpus()[0]?.model || '').replace(/\s+/g, ' ').trim() || null },
+    load: os.loadavg().map(x => Math.round(x * 100) / 100),
+    memory: { total: totalMem, used: totalMem - freeMem, free: freeMem,
+      processRss: mem.rss, processHeapUsed: mem.heapUsed },
+    disk: diskInfo(),
+    network: networkInfo(),
+    uptimeServerSec: Math.floor(os.uptime()),
+    uptimePanelSec: Math.floor(process.uptime()),
+    node: process.version,
+    platform: os.platform() + ' ' + os.arch(),
+    panel: { status: 'online', worker: botWorkerReady ? 'siap' : 'memuat' },
+    botAktif: [store.admin.username, ...store.members.map(m => m.username)]
+      .filter(u => botStates.get(u)?.status === 'terhubung').length,
+    totalAkun: store.members.length,
+    totalFitur: countTotalFitur(),
+    visitors: visitorCounts(),
+  };
+}
+
 // ---------- API ----------
 async function handleApi(req, res, url) {
   const p = url.pathname;
@@ -767,8 +1011,13 @@ async function handleApi(req, res, url) {
 
   // Statistik publik halaman awal (belum login): HANYA angka hitungan,
   // tanpa username/nomor/data pribadi. Hitungan sama seperti Panel Admin.
-  if (p === '/api/weather' && req.method === 'GET') {
-    return sendJson(res, 200, { serverTime: now, weather: await weatherFor(req) });
+  // Jumlah pengunjung footer: publik HANYA angka total + hari ini.
+  // Sekalian mencatat kunjungan perangkat ini (cookie unik httpOnly).
+  if (p === '/api/visitors' && req.method === 'GET') {
+    const { counts, setCookie } = recordVisitor(req, url.searchParams.get('page'),
+      url.searchParams.get('visit') === '1');
+    return sendJson(res, 200, { serverTime: now, visitors: counts },
+      setCookie ? { 'set-cookie': setCookie } : {});
   }
 
   if (p === '/api/public-stats' && req.method === 'GET') {
@@ -781,6 +1030,13 @@ async function handleApi(req, res, url) {
       botAktif: [store.admin.username, ...store.members.map(m => m.username)]
         .filter(u => botStates.get(u)?.status === 'terhubung').length,
     });
+  }
+
+  // Info Server: khusus user login (member/admin), tidak untuk publik.
+  if (p === '/api/server-info' && req.method === 'GET') {
+    const u = currentUser(req);
+    if (!u) return sendJson(res, 401, { error: 'Belum login.' });
+    return sendJson(res, 200, serverInfo());
   }
 
   // Cek isian login realtime saat mengetik (debounce di klien, rate-limit
@@ -990,6 +1246,7 @@ async function handleApi(req, res, url) {
           publicBot(store.admin.username, store.admin.botNumber, null),
           ...store.members.map(m => publicBot(m.username, m.botNumber, botStates.get(m.username)?.status === 'terhubung' ? now + Math.max(0, m.remainingMs || 0) : null)),
         ],
+        visitors: visitorSummary(),
         members: store.members.map(m => publicMember(m, now)),
         requests: store.requests.slice().sort((a, b) => b.createdAt - a.createdAt),
       });
@@ -1121,65 +1378,6 @@ function serveStatic(req, res, url) {
   res.end(fs.readFileSync(file));
 }
 
-
-// Cuaca footer: geolokasi IP pengunjung (tidak disimpan/dilog) + Open-Meteo.
-const weatherCache = new Map(); // kunci lat,lon bulat -> {at, data}
-const WMO = c =>
-  c === 0 ? ['Cerah', 'sun'] :
-  c <= 2 ? ['Cerah berawan', 'cloud-sun'] :
-  c === 3 ? ['Berawan', 'cloud'] :
-  c === 45 || c === 48 ? ['Berkabut', 'fog'] :
-  c >= 51 && c <= 57 ? ['Gerimis', 'rain'] :
-  c >= 61 && c <= 67 ? ['Hujan', 'rain'] :
-  c >= 71 && c <= 77 ? ['Salju', 'snow'] :
-  c >= 80 && c <= 82 ? ['Hujan deras', 'rain'] :
-  c >= 95 ? ['Hujan petir', 'storm'] : ['Berawan', 'cloud'];
-async function weatherFor(req) {
-  let lat = -6.2088, lon = 106.8456, city = 'Jakarta', region = 'DKI Jakarta';
-  try {
-    const fwd = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim();
-    const ip = fwd || req.socket.remoteAddress || '';
-    if (ip && !/^(127\.|::1|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(ip)) {
-      const g = await fetch('https://ipwho.is/' + encodeURIComponent(ip),
-        { signal: AbortSignal.timeout(4000) }).then(r => r.json()).catch(() => null);
-      if (g?.success && Number.isFinite(g.latitude)) {
-        lat = g.latitude; lon = g.longitude; city = g.city || city; region = g.region || '';
-      }
-    }
-  } catch { /* fallback Jakarta */ }
-  const key = lat.toFixed(2) + ',' + lon.toFixed(2);
-  const hit = weatherCache.get(key);
-  if (hit && Date.now() - hit.at < 10 * 60 * 1000) return { ...hit.data, city, region };
-  try {
-    // MET Norway (gratis tanpa key); Open-Meteo kena limit IP bersama VM.
-    const w = await fetch('https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=' +
-      lat.toFixed(4) + '&lon=' + lon.toFixed(4),
-      { headers: { 'user-agent': 'BotMDPanel/1.0 (panel bot member)' },
-        signal: AbortSignal.timeout(6000) }).then(r => r.json());
-    const now0 = w.properties?.timeseries?.[0]?.data;
-    const temp = now0?.instant?.details?.air_temperature;
-    const humidity = now0?.instant?.details?.relative_humidity;
-    const symbol = String(now0?.next_1_hours?.summary?.symbol_code || 'cloudy');
-    if (!Number.isFinite(temp)) throw new Error('cuaca kosong');
-    const [label, icon] =
-      /thunder/.test(symbol) ? ['Hujan petir', 'storm'] :
-      /heavyrain|rainshowers/.test(symbol) ? ['Hujan', 'rain'] :
-      /rain|drizzle|sleet/.test(symbol) ? ['Gerimis', 'rain'] :
-      /snow/.test(symbol) ? ['Salju', 'snow'] :
-      /fog/.test(symbol) ? ['Berkabut', 'fog'] :
-      /clearsky|fair/.test(symbol) ? ['Cerah', 'sun'] :
-      /partlycloudy/.test(symbol) ? ['Cerah berawan', 'cloud-sun'] :
-      ['Berawan', 'cloud'];
-    const data = { city, region, label, icon,
-      temp: Math.round(temp),
-      humidity: Number.isFinite(humidity) ? Math.round(humidity) : null };
-    weatherCache.set(key, { at: Date.now(), data });
-    return data;
-  } catch {
-    return hit ? { ...hit.data, city, region }
-      : { city, region, label: 'Berawan', icon: 'cloud', temp: null, humidity: null };
-  }
-}
 
 const server = http.createServer(async (req, res) => {
   try {

@@ -68,9 +68,17 @@ dari web, durasi & runtime akurat realtime, tanpa domain.
   rapi dengan bottom nav. Ikon semuanya SVG, scroll ringan.
 - Animasi log hacker saat masuk halaman awal, masuk dashboard, dan keluar.
 - **Footer ramping gaya GitHub**: jam realtime + hari/tanggal Bahasa
-  Indonesia, dan cuaca daerah pengunjung (deteksi otomatis dari IP, ikon SVG
-  sesuai kondisi, suhu + kota), refresh berkala.
+  Indonesia, dan **jumlah pengunjung** (total unik per perangkat + hari
+  ini) realtime. Perangkat pengunjung terdeteksi otomatis (HP/tablet/
+  desktop + browser); admin melihat daftar pengunjung terakhir di Panel
+  Admin, datanya tersimpan di folder `PENGUNJUNG/`.
 - Tombol scroll ke atas di pojok kanan bawah saat halaman digeser ke bawah.
+- Tautan **Policy** dan **DMCA** di footer membuka halaman Kebijakan
+  Privasi dan kebijakan hak cipta lengkap dengan tombol kembali.
+- Menu **Info Server** (khusus login, di nav desktop + menu garis tiga
+  mobile): CPU, RAM, disk, beban sistem, jaringan, uptime server/panel,
+  versi Node, bot aktif, total akun, dan pengunjung — realtime tiap
+  2 detik dengan bar pemakaian berwarna. Tanpa IP/hostname/path server.
 
 </details>
 
@@ -112,6 +120,8 @@ web-botmd/
 │                          menjalankan bot tiap member)
 ├── web/                 ← panel web (server.js + public/ + bot-worker.mjs)
 ├── opentunnel/          ← folder khusus OpenTunnel (rute botmd → 127.0.0.1:3003)
+├── PENGUNJUNG/          ← data pengunjung web (pengunjung.json PRIVAT,
+│                          tidak ikut GitHub; hanya template .example)
 ├── AKSES_WEB/           ← data akses panel PRIVAT (tidak ikut GitHub)
 │   ├── akses.json
 │   ├── admin/           ← akun + sesi admin
@@ -208,7 +218,8 @@ pengaturan tersimpan dan berlaku saat bot start.
 <details>
 <summary><b>🔒 Keamanan</b></summary>
 
-- `AKSES_WEB/`, sesi bot, `.env`, dan log **tidak** disimpan di repo ini —
+- `AKSES_WEB/`, `PENGUNJUNG/pengunjung.json`, sesi bot, `.env`, dan log
+  **tidak** disimpan di repo ini —
   jangan pernah di-upload.
 - Password akun panel hanya tersimpan sebagai hash (scrypt); sesi login
   hanya menyimpan hash token. Tidak ada password/token yang ditulis di repo.
@@ -216,8 +227,11 @@ pengaturan tersimpan dan berlaku saat bot start.
   memakai konteks akun yang dimasukkan dan endpoint-nya dibatasi
   (rate-limit), password tidak di-log dan tidak diperiksa ke akun lain.
 - Statistik publik halaman awal hanya berupa angka, tanpa username/nomor.
-- Cuaca footer memakai geolokasi IP pengunjung di server; IP tidak
-  disimpan/dilog, dan ada fallback rapi kalau deteksi gagal.
+- Pengunjung dihitung unik per perangkat lewat cookie id acak httpOnly;
+  yang disimpan di `PENGUNJUNG/pengunjung.json` hanya hash id perangkat +
+  hash IP (IP tampil tersensor di Panel Admin), tanpa data pribadi
+  berlebih. Endpoint publik footer hanya mengembalikan angka total +
+  hari ini; daftar kunjungan terakhir khusus admin login.
 - Nomor pairing bot utama di config dikosongkan: bot tidak pairing otomatis
   ke nomor bawaan, pairing hanya dari input di web.
 - **Aturan tetap:** setiap perubahan panel web Bot MD wajib di-upload ke

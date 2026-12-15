@@ -5,7 +5,12 @@ const mobileMenu = document.getElementById('mobile-menu');
 const menuBtn = document.getElementById('menu-btn');
 let menuOpen = false;
 document.getElementById('year').textContent = new Date().getFullYear();
-// ---------- footer: jam realtime + cuaca daerah pengunjung ----------
+// ---------- footer: jam realtime + jumlah pengunjung ----------
+// Jumlah pengunjung unik per perangkat (cookie httpOnly dari server,
+// tersimpan di folder PENGUNJUNG/) tampil realtime di footer: total +
+// hari ini. Kunjungan tercatat saat halaman dimuat/berpindah halaman;
+// heartbeat 15 detik hanya memperbarui angka, tidak membuat baris baru.
+let paintFooterVisitors = () => {};
 (function footerLive() {
   const clockEl = document.getElementById('footer-clock');
   const dateEl = document.getElementById('footer-date');
@@ -24,21 +29,35 @@ document.getElementById('year').textContent = new Date().getFullYear();
   };
   tick();
   setInterval(tick, 1000);
-  const paintWeather = async () => {
+  let lastVisitorPage = null;
+  let visitorPainting = null, visitorQueued = false;
+  // Serial: panggilan bersamaan saat cookie perangkat belum ada bisa
+  // membuat dua id perangkat untuk browser yang sama (hitung dobel).
+  paintFooterVisitors = () => {
+    if (visitorPainting) { visitorQueued = true; return visitorPainting; }
+    visitorPainting = (async () => {
     try {
-      const d = await api('/api/weather');
-      const w = d.weather || {};
-      document.getElementById('footer-weather').textContent =
-        (w.temp != null ? w.temp + '°C · ' : '') + (w.label || 'Berawan') +
-        (w.humidity != null ? ' · kelembapan ' + w.humidity + '%' : '');
-      document.getElementById('footer-city').textContent =
-        [w.city, w.region].filter(Boolean).join(', ') || 'Indonesia';
-      document.querySelector('#footer-weather-icon use')
-        ?.setAttribute('href', '#i-' + (w.icon || 'cloud'));
+      const page = typeof view === 'string' ? view : 'landing';
+      const isVisit = page !== lastVisitorPage;
+      const d = await api('/api/visitors?page=' + encodeURIComponent(page) + (isVisit ? '&visit=1' : ''));
+      lastVisitorPage = page;
+      const v = d.visitors || {};
+      const el = document.getElementById('footer-visitors');
+      if (el) el.textContent =
+        Number(v.total || 0).toLocaleString('id-ID') + ' pengunjung · ' +
+        Number(v.today || 0).toLocaleString('id-ID') + ' hari ini';
     } catch { /* footer tetap rapi, coba lagi siklus berikutnya */ }
+    })().finally(() => {
+      visitorPainting = null;
+      if (visitorQueued) { visitorQueued = false; paintFooterVisitors(); }
+    });
+    return visitorPainting;
   };
-  paintWeather();
-  setInterval(paintWeather, 10 * 60 * 1000);
+  // Tunda sesaat: variabel view/me di bawah baru terdefinisi sesudah
+  // script selesai dimuat, kunjungan pertama tercatat dengan halaman benar.
+  document.querySelectorAll('[data-footer-go]').forEach(b => b.onclick = () => go(b.dataset.footerGo));
+  setTimeout(paintFooterVisitors, 0);
+  setInterval(paintFooterVisitors, 15000);
 })();
 
 
@@ -150,9 +169,9 @@ function renderNav() {
   if (!me) {
     items.push(['landing', 'home', 'Beranda'], ['login', 'login', 'Masuk'], ['request', 'mail', 'Minta Akses']);
   } else if (me.role === 'admin') {
-    items.push(['admin', 'shield', 'Panel Admin'], ['landing', 'home', 'Beranda']);
+    items.push(['admin', 'shield', 'Panel Admin'], ['server', 'server', 'Info Server'], ['landing', 'home', 'Beranda']);
   } else {
-    items.push(['member', 'gauge', 'Dashboard'], ['landing', 'home', 'Beranda']);
+    items.push(['member', 'gauge', 'Dashboard'], ['server', 'server', 'Info Server'], ['landing', 'home', 'Beranda']);
   }
   const isActive = v => view === v;
   topnav.innerHTML = items.map(([v, i, label]) =>
@@ -162,7 +181,7 @@ function renderNav() {
   // Menu mobile: tombol garis tiga kanan atas header, panel dropdown
   // solid yang bisa di-scroll internal, berkategori Navigasi + Akun.
   // Bottom nav lama dihapus supaya tidak menutupi konten di bawahnya.
-  const mmColor = { gauge: '#4ade80', shield: '#c4b5fd', home: '#22d3ee', login: '#4ade80', mail: '#fbbf24', logout: '#fca5a5' };
+  const mmColor = { gauge: '#4ade80', shield: '#c4b5fd', server: '#fbbf24', home: '#22d3ee', login: '#4ade80', mail: '#fbbf24', logout: '#fca5a5' };
   const mmItem = ([v, i, label]) =>
     `<button type="button" role="menuitem" class="mm-item ${isActive(v) ? 'active' : ''}" data-go="${v}"><span class="mm-ic" style="color:${mmColor[i] || '#94a3b8'};background:${(mmColor[i] || '#94a3b8')}22">${icon(i, 'ic sm')}</span><span>${label}</span></button>`;
   const navItems = me ? items : items.filter(([v]) => v === 'landing');
@@ -1143,6 +1162,11 @@ function renderAdmin() {
     <p class="sub">Nomor bot tiap member, statusnya, dan sisa durasi run-nya — realtime.</p>
     <div class="bots-list" id="bots-list"></div>
   </section>
+  <section class="card panel" style="margin-bottom:22px">
+    <h2>${icon('users')}Pengunjung Terakhir</h2>
+    <p class="sub">Siapa saja yang masuk web ini — perangkat terdeteksi otomatis (HP/tablet/desktop + browser), tersimpan di folder PENGUNJUNG. IP tampil tersensor.</p>
+    <div id="visitors-wrap"></div>
+  </section>
   <div class="admin-grid">
     <div>
       <form class="card panel" id="create-member-form" novalidate>
@@ -1463,6 +1487,41 @@ function paintMembers() {
   }
 }
 
+// Daftar pengunjung terakhir (admin): waktu, perangkat+browser terdeteksi
+// otomatis, halaman, username kalau login, IP tersensor.
+const VISITOR_PAGE_LABEL = { landing: 'Halaman Awal', request: 'Minta Akses', member: 'Dashboard Member', admin: 'Panel Admin', server: 'Info Server', policy: 'Kebijakan Privasi', dmca: 'DMCA' };
+const VISITOR_DEVICE = {
+  hp: ['HP', 'phone', '#4ade80'],
+  tablet: ['Tablet', 'tablet', '#22d3ee'],
+  desktop: ['Desktop', 'monitor', '#c4b5fd'],
+};
+function paintVisitors() {
+  const wrap = document.getElementById('visitors-wrap');
+  if (!wrap) return;
+  const v = adminData.visitors || { total: 0, today: 0, totalVisits: 0, recent: [] };
+  const chips = `<div class="visitor-chips">
+    <span class="visitor-chip">${icon('users', 'ic sm')}<b>${Number(v.total || 0).toLocaleString('id-ID')}</b> pengunjung unik</span>
+    <span class="visitor-chip">${icon('calendar', 'ic sm')}<b>${Number(v.today || 0).toLocaleString('id-ID')}</b> hari ini</span>
+    <span class="visitor-chip">${icon('eye', 'ic sm')}<b>${Number(v.totalVisits || 0).toLocaleString('id-ID')}</b> total kunjungan</span>
+  </div>`;
+  if (!v.recent?.length) {
+    wrap.innerHTML = chips + `<div class="empty">${icon('users')}<p>Belum ada kunjungan tercatat.<br>Pengunjung yang membuka web ini muncul di sini realtime.</p></div>`;
+    return;
+  }
+  wrap.innerHTML = chips + `<div class="visitor-list">${v.recent.map(r => {
+    const [devLabel, devIcon, devColor] = VISITOR_DEVICE[r.device] || VISITOR_DEVICE.desktop;
+    return `<article class="visitor-row">
+      <span class="visitor-ic" style="color:${devColor};background:${devColor}22">${icon(devIcon, 'ic sm')}</span>
+      <div class="visitor-main">
+        <div class="visitor-title"><span class="visitor-name">${esc(r.username || 'Tamu')}</span>
+          <span class="badge ${r.role === 'admin' ? 'menunggu' : r.username ? 'aktif' : 'belum'}">${r.role === 'admin' ? 'Admin' : r.username ? 'Member' : 'Belum login'}</span></div>
+        <div class="visitor-meta">${fmtDate(r.at)} · ${esc(VISITOR_PAGE_LABEL[r.page] || r.page || 'Halaman Awal')}</div>
+        <div class="visitor-meta">${devLabel} · ${esc(r.os || '')} · ${esc(r.browser || '')} · IP ${esc(r.ipMasked || '***')}</div>
+      </div>
+    </article>`;
+  }).join('')}</div>`;
+}
+
 let adminPaintSig = '';
 function paintAdmin() {
   const stats = document.getElementById('admin-stats');
@@ -1474,6 +1533,8 @@ function paintAdmin() {
     adminData.bot?.status, adminData.bot?.pairingCode, adminData.bot?.method,
     (adminData.bot?.qrDataUrl || '').length, (adminData.bot?.log || []).length,
     approveOpenId, adminData.totalFitur,
+    adminData.visitors?.total, adminData.visitors?.today,
+    (adminData.visitors?.recent || []).map(v => [v.at, v.username, v.page, v.device]),
   ]);
   if (sig === adminPaintSig) return; // data sama: DOM tidak disentuh, scroll tetap ringan
   adminPaintSig = sig;
@@ -1505,6 +1566,7 @@ function paintAdmin() {
   }
 
   paintMembers();
+  paintVisitors();
 
   const list = document.getElementById('requests-list');
   const pending = adminData.requests.filter(r => r.status === 'menunggu');
@@ -1630,16 +1692,187 @@ function openEditDuration(username, startMode = 'atur') {
   };
 }
 
+// ---------- halaman Info Server (khusus login, realtime) ----------
+const fmtBytes = n => {
+  if (!Number.isFinite(n)) return '–';
+  const u = ['B', 'KB', 'MB', 'GB', 'TB'];
+  let i = 0; while (n >= 1024 && i < u.length - 1) { n /= 1024; i++; }
+  return (i === 0 ? Math.round(n) : n.toFixed(n >= 100 ? 0 : 1)) + ' ' + u[i];
+};
+const fmtUptime = sec => {
+  sec = Math.max(0, Math.floor(sec || 0));
+  const d = Math.floor(sec / 86400), h = Math.floor(sec % 86400 / 3600), m = Math.floor(sec % 3600 / 60);
+  return (d ? d + ' hari ' : '') + h + ' jam ' + m + ' mnt';
+};
+const barLevel = pct => pct >= 90 ? 'crit' : pct >= 70 ? 'warn' : 'ok';
+function serverCard(id, iconName, color, label, withBar) {
+  return `<article class="card stat server-stat">
+    <div class="s-label"><span class="server-ic" style="color:${color};background:${color}22">${icon(iconName, 'ic sm')}</span>${label}</div>
+    <div class="s-value" id="sv-${id}">–</div>
+    ${withBar ? `<div class="usage-bar"><span id="sv-${id}-bar" class="ok"></span></div>` : ''}
+    <p class="s-note" id="sv-${id}-note">Memuat…</p></article>`;
+}
+function renderServer() {
+  app.innerHTML = `
+  <div class="dash-head">
+    <div><h1>Info Server</h1><p>Kondisi mesin panel secara realtime — CPU, RAM, disk, jaringan, dan uptime.</p></div>
+    <span class="user-chip"><span class="live-dot"></span>Realtime</span>
+  </div>
+  <section class="stat-grid server-grid">
+    ${serverCard('cpu', 'cpu', '#4ade80', 'CPU', true)}
+    ${serverCard('ram', 'ram', '#22d3ee', 'RAM', true)}
+    ${serverCard('disk', 'disk', '#c4b5fd', 'Disk', true)}
+    ${serverCard('load', 'activity', '#fbbf24', 'Beban Sistem', true)}
+    ${serverCard('uptime-server', 'clock', '#4ade80', 'Uptime Server')}
+    ${serverCard('uptime-panel', 'gauge', '#22d3ee', 'Uptime Panel')}
+    ${serverCard('network', 'globe', '#f472b6', 'Jaringan')}
+    ${serverCard('status', 'server', '#4ade80', 'Status Panel')}
+    ${serverCard('bot', 'bot', '#4ade80', 'Bot Aktif')}
+    ${serverCard('akun', 'users', '#22d3ee', 'Total Akun')}
+    ${serverCard('pengunjung', 'eye', '#c4b5fd', 'Pengunjung')}
+    ${serverCard('node', 'spark', '#fbbf24', 'Runtime')}
+  </section>
+  <p class="server-foot" id="sv-updated">Memuat data server…</p>`;
+  const set = (id, value, note, pct) => {
+    const v = document.getElementById('sv-' + id);
+    if (!v) return;
+    if (v.textContent !== value) v.textContent = value;
+    const n = document.getElementById('sv-' + id + '-note');
+    if (n && n.textContent !== note) n.textContent = note;
+    const bar = document.getElementById('sv-' + id + '-bar');
+    if (bar && Number.isFinite(pct)) {
+      bar.style.width = Math.max(0, Math.min(100, pct)) + '%';
+      bar.className = barLevel(pct);
+    }
+  };
+  const refresh = async () => {
+    try {
+      const d = await api('/api/server-info');
+      const ramPct = d.memory.total ? d.memory.used / d.memory.total * 100 : 0;
+      const diskPct = d.disk?.total ? d.disk.used / d.disk.total * 100 : 0;
+      const loadPct = d.cpu.cores ? d.load[0] / d.cpu.cores * 100 : 0;
+      set('cpu', d.cpu.percent == null ? '…' : d.cpu.percent.toFixed(1) + '%',
+        d.cpu.cores + ' core' + (d.cpu.model ? ' · ' + d.cpu.model : ''), d.cpu.percent);
+      set('ram', ramPct.toFixed(1) + '%',
+        fmtBytes(d.memory.used) + ' dari ' + fmtBytes(d.memory.total) + ' · panel ' + fmtBytes(d.memory.processRss), ramPct);
+      set('disk', d.disk ? diskPct.toFixed(1) + '%' : '–',
+        d.disk ? fmtBytes(d.disk.used) + ' dari ' + fmtBytes(d.disk.total) + ' · bebas ' + fmtBytes(d.disk.free) : 'Tidak terbaca', diskPct);
+      set('load', d.load[0].toFixed(2),
+        'Rata-rata 1 · 5 · 15 mnt: ' + d.load.map(x => x.toFixed(2)).join(' · '), loadPct);
+      set('uptime-server', fmtUptime(d.uptimeServerSec), 'Sejak mesin server menyala.');
+      set('uptime-panel', fmtUptime(d.uptimePanelSec), 'Sejak panel Bot MD dijalankan.');
+      set('network', d.network?.rxRate == null ? '…' : '↓ ' + fmtBytes(d.network.rxRate) + '/dtk',
+        d.network ? 'Naik ↑ ' + fmtBytes(d.network.txRate || 0) + '/dtk · total turun ' + fmtBytes(d.network.rxTotal) + ' · naik ' + fmtBytes(d.network.txTotal) : 'Tidak terbaca');
+      set('status', d.panel.status === 'online' ? 'Online' : d.panel.status,
+        'Mesin bot: ' + d.panel.worker + ' · ' + d.totalFitur + ' fitur terdaftar.');
+      set('bot', String(d.botAktif), 'Bot yang sedang terhubung realtime.');
+      set('akun', String(d.totalAkun), 'Akun member terdaftar di panel.');
+      set('pengunjung', Number(d.visitors.total).toLocaleString('id-ID'),
+        Number(d.visitors.today).toLocaleString('id-ID') + ' hari ini · ' +
+        Number(d.visitors.totalVisits).toLocaleString('id-ID') + ' total kunjungan.');
+      set('node', d.node, 'Node.js · ' + d.platform);
+      const up = document.getElementById('sv-updated');
+      if (up) up.textContent = 'Diperbarui ' + new Date(d.serverTime).toLocaleTimeString('id-ID', { hour12: false }).replace(/\./g, ':') + ' · otomatis tiap 2 detik';
+    } catch (e) {
+      if (e.status === 401) { me = null; view = 'landing'; render(); }
+    }
+  };
+  refresh();
+  pollTimer = setInterval(refresh, 2000);
+}
+
+// ---------- halaman Policy & DMCA ----------
+function legalPage({ iconName, color, title, intro, sections }) {
+  app.innerHTML = `
+  <div class="legal-wrap">
+    <button type="button" class="btn ghost small legal-back" data-legal-back>${icon('home', 'ic sm')}Kembali</button>
+    <section class="card panel legal-card">
+      <div class="legal-head">
+        <span class="legal-ic" style="color:${color};background:${color}22">${icon(iconName, 'ic lg')}</span>
+        <div><h1>${title}</h1><p class="sub">${intro}</p></div>
+      </div>
+      ${sections.map(([ic, h, body]) => `
+      <article class="legal-section">
+        <h2>${icon(ic, 'ic sm')}${h}</h2>
+        ${body.map(t => `<p>${t}</p>`).join('')}
+      </article>`).join('')}
+      <p class="legal-foot">Terakhir diperbarui: 15 Desember 2026 · Bot MD — Panel Member &amp; Admin</p>
+    </section>
+  </div>`;
+  app.querySelector('[data-legal-back]').onclick = () => go('landing');
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+function renderPolicy() {
+  legalPage({
+    iconName: 'shield', color: '#4ade80',
+    title: 'Kebijakan Privasi',
+    intro: 'Bagaimana panel Bot MD menyimpan dan melindungi data member, admin, dan pengunjung.',
+    sections: [
+      ['user', 'Data yang disimpan', [
+        'Data akun panel: username, peran (member/admin), sisa durasi, status akun, dan catatan dari owner bila ada. Password <b>tidak pernah disimpan sebagai teks asli</b> — hanya hash aman (scrypt).',
+        'Data bot: nomor WhatsApp yang kamu pairing dari web, sesi bot, serta pengaturan botmu sendiri (simbol prefix, nomor owner, sticker package, dan saklar fitur grup). Sesi tiap akun tersimpan terpisah dan tidak dibagikan ke member lain.',
+        'Data pengunjung web: jumlah pengunjung dihitung unik per perangkat lewat cookie acak. Yang disimpan hanya hash id perangkat, jenis perangkat (HP/tablet/desktop), browser, halaman yang dibuka, waktu kunjungan, dan username bila sedang login. IP tidak ditampilkan utuh (tersensor) dan tidak ada data pribadi berlebih yang dikumpulkan.',
+      ]],
+      ['eye', 'Tujuan penggunaan', [
+        'Data dipakai hanya untuk menjalankan panel: login, pairing dan menjalankan bot, menghitung sisa durasi/runtime secara realtime, menampilkan statistik pengunjung ke owner, dan menjaga keamanan akun.',
+        'Data tidak dijual, tidak disewakan, dan tidak dibagikan ke pihak ketiga untuk iklan atau pemasaran.',
+      ]],
+      ['key', 'Keamanan', [
+        'Sesi login memakai cookie httpOnly dan token-nya hanya disimpan sebagai hash di server, berlaku 7 hari. Login tab Member dan Admin diperiksa ketat di server.',
+        'Data akses dan data pengunjung tersimpan di folder privat server dan tidak pernah di-upload ke repositori publik. Hanya kode panel dan template kosong yang dipublikasikan.',
+        'Meski begitu, tidak ada sistem yang 100% aman. Jaga password akunmu, jangan bagikan kode pairing WhatsApp ke siapa pun, dan segera hubungi owner bila mencurigai akunmu dipakai orang lain.',
+      ]],
+      ['check', 'Hak pengguna', [
+        'Kamu berhak meminta owner melihat, memperbaiki, atau menghapus data akun dan sesi botmu. Menghapus sesi bot bisa dilakukan sendiri lewat tombol <b>Stop Bot &amp; Hapus Sesi</b> di dashboard.',
+        'Cookie pengunjung hanya dipakai untuk menghitung pengunjung unik; menghapus cookie browser akan membuat perangkatmu terhitung sebagai pengunjung baru.',
+      ]],
+      ['mail', 'Kontak owner', [
+        'Pertanyaan soal privasi, permintaan hapus data, atau laporan keamanan: hubungi owner (WILYKUN) lewat kontak yang kamu pakai saat meminta akses panel. Sertakan username akunmu supaya permintaan bisa diverifikasi.',
+      ]],
+    ],
+  });
+}
+function renderDmca() {
+  legalPage({
+    iconName: 'note', color: '#fbbf24',
+    title: 'DMCA — Kebijakan Hak Cipta',
+    intro: 'Panel Bot MD menghormati hak cipta. Halaman ini menjelaskan cara melaporkan pelanggaran dan tindakan yang kami ambil.',
+    sections: [
+      ['shield', 'Kebijakan hak cipta', [
+        'Bot MD adalah panel untuk menjalankan bot WhatsApp milik pengguna sendiri. Konten yang dikirim, diunduh, atau diteruskan oleh bot adalah tanggung jawab pemilik akun bot tersebut.',
+        'Pengguna dilarang memakai bot untuk menyebarkan konten berhak cipta tanpa izin, termasuk musik, video, gambar, stiker, dan teks milik pihak lain.',
+      ]],
+      ['mail', 'Cara melaporkan pelanggaran', [
+        'Pemilik hak cipta atau wakil resminya dapat melapor ke owner (WILYKUN) lewat kontak owner panel, dengan menyertakan: identitas pelapor, karya asli yang dilanggar, bukti kepemilikan, lokasi/username akun yang diduga melanggar, dan pernyataan bahwa laporan dibuat dengan itikad baik.',
+        'Laporan yang lengkap diproses lebih cepat. Laporan tanpa bukti kepemilikan yang jelas dapat kami minta dilengkapi terlebih dahulu.',
+      ]],
+      ['trash', 'Tindakan penghapusan', [
+        'Bila laporan terbukti valid, owner dapat menghentikan bot terkait, menghapus sesi bot, menonaktifkan akun member, atau menghapus akun secara permanen, tergantung tingkat pelanggaran.',
+        'Pelanggaran berulang berakibat penghentian akun tanpa pengembalian sisa durasi. Pengguna yang merasa laporannya keliru dapat mengajukan keberatan ke owner dengan bukti pendukung.',
+      ]],
+      ['user', 'Tanggung jawab pengguna bot', [
+        'Setiap member bertanggung jawab penuh atas nomor WhatsApp, sesi, dan semua aktivitas botnya, termasuk konten yang dihasilkan fitur bot (stiker, unduhan, dan balasan otomatis).',
+        'Panel dan owner tidak bertanggung jawab atas penyalahgunaan bot oleh member. Gunakan bot secara wajar dan patuhi ketentuan WhatsApp serta hukum yang berlaku.',
+      ]],
+    ],
+  });
+}
+
 // ---------- render utama ----------
 function render() {
   // Sudah login tapi view menunjuk halaman publik/peran lain → dashboard
   // sendiri, bukan halaman awal (jangan terlihat seperti terpental keluar).
-  if (me && view !== homeView()) view = homeView();
+  if (me && view !== homeView() && !['server', 'policy', 'dmca'].includes(view)) view = homeView();
+  if (!me && view === 'server') view = 'landing';
   document.body.classList.toggle('no-topbar', !me && (view === 'landing' || view === 'request'));
   renderNav();
+  paintFooterVisitors();
   if (view === 'request') return renderRequest();
   if (view === 'member' && me?.role === 'member') return renderMember();
   if (view === 'admin' && me?.role === 'admin') return renderAdmin();
+  if (view === 'server' && me) return renderServer();
+  if (view === 'policy') return renderPolicy();
+  if (view === 'dmca') return renderDmca();
   view = 'landing';
   renderLanding();
 }
