@@ -324,6 +324,38 @@ function memberStatus(m, now = Date.now()) {
   if (m.expiresAt <= now) return 'kedaluwarsa';
   return 'aktif';
 }
+
+// Notif login pintar: pesan jelas + kata lucu acak + persen prediksi dari
+// konteks akun yang dimasukkan saja (tidak memeriksa password akun lain).
+const LOGIN_QUIPS = {
+  SANDI_SALAH: [
+    'Password-nya kayaknya lagi ngambek.',
+    'Hampir! Tinggal password-nya yang belum jodoh.',
+    'Keyboard-nya tidak salah, password-nya yang meleset.',
+    'Satu huruf saja bisa bikin drama, ya.',
+  ],
+  BELUM_TERDAFTAR: [
+    'Username ini belum kenalan sama panel.',
+    'Dicari ke mana-mana, akunnya belum ada.',
+    'Kayaknya username-nya nyasar ke panel sebelah.',
+    'Akunnya masih berupa wacana.',
+  ],
+  SALAH_TAB: [
+    'Salah pintu, tapi tenang, pintunya sebelah.',
+    'Nyasar sedikit, bukan tersesat jauh.',
+    'Tab-nya yang keliru, orangnya benar.',
+  ],
+  NONAKTIF: ['Akunnya lagi istirahat dulu.', 'Lampunya dimatikan admin sementara.'],
+  KEDALUWARSA: ['Waktunya habis, tapi bisa diperpanjang.', 'Durasi-nya sudah pamit duluan.'],
+  TAB_WAJIB: ['Pilih pintunya dulu, baru ketuk.'],
+  KOSONG: ['Form-nya masih kosong melompong.'],
+};
+function loginError(res, status, code, error, predLabel, percent) {
+  const quips = LOGIN_QUIPS[code] || [];
+  const quip = quips.length ? quips[Math.floor(Math.random() * quips.length)] : '';
+  return sendJson(res, status, { code, error, quip, prediction: { label: predLabel, percent } });
+}
+
 function currentUser(req) {
   const token = parseCookies(req).botmd_session;
   if (!token) return null;
@@ -418,12 +450,17 @@ async function handleApi(req, res, url) {
 
   // Statistik publik halaman awal (belum login): HANYA angka hitungan,
   // tanpa username/nomor/data pribadi. Hitungan sama seperti Panel Admin.
+  if (p === '/api/weather' && req.method === 'GET') {
+    return sendJson(res, 200, { serverTime: now, weather: await weatherFor(req) });
+  }
+
   if (p === '/api/public-stats' && req.method === 'GET') {
     return sendJson(res, 200, {
       serverTime: now,
       memberAktif: store.members.filter(m => memberStatus(m, now) === 'aktif').length,
       totalMember: store.members.length,
       permintaanMenunggu: store.requests.filter(r => r.status === 'menunggu').length,
+      totalFitur: countTotalFitur(),
       botAktif: [store.admin.username, ...store.members.map(m => m.username)]
         .filter(u => botStates.get(u)?.status === 'terhubung').length,
     });
@@ -434,32 +471,33 @@ async function handleApi(req, res, url) {
     const username = clean(b.username, 64);
     const password = String(b.password || '');
     const wantRole = b.role === 'admin' || b.role === 'member' ? b.role : null;
-    if (!username || !password) return sendJson(res, 400, { error: 'Username dan password wajib diisi.' });
+    if (!username || !password) return loginError(res, 400, 'KOSONG', 'Username dan password wajib diisi.', 'isian belum lengkap', 100);
+    if (!wantRole) return loginError(res, 400, 'TAB_WAJIB', 'Pilih tab MEMBER atau ADMIN dulu ya.', 'tab belum dipilih', 100);
     const isAdminName = username.toLowerCase() === store.admin.username.toLowerCase();
     const member = findMember(username);
     // Error login akurat per konteks (ditampilkan notif custom di web).
     if (wantRole === 'admin' && !isAdminName && member) {
-      return sendJson(res, 403, { code: 'SALAH_TAB', error: 'Akun ini akun member, bukan admin. Pindah ke tab MEMBER untuk masuk.' });
+      return loginError(res, 403, 'SALAH_TAB', 'Eh, ini akun member, kok masuknya lewat tab Admin? Member masuknya lewat tab MEMBER ya.', 'salah tab — ini akun member', 99);
     }
     if (wantRole === 'member' && isAdminName) {
-      return sendJson(res, 403, { code: 'SALAH_TAB', error: 'Akun ini akun admin. Pindah ke tab ADMIN untuk masuk.' });
+      return loginError(res, 403, 'SALAH_TAB', 'Eh, admin kok nyasar ke member? Admin masuknya lewat tab ADMIN ya.', 'salah tab — ini akun admin', 99);
     }
     if (!isAdminName && !member) {
-      return sendJson(res, 404, { code: 'BELUM_TERDAFTAR', error: 'Username "' + username + '" belum terdaftar. Cek lagi ejaannya, atau minta akses ke owner.' });
+      return loginError(res, 404, 'BELUM_TERDAFTAR', 'Username "' + username + '" belum terdaftar. Cek lagi ejaannya, atau minta akses ke owner.', 'username belum terdaftar / salah ketik', 97);
     }
     if (isAdminName) {
       if (!verifyPassword(password, store.admin.passwordHash))
-        return sendJson(res, 401, { code: 'SANDI_SALAH', error: 'Password admin salah. Coba lagi pelan-pelan ya.' });
+        return loginError(res, 401, 'SANDI_SALAH', 'Username admin benar, tapi password-nya salah. Coba lagi pelan-pelan ya.', 'password yang salah', 95);
       const token = newSession(store.admin.username, 'admin');
       return sendJson(res, 200, { username: store.admin.username, role: 'admin', serverTime: now },
         { 'set-cookie': `botmd_session=${token}; HttpOnly; Path=/; SameSite=Lax; Max-Age=${SESSION_TTL_MS / 1000}` });
     }
     const m = member;
     if (!verifyPassword(password, m.passwordHash))
-      return sendJson(res, 401, { code: 'SANDI_SALAH', error: 'Password salah untuk akun "' + m.username + '". Coba lagi, atau minta reset ke owner.' });
+      return loginError(res, 401, 'SANDI_SALAH', 'Username benar, tapi password salah untuk akun "' + m.username + '". Coba lagi, atau minta reset ke owner.', 'password yang salah', 95);
     const st = memberStatus(m, now);
-    if (st === 'nonaktif') return sendJson(res, 403, { code: 'NONAKTIF', error: 'Akun kamu sedang dinonaktifkan admin. Hubungi owner untuk mengaktifkan lagi.' });
-    if (st === 'kedaluwarsa') return sendJson(res, 403, { code: 'KEDALUWARSA', error: 'Durasi akun kamu sudah habis. Minta perpanjangan durasi ke owner.' });
+    if (st === 'nonaktif') return loginError(res, 403, 'NONAKTIF', 'Akun kamu sedang dinonaktifkan admin. Hubungi owner untuk mengaktifkan lagi.', 'akun dinonaktifkan admin', 100);
+    if (st === 'kedaluwarsa') return loginError(res, 403, 'KEDALUWARSA', 'Durasi akun kamu sudah habis. Minta perpanjangan durasi ke owner.', 'durasi akun habis', 100);
     const token = newSession(m.username, 'member');
     return sendJson(res, 200, { username: m.username, role: 'member', expiresAt: m.expiresAt, createdAt: m.createdAt, serverTime: now },
       { 'set-cookie': `botmd_session=${token}; HttpOnly; Path=/; SameSite=Lax; Max-Age=${SESSION_TTL_MS / 1000}` });
@@ -475,7 +513,7 @@ async function handleApi(req, res, url) {
   if (p === '/api/me' && req.method === 'GET') {
     const u = currentUser(req);
     if (!u) return sendJson(res, 401, { error: 'Belum login.' });
-    return sendJson(res, 200, { ...u, serverTime: now, bot: ownBot(u) });
+    return sendJson(res, 200, { ...u, serverTime: now, totalFitur: countTotalFitur(), bot: ownBot(u) });
   }
 
   if (p === '/api/request-access' && req.method === 'POST') {
@@ -673,6 +711,66 @@ function serveStatic(req, res, url) {
     'x-content-type-options': 'nosniff',
   });
   res.end(fs.readFileSync(file));
+}
+
+
+// Cuaca footer: geolokasi IP pengunjung (tidak disimpan/dilog) + Open-Meteo.
+const weatherCache = new Map(); // kunci lat,lon bulat -> {at, data}
+const WMO = c =>
+  c === 0 ? ['Cerah', 'sun'] :
+  c <= 2 ? ['Cerah berawan', 'cloud-sun'] :
+  c === 3 ? ['Berawan', 'cloud'] :
+  c === 45 || c === 48 ? ['Berkabut', 'fog'] :
+  c >= 51 && c <= 57 ? ['Gerimis', 'rain'] :
+  c >= 61 && c <= 67 ? ['Hujan', 'rain'] :
+  c >= 71 && c <= 77 ? ['Salju', 'snow'] :
+  c >= 80 && c <= 82 ? ['Hujan deras', 'rain'] :
+  c >= 95 ? ['Hujan petir', 'storm'] : ['Berawan', 'cloud'];
+async function weatherFor(req) {
+  let lat = -6.2088, lon = 106.8456, city = 'Jakarta', region = 'DKI Jakarta';
+  try {
+    const fwd = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim();
+    const ip = fwd || req.socket.remoteAddress || '';
+    if (ip && !/^(127\.|::1|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(ip)) {
+      const g = await fetch('https://ipwho.is/' + encodeURIComponent(ip),
+        { signal: AbortSignal.timeout(4000) }).then(r => r.json()).catch(() => null);
+      if (g?.success && Number.isFinite(g.latitude)) {
+        lat = g.latitude; lon = g.longitude; city = g.city || city; region = g.region || '';
+      }
+    }
+  } catch { /* fallback Jakarta */ }
+  const key = lat.toFixed(2) + ',' + lon.toFixed(2);
+  const hit = weatherCache.get(key);
+  if (hit && Date.now() - hit.at < 10 * 60 * 1000) return { ...hit.data, city, region };
+  try {
+    // MET Norway (gratis tanpa key); Open-Meteo kena limit IP bersama VM.
+    const w = await fetch('https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=' +
+      lat.toFixed(4) + '&lon=' + lon.toFixed(4),
+      { headers: { 'user-agent': 'BotMDPanel/1.0 (panel bot member)' },
+        signal: AbortSignal.timeout(6000) }).then(r => r.json());
+    const now0 = w.properties?.timeseries?.[0]?.data;
+    const temp = now0?.instant?.details?.air_temperature;
+    const humidity = now0?.instant?.details?.relative_humidity;
+    const symbol = String(now0?.next_1_hours?.summary?.symbol_code || 'cloudy');
+    if (!Number.isFinite(temp)) throw new Error('cuaca kosong');
+    const [label, icon] =
+      /thunder/.test(symbol) ? ['Hujan petir', 'storm'] :
+      /heavyrain|rainshowers/.test(symbol) ? ['Hujan', 'rain'] :
+      /rain|drizzle|sleet/.test(symbol) ? ['Gerimis', 'rain'] :
+      /snow/.test(symbol) ? ['Salju', 'snow'] :
+      /fog/.test(symbol) ? ['Berkabut', 'fog'] :
+      /clearsky|fair/.test(symbol) ? ['Cerah', 'sun'] :
+      /partlycloudy/.test(symbol) ? ['Cerah berawan', 'cloud-sun'] :
+      ['Berawan', 'cloud'];
+    const data = { city, region, label, icon,
+      temp: Math.round(temp),
+      humidity: Number.isFinite(humidity) ? Math.round(humidity) : null };
+    weatherCache.set(key, { at: Date.now(), data });
+    return data;
+  } catch {
+    return hit ? { ...hit.data, city, region }
+      : { city, region, label: 'Berawan', icon: 'cloud', temp: null, humidity: null };
+  }
 }
 
 const server = http.createServer(async (req, res) => {

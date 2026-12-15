@@ -109,7 +109,7 @@ input,select,textarea{font-family:inherit}
 .dash-head h1{font-size:clamp(27px,3.4vw,38px);margin:0 0 6px}
 .dash-head p{margin:0;color:var(--muted);font-size:15px}
 .stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:22px}
-.stat-grid.admin-stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+.stat-grid.admin-stats,.stat-grid.member-stats{grid-template-columns:repeat(4,minmax(0,1fr))}
 .stat{padding:24px}
 .stat .s-label{display:flex;align-items:center;gap:9px;font-size:12.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);margin-bottom:12px}
 .stat .s-label .ic{color:var(--green2)}
@@ -168,21 +168,19 @@ table.members tr:last-child td{border-bottom:none}
 .seg button{flex:1;padding:10px;border:none;border-radius:9px;background:transparent;color:var(--muted);font-weight:700;font-size:14px}
 .seg button.active{background:var(--grad);color:#04140a}
 
-/* footer desktop */
-.footer{border-top:1px solid var(--line);background:rgba(5,10,19,.78);backdrop-filter:blur(12px)}
-.footer-inner{max-width:1180px;margin:0 auto;padding:34px clamp(16px,4vw,40px);display:flex;align-items:center;justify-content:space-between;gap:26px;flex-wrap:wrap}
-.footer-brand{display:flex;gap:14px;align-items:center}
-.footer-name{margin:0;font-size:19px;font-weight:800}
-.footer-name strong{color:var(--green2)}
-.footer-tag{margin:3px 0 0;color:var(--muted);font-size:13.5px}
-.footer-links{display:flex;gap:22px}
-.footer-links a{display:inline-flex;align-items:center;gap:7px;color:var(--muted);font-weight:700;font-size:14px}
-.footer-links a:hover{color:var(--green2)}
-.footer-copy{margin:0;color:var(--faint);font-size:13px;width:100%;text-align:center;padding-top:6px}
+/* footer: jam realtime + cuaca + copyright */
+.footer{border-top:1px solid var(--line);background:rgba(5,10,19,.85)}
+.footer-inner{max-width:1180px;margin:0 auto;padding:26px clamp(16px,4vw,40px);display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
+.footer-card{display:flex;align-items:center;gap:14px;padding:14px 20px;border:1px solid var(--line);border-radius:16px;background:rgba(148,184,255,.045);min-width:280px}
+.footer-ic{flex:none;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:rgba(34,197,94,.13);border:1px solid rgba(34,197,94,.35);color:var(--green2)}
+.footer-ic.weather{background:rgba(34,211,238,.12);border-color:rgba(34,211,238,.4);color:var(--cyan)}
+.footer-clock,.footer-weather{margin:0;font-size:19px;font-weight:850;font-variant-numeric:tabular-nums}
+.footer-sub{margin:3px 0 0;color:var(--muted);font-size:13.5px}
+.footer-copy{margin:0;color:var(--faint);font-size:13px;width:100%;text-align:center;padding-top:4px}
 
 /* bottom nav: hanya mobile */
 .bottomnav{display:none}
-.toast-wrap{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:80;display:flex;flex-direction:column;gap:9px;align-items:center;width:min(92vw,460px)}
+.toast-wrap{position:fixed;top:86px;right:18px;z-index:80;display:flex;flex-direction:column;gap:9px;align-items:flex-end;width:min(92vw,380px);pointer-events:none}
 .toast{background:#0e1c33;border:1px solid rgba(34,197,94,.45);color:var(--text);border-radius:13px;padding:13px 18px;font-size:14.5px;font-weight:700;box-shadow:var(--shadow);display:flex;gap:10px;align-items:center;text-align:center}
 .toast.err{border-color:rgba(248,113,113,.55)}
 .toast .ic{color:var(--green2)} .toast.err .ic{color:var(--red)}
@@ -212,10 +210,10 @@ table.members tr:last-child td{border-bottom:none}
   .feature .f-ic{margin-bottom:0;width:46px;height:46px}
   .center-wrap .card{padding:24px 20px}
   .stat-grid{grid-template-columns:1fr;gap:13px}
-  .stat-grid.admin-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
-  .admin-stats .stat{padding:17px 15px}
-  .admin-stats .s-label{font-size:10.5px;letter-spacing:.05em;overflow-wrap:anywhere}
-  .admin-stats .s-note{font-size:12px}
+  .stat-grid.admin-stats,.stat-grid.member-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+  .admin-stats .stat,.member-stats .stat{padding:17px 15px}
+  .admin-stats .s-label,.member-stats .s-label{font-size:10.5px;letter-spacing:.05em;overflow-wrap:anywhere}
+  .admin-stats .s-note,.member-stats .s-note{font-size:12px}
   .stat{padding:20px}
   .admin-grid{grid-template-columns:1fr}
   #requests-list{grid-template-columns:1fr}
@@ -236,16 +234,15 @@ table.members tr:last-child td{border-bottom:none}
   .row.keep{flex-direction:row;gap:11px}
   .field input,.field select,.field textarea{font-size:16px;padding:14px 15px} /* cegah zoom iOS */
   /* footer mobile: bertumpuk tengah, di atas bottom nav */
-  .footer-inner{flex-direction:column;text-align:center;padding:30px 18px 26px;gap:18px}
-  .footer-brand{flex-direction:column;gap:10px}
-  .footer-links{justify-content:center;gap:18px;flex-wrap:wrap}
-  .footer-copy{padding-top:0}
+  .footer-inner{flex-direction:column;align-items:stretch;padding:22px 16px 24px;gap:13px}
+  .footer-card{min-width:0;width:100%}
+  .footer-copy{padding-top:2px}
   /* bottom navigation ala aplikasi */
   .bottomnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:50;background:rgba(6,12,22,.92);backdrop-filter:blur(16px);border-top:1px solid var(--line);padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
   .bottomnav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border:none;border-radius:13px;background:transparent;color:var(--faint);font-size:11.5px;font-weight:800;letter-spacing:.02em}
   .bottomnav button .ic{width:23px;height:23px}
   .bottomnav button.active{color:var(--green2);background:rgba(34,197,94,.13)}
-  .toast-wrap{bottom:calc(92px + env(safe-area-inset-bottom))}
+  .toast-wrap{top:calc(76px + env(safe-area-inset-top));right:12px;left:12px;width:auto;align-items:stretch}
 }
 
 /* ---------- kartu bot / pairing lewat web ---------- */
@@ -413,3 +410,13 @@ body.no-topbar .app{padding-top:26px}
   .pair-layout{grid-template-columns:1fr;gap:13px}
   .pair-log-lines{font-size:12px;padding:11px 13px}
 }
+
+/* notif login pintar: quip lucu + badge/bar persen prediksi */
+#login-error{text-align:left}
+.le-head{display:flex;align-items:center;gap:8px;color:#fca5a5}
+.le-head .ic{color:var(--cyan);flex:none}
+#login-error p{margin:7px 0 0;color:#fecaca;line-height:1.55}
+.le-pred{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;color:var(--muted);font-size:13px;font-weight:700}
+.le-badge{flex:none;padding:3px 11px;border-radius:999px;background:var(--grad);color:#04140a;font-weight:900;font-size:13px}
+.le-bar{height:8px;border-radius:999px;background:rgba(148,184,255,.14);overflow:hidden;margin-top:7px}
+.le-bar span{display:block;height:100%;border-radius:999px;background:var(--grad);transition:width .45s ease}

@@ -6,7 +6,7 @@
 <title>Bot MD — Panel Member &amp; Admin</title>
 <meta name="description" content="Panel Bot MD: login member dan admin, atur durasi member secara realtime.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='3' y='8' width='18' height='12' rx='3' fill='%2322c55e'/%3E%3Ccircle cx='8.5' cy='14' r='1.8' fill='%230b1220'/%3E%3Ccircle cx='15.5' cy='14' r='1.8' fill='%230b1220'/%3E%3Cpath d='M12 8V4M8 4h8' stroke='%2322c55e' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="/style.css?v=20261215-pairing8">
+<link rel="stylesheet" href="/style.css?v=20261215-footer13">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -38,6 +38,15 @@
     <symbol id="i-qr" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM21 14v.01M14 21v.01M18 18h3v3h-3z"/></symbol>
     <symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></symbol>
     <symbol id="i-scan" viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M17.5 19a4.5 4.5 0 0 0 .4-8.98 6 6 0 0 0-11.6 1.3A4 4 0 0 0 6.5 19z"/></symbol>
+    <symbol id="i-cloud-sun" viewBox="0 0 24 24"><circle cx="8" cy="8" r="3"/><path d="M8 2v1.5M2 8h1.5M3.8 3.8l1 1M12.2 3.8l-1 1M17.5 20a4 4 0 0 0 .3-7.97 5.5 5.5 0 0 0-10.4 1.2A3.6 3.6 0 0 0 7.5 20z"/></symbol>
+    <symbol id="i-rain" viewBox="0 0 24 24"><path d="M17.5 15a4.5 4.5 0 0 0 .4-8.98 6 6 0 0 0-11.6 1.3A4 4 0 0 0 6.5 15zM8 18l-1 3M12.5 18l-1 3M17 18l-1 3"/></symbol>
+    <symbol id="i-storm" viewBox="0 0 24 24"><path d="M17.5 14a4.5 4.5 0 0 0 .4-8.98 6 6 0 0 0-11.6 1.3A4 4 0 0 0 6.5 14zM12 14l-2.5 4h3L10 22"/></symbol>
+    <symbol id="i-fog" viewBox="0 0 24 24"><path d="M17.5 14a4.5 4.5 0 0 0 .4-8.98 6 6 0 0 0-11.6 1.3A4 4 0 0 0 6.5 14zM5 18h14M7 21.5h10"/></symbol>
+    <symbol id="i-snow" viewBox="0 0 24 24"><path d="M12 3v18M5 7l14 10M19 7L5 17M12 3l-2 2.5M12 3l2 2.5M12 21l-2-2.5M12 21l2-2.5"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-5.6-7-11a7 7 0 0 1 14 0c0 5.4-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
     <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8"/></symbol>
   </defs>
 </svg>
@@ -56,19 +65,21 @@
 
 <footer class="footer">
   <div class="footer-inner">
-    <div class="footer-brand">
-      <span class="brand-mark"><svg class="ic"><use href="#i-bot"/></svg></span>
+    <div class="footer-card">
+      <span class="footer-ic"><svg class="ic"><use href="#i-clock"/></svg></span>
       <div>
-        <p class="footer-name">Bot<strong>MD</strong></p>
-        <p class="footer-tag">Panel member &amp; admin — durasi akurat, realtime.</p>
+        <p class="footer-clock" id="footer-clock">--:--:--</p>
+        <p class="footer-sub" id="footer-date">Memuat tanggal…</p>
       </div>
     </div>
-    <nav class="footer-links">
-      <a href="#" data-nav="landing"><svg class="ic sm"><use href="#i-home"/></svg>Beranda</a>
-      <a href="#" data-nav="login"><svg class="ic sm"><use href="#i-login"/></svg>Masuk</a>
-      <a href="#" data-nav="request"><svg class="ic sm"><use href="#i-mail"/></svg>Minta Akses</a>
-    </nav>
-    <p class="footer-copy">© <span id="year"></span> Bot MD · Dibuat untuk owner &amp; member-nya.</p>
+    <div class="footer-card">
+      <span class="footer-ic weather"><svg class="ic" id="footer-weather-icon"><use href="#i-cloud"/></svg></span>
+      <div>
+        <p class="footer-weather" id="footer-weather">Memuat cuaca…</p>
+        <p class="footer-sub" id="footer-city">Mendeteksi daerahmu…</p>
+      </div>
+    </div>
+    <p class="footer-copy">© <span id="year"></span> Bot MD · Panel member &amp; admin — dibuat untuk owner &amp; member-nya.</p>
   </div>
 </footer>
 
@@ -89,6 +100,6 @@
   </div>
 </div>
 
-<script src="/app.js?v=20261215-pairing8"></script>
+<script src="/app.js?v=20261215-footer13"></script>
 </body>
 </html>

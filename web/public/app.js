@@ -3,6 +3,42 @@ const app = document.getElementById('app');
 const topnav = document.getElementById('topnav');
 const bottomnav = document.getElementById('bottomnav');
 document.getElementById('year').textContent = new Date().getFullYear();
+// ---------- footer: jam realtime + cuaca daerah pengunjung ----------
+(function footerLive() {
+  const clockEl = document.getElementById('footer-clock');
+  const dateEl = document.getElementById('footer-date');
+  if (!clockEl) return;
+  const tick = () => {
+    const d = new Date();
+    const jam = d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false })
+      .replace(/\./g, ':');
+    const zona = new Intl.DateTimeFormat('id-ID', { timeZoneName: 'short' })
+      .formatToParts(d).find(x => x.type === 'timeZoneName')?.value || '';
+    const teks = jam + (zona ? ' ' + zona : '');
+    if (clockEl.textContent !== teks) clockEl.textContent = teks;
+    const tanggal = d.toLocaleDateString('id-ID',
+      { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    if (dateEl.textContent !== tanggal) dateEl.textContent = tanggal;
+  };
+  tick();
+  setInterval(tick, 1000);
+  const paintWeather = async () => {
+    try {
+      const d = await api('/api/weather');
+      const w = d.weather || {};
+      document.getElementById('footer-weather').textContent =
+        (w.temp != null ? w.temp + '°C · ' : '') + (w.label || 'Berawan') +
+        (w.humidity != null ? ' · kelembapan ' + w.humidity + '%' : '');
+      document.getElementById('footer-city').textContent =
+        [w.city, w.region].filter(Boolean).join(', ') || 'Indonesia';
+      document.querySelector('#footer-weather-icon use')
+        ?.setAttribute('href', '#i-' + (w.icon || 'cloud'));
+    } catch { /* footer tetap rapi, coba lagi siklus berikutnya */ }
+  };
+  paintWeather();
+  setInterval(paintWeather, 10 * 60 * 1000);
+})();
+
 
 let me = null;              // {username, role, expiresAt?}
 let view = 'landing';       // landing | request | member | admin
@@ -23,7 +59,7 @@ async function api(path, opts = {}) {
   });
   const data = await res.json().catch(() => ({}));
   if (data.serverTime) serverOffset = data.serverTime - Date.now();
-  if (!res.ok) { const e = new Error(data.error || 'Terjadi kesalahan.'); e.status = res.status; throw e; }
+  if (!res.ok) { const e = new Error(data.error || 'Terjadi kesalahan.'); e.status = res.status; e.data = data; throw e; }
   return data;
 }
 function toast(msg, err = false) {
@@ -195,10 +231,41 @@ function renderLanding() {
       x.setAttribute('aria-selected', x === b ? 'true' : 'false');
     });
     document.getElementById('login-error').classList.remove('show');
+    if (typeof lastLoginFail !== 'undefined') lastLoginFail = null;
     document.getElementById('login-username').placeholder =
       loginRole === 'admin' ? 'Username admin' : 'Username member';
     document.getElementById('login-username').focus();
   });
+  let lastLoginFail = null; // {code, percent, username, passwordLen}
+  const paintLoginError = (d, livePercent, liveNote) => {
+    const err = document.getElementById('login-error');
+    const pct = livePercent ?? d.prediction?.percent ?? 0;
+    err.innerHTML = `
+      <div class="le-head">${icon('spark', 'ic sm')}<b>${esc(d.quip || 'Ups, ada yang meleset.')}</b></div>
+      <p>${esc(d.error || '')}</p>
+      ${d.prediction ? `<div class="le-pred">
+        <span>Prediksi: ${esc(liveNote || d.prediction.label)}</span>
+        <span class="le-badge">${pct}%</span></div>
+        <div class="le-bar"><span style="width:${pct}%"></span></div>` : ''}`;
+    err.classList.add('show');
+  };
+  const liveLoginHint = () => {
+    if (!lastLoginFail) return;
+    const u = document.getElementById('login-username').value;
+    const pw = document.getElementById('login-password').value;
+    const d = lastLoginFail.data;
+    if (lastLoginFail.code === 'SANDI_SALAH' && pw !== lastLoginFail.password) {
+      const drop = Math.min(45, 15 + Math.abs(pw.length - lastLoginFail.password.length) * 5);
+      paintLoginError(d, Math.max(40, d.prediction.percent - drop),
+        'password sudah diubah — peluang benar naik, coba masuk lagi');
+    } else if (lastLoginFail.code === 'BELUM_TERDAFTAR' && u !== lastLoginFail.username) {
+      paintLoginError(d, 70, 'username sudah diubah — belum tentu terdaftar, coba masuk lagi');
+    } else if (lastLoginFail.code === 'SALAH_TAB') {
+      paintLoginError(d, d.prediction.percent, d.prediction.label + ' — pindah tab di atas');
+    }
+  };
+  document.getElementById('login-username').addEventListener('input', liveLoginHint);
+  document.getElementById('login-password').addEventListener('input', liveLoginHint);
   document.getElementById('login-form').onsubmit = async e => {
     e.preventDefault();
     const err = document.getElementById('login-error');
@@ -215,7 +282,13 @@ function renderLanding() {
       render();
       playEnterLog(data.role);
       toast('Selamat datang, ' + data.username + '!');
-    } catch (ex) { err.textContent = ex.message; err.classList.add('show'); toast(ex.message, true); }
+    } catch (ex) {
+      const d = ex.data || { error: ex.message };
+      lastLoginFail = { code: d.code, data: d,
+        username: document.getElementById('login-username').value,
+        password: document.getElementById('login-password').value };
+      paintLoginError(d); // cukup notif inline di kartu login, tanpa toast dobel
+    }
   };
 }
 
@@ -270,6 +343,8 @@ const BOT_STATUS_LABEL = {
 const botBadge = st => `<span class="badge ${esc(st)}"><span class="dot"></span>${esc(BOT_STATUS_LABEL[st] || st)}</span>`;
 
 let pairMethod = 'code';
+let pairStep = 1; // 1 = masukkan nomor, 2 = pilih metode pairing
+let pairNumberDraft = '';
 
 function pairTutorialHtml(method, number) {
   const steps = method === 'qr' ? [
@@ -367,18 +442,29 @@ function botCardHtml(bot, isAdmin) {
       'berhenti': 'Bot +' + number + ' berhenti dan sesinya sudah dihapus. Pairing lagi kalau mau menjalankan.',
       'gagal': bot?.error || 'Pairing gagal. Pastikan nomor terdaftar di WhatsApp, lalu coba lagi.',
     };
-    body = `
+    const draft = pairNumberDraft || number;
+    body = pairStep === 1 ? `
       <p class="bot-meta">${esc(notes[st] || notes.belum)}</p>
-      <form id="bot-pair-form" style="margin-top:15px">
-        ${pairMethodHtml()}
+      <form id="bot-number-form" style="margin-top:15px">
         <div class="pair-form">
           <div class="field"><label for="bot-number">Nomor WhatsApp</label>
             <input id="bot-number" inputmode="tel" autocomplete="tel" placeholder="Contoh: 62812xxxxxxx"
-              value="${esc(number)}" required maxlength="20"></div>
-          <button class="btn primary" type="submit" id="bot-pair-btn">${icon(pairMethod === 'qr' ? 'qr' : 'key')}<span>${pairMethod === 'qr' ? 'Tampilkan QR Code' : 'Minta Kode Pairing'}</span></button>
+              value="${esc(draft)}" required maxlength="20"></div>
+          <button class="btn primary" type="submit" id="bot-number-btn">${icon('check')}Lanjut Pilih Metode</button>
         </div>
       </form>
-      <div id="pair-tutorial-preview">${pairTutorialHtml(pairMethod, number)}</div>
+      ${botLogHtml(bot)}
+      <div class="form-error" id="bot-error" style="margin-top:12px"></div>`
+    : `
+      <p class="bot-meta">Nomor bot: <b>+${esc(draft)}</b> — sekarang pilih metode pairing-nya.</p>
+      <form id="bot-pair-form" style="margin-top:15px">
+        ${pairMethodHtml()}
+        <div class="bot-actions">
+          <button class="btn primary" type="submit" id="bot-pair-btn">${icon(pairMethod === 'qr' ? 'qr' : 'key')}<span>${pairMethod === 'qr' ? 'Tampilkan QR Code' : 'Minta Kode Pairing'}</span></button>
+          <button class="btn" type="button" id="bot-change-number">${icon('refresh')}Ganti Nomor</button>
+        </div>
+      </form>
+      <div id="pair-tutorial-preview">${pairTutorialHtml(pairMethod, draft)}</div>
       ${botLogHtml(bot)}
       <div class="form-error" id="bot-error" style="margin-top:12px"></div>`;
   }
@@ -391,22 +477,45 @@ function botCardHtml(bot, isAdmin) {
     <div style="margin-top:16px">${body}</div>`;
 }
 
-function paintBotCard(elId, bot, isAdmin) {
+function paintBotCard(elId, bot, isAdmin, force = false) {
   const el = document.getElementById(elId);
   if (!el || !bot) return;
   botState = bot;
   const sig = [bot.status, bot.number, bot.method, bot.pairingCode, bot.qrDataUrl, bot.error,
-    (bot.log || []).length, pairMethod].join('|');
+    (bot.log || []).length, pairMethod, pairStep, pairNumberDraft].join('|');
   if (sig === botCardSig && el.innerHTML) { tickPairCountdown(); return; }
   const typing = document.activeElement?.id === 'bot-number';
-  if (typing && bot.status !== 'menunggu-pairing' && bot.status !== 'terhubung') return;
+  if (!force && typing && bot.status !== 'menunggu-pairing' && bot.status !== 'terhubung') return;
   botCardSig = sig;
   el.innerHTML = botCardHtml(bot, isAdmin);
   el.querySelectorAll('[data-pair-method]').forEach(b => b.onclick = () => {
     pairMethod = b.dataset.pairMethod;
     botCardSig = '';
-    paintBotCard(elId, botState, isAdmin);
+    paintBotCard(elId, botState, isAdmin, true);
   });
+  const numberForm = document.getElementById('bot-number-form');
+  if (numberForm) numberForm.onsubmit = e => {
+    e.preventDefault();
+    const err = document.getElementById('bot-error');
+    let n = document.getElementById('bot-number').value.replace(/[^0-9]/g, '');
+    if (n.startsWith('0')) n = '62' + n.slice(1);
+    if (!/^[1-9][0-9]{9,14}$/.test(n)) {
+      const msg = 'Nomor WhatsApp tidak valid. Masukkan nomor lengkap dengan kode negara, contoh 62812xxxxxxx.';
+      err.textContent = msg; err.classList.add('show'); toast(msg, true);
+      return;
+    }
+    pairNumberDraft = n;
+    pairStep = 2;
+    botCardSig = '';
+    paintBotCard(elId, botState, isAdmin, true);
+  };
+  const changeNumber = document.getElementById('bot-change-number');
+  if (changeNumber) changeNumber.onclick = () => {
+    pairStep = 1;
+    botCardSig = '';
+    paintBotCard(elId, botState, isAdmin, true);
+    setTimeout(() => document.getElementById('bot-number')?.focus(), 60);
+  };
   const form = document.getElementById('bot-pair-form');
   if (form) form.onsubmit = async e => {
     e.preventDefault();
@@ -416,7 +525,7 @@ function paintBotCard(elId, bot, isAdmin) {
     err.classList.remove('show');
     try {
       const data = await api('/api/bot/pair', { method: 'POST', body: {
-        number: document.getElementById('bot-number').value,
+        number: pairNumberDraft || botState.number,
         method: pairMethod,
       }});
       botCardSig = '';
@@ -535,7 +644,7 @@ function renderMember() {
     <div><h1>Halo, ${esc(me.username)}</h1><p>Ini dashboard akun Bot MD kamu.</p></div>
     ${statusBadge('aktif')}
   </div>
-  <section class="stat-grid">
+  <section class="stat-grid member-stats">
     <article class="card stat">
       <div class="s-label">${icon('clock', 'ic sm')}Sisa Durasi</div>
       <div class="s-value countdown" id="member-countdown">—</div>
@@ -550,6 +659,11 @@ function renderMember() {
       <div class="s-label">${icon('bot', 'ic sm')}Status Bot</div>
       <div class="s-value" id="bot-status">Memuat…</div>
       <p class="s-note" id="bot-note"></p>
+    </article>
+    <article class="card stat">
+      <div class="s-label">${icon('spark', 'ic sm')}Total Fitur</div>
+      <div class="s-value" id="member-fitur">–</div>
+      <p class="s-note">Fitur plugin bot yang terdaftar.</p>
     </article>
   </section>
   <section class="card bot-card" id="member-bot-card"></section>
@@ -570,6 +684,8 @@ function renderMember() {
     try {
       const data = await api('/api/me');
       me.expiresAt = data.expiresAt;
+      const mf = document.getElementById('member-fitur');
+      if (mf && data.totalFitur != null) mf.textContent = data.totalFitur;
       const bs = document.getElementById('bot-status');
       if (bs && data.bot) {
         bs.textContent = BOT_STATUS_LABEL[data.bot.status] || data.bot.status;
