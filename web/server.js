@@ -382,23 +382,35 @@ const LOGIN_QUIPS = {
     'Hampir! Tinggal password-nya yang belum jodoh.',
     'Keyboard-nya tidak salah, password-nya yang meleset.',
     'Satu huruf saja bisa bikin drama, ya.',
+    'Password-nya masih main petak umpet.',
+    'Dikit lagi, jangan menyerah dulu.',
+    'Yang ini belum, coba ingat-ingat lagi.',
+    'Sandi-nya belum mau kenalan.',
   ],
   BELUM_TERDAFTAR: [
     'Username ini belum kenalan sama panel.',
     'Dicari ke mana-mana, akunnya belum ada.',
     'Kayaknya username-nya nyasar ke panel sebelah.',
     'Akunnya masih berupa wacana.',
+    'Nama ini belum ada di daftar tamu.',
+    'Panel-nya sampai bingung, ini siapa?',
+    'Username-nya masih jadi misteri.',
+    'Belum terdaftar, bukan berarti tidak bisa daftar.',
   ],
   SALAH_TAB: [
     'Salah pintu, tapi tenang, pintunya sebelah.',
     'Nyasar sedikit, bukan tersesat jauh.',
     'Tab-nya yang keliru, orangnya benar.',
+    'Pintunya ada dua, yang ini bukan jatahmu.',
+    'Hampir masuk, cuma salah kamar.',
+    'Geser dikit tab-nya, langsung beres.',
   ],
-  NONAKTIF: ['Akunnya lagi istirahat dulu.', 'Lampunya dimatikan admin sementara.'],
-  KEDALUWARSA: ['Waktunya habis, tapi bisa diperpanjang.', 'Durasi-nya sudah pamit duluan.'],
+  NONAKTIF: ['Akunnya lagi istirahat dulu.', 'Lampunya dimatikan admin sementara.', 'Akunnya lagi cuti, hubungi owner ya.'],
+  KEDALUWARSA: ['Waktunya habis, tapi bisa diperpanjang.', 'Durasi-nya sudah pamit duluan.', 'Masa aktifnya selesai, minta tambah ke owner.'],
   TAB_WAJIB: ['Pilih pintunya dulu, baru ketuk.'],
-  KOSONG: ['Form-nya masih kosong melompong.'],
-  SANDI_KOSONG: ['Username-nya sudah kenalan, password-nya belum datang.', 'Satu langkah lagi, jangan malu-malu.'],
+  KOSONG: ['Form-nya masih kosong melompong.', 'Masih kosong, panel-nya menunggu.'],
+  SANDI_KOSONG: ['Username-nya sudah kenalan, password-nya belum datang.', 'Satu langkah lagi, jangan malu-malu.', 'Tinggal password-nya, gas!'],
+  SIAP: ['Nah, ini baru jodoh.', 'Mantap, semua cocok!', 'Kunci dan pintunya pas.', 'Gas masuk, sudah ditunggu panel.'],
 };
 function loginError(res, status, code, error, predLabel, percent) {
   const quips = LOGIN_QUIPS[code] || [];
@@ -423,9 +435,7 @@ function loginCheckRateLimited(req) {
 function evaluateLogin(username, password, wantRole, now = Date.now()) {
   const quipFor = code => {
     const quips = LOGIN_QUIPS[code] || [''];
-    let h = 0; const s = code + username.toLowerCase();
-    for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-    return quips[h % quips.length];
+    return quips[Math.floor(Math.random() * quips.length)];
   };
   const out = (code, error, label, percent, ready = false) =>
     ({ code, error, quip: quipFor(code), prediction: { label, percent }, ready });
@@ -434,16 +444,16 @@ function evaluateLogin(username, password, wantRole, now = Date.now()) {
   const isAdminName = username.toLowerCase() === store.admin.username.toLowerCase();
   const member = findMember(username);
   if (wantRole === 'admin' && !isAdminName && member)
-    return out('SALAH_TAB', 'Eh, ini akun member, kok masuknya lewat tab Admin? Member masuknya lewat tab MEMBER ya.', 'peluang benar — pindah ke MEMBER', 15);
+    return out('SALAH_TAB', 'Eh, ini akun member, kok masuknya lewat tab Admin? Member masuknya lewat tab MEMBER ya.', 'peluang benar — pindah ke MEMBER', 12);
   if (wantRole === 'member' && isAdminName)
-    return out('SALAH_TAB', 'Eh, admin kok nyasar ke member? Admin masuknya lewat tab ADMIN ya.', 'peluang benar — pindah ke ADMIN', 15);
+    return out('SALAH_TAB', 'Eh, admin kok nyasar ke member? Admin masuknya lewat tab ADMIN ya.', 'peluang benar — pindah ke ADMIN', 12);
   if (!isAdminName && !member)
     return out('BELUM_TERDAFTAR', 'Username "' + username + '" belum terdaftar. Cek lagi ejaannya, atau minta akses ke owner.', 'peluang benar', 5);
   if (!password)
     return out('SANDI_KOSONG', 'Username benar. Tinggal isi password-nya.', 'peluang benar', 40);
   const hash = isAdminName ? store.admin.passwordHash : member.passwordHash;
   if (!verifyPassword(password, hash)) {
-    const pct = 45; // username+tab benar, password belum cocok: tetap rendah
+    const pct = Math.max(3, Math.min(38, 41 - password.length * 3)); // makin panjang tapi salah, peluang makin turun
     return out('SANDI_SALAH',
       isAdminName ? 'Username admin benar, tapi password-nya belum cocok.'
         : 'Username benar, tapi password belum cocok untuk akun "' + member.username + '".',
@@ -455,7 +465,7 @@ function evaluateLogin(username, password, wantRole, now = Date.now()) {
     if (st === 'kedaluwarsa') return out('KEDALUWARSA', 'Durasi akun kamu sudah habis. Minta perpanjangan durasi ke owner.', 'peluang benar', 30);
   }
   return { code: 'SIAP', error: 'Semua benar. Tekan Masuk Sekarang untuk masuk.',
-    quip: 'Nah, ini baru jodoh.', prediction: { label: 'peluang benar — siap masuk', percent: 100 }, ready: true };
+    quip: quipFor('SIAP'), prediction: { label: 'peluang benar — siap masuk', percent: 100 }, ready: true };
 }
 
 function currentUser(req) {

@@ -252,7 +252,7 @@ function renderLanding() {
   pollTimer = setInterval(paintPublicStats, 3000);
   let loginRole = 'member';
   document.querySelectorAll('[data-login-tab]').forEach(b => b.onclick = () => {
-    loginRole = b.dataset.loginTab;
+    loginRole = b.dataset.loginTab; pwEdits = 0; lastQuipKey = '';
     document.querySelectorAll('[data-login-tab]').forEach(x => {
       x.classList.toggle('active', x === b);
       x.setAttribute('aria-selected', x === b ? 'true' : 'false');
@@ -264,17 +264,53 @@ function renderLanding() {
   });
   let lastLoginFail = null;
   let loginCheckSeq = 0, loginCheckTimer = null, lastLoginStatus = '';
+  let lastLoginData = null, pwEdits = 0, lastQuipKey = '', lastQuip = '';
+  // Kata ngakak per tingkat ke-ngasal-an password (konteks persen).
+  const SANDI_QUIPS = {
+    ringan: ['Hampir! Tinggal password-nya yang belum jodoh.', 'Dikit lagi, jangan menyerah dulu.',
+      'Satu huruf saja bisa bikin drama, ya.', 'Password-nya kayaknya lagi ngambek.',
+      'Yang ini belum, coba ingat-ingat lagi.', 'Sandi-nya belum mau kenalan.'],
+    ngasal: ['Mulai ngasal nih, persennya ikut turun.', 'Password-nya makin jauh dari rumah.',
+      'Keyboard-nya semangat, sandi-nya belum ketemu.', 'Ini sih tebak-tebakan berhadiah zonk.',
+      'Makin diketik makin meleset, pelan-pelan ya.', 'Sandi-nya kayaknya bukan yang ini.'],
+    parah: ['Waduh, ini sudah ngasal tingkat dewa.', 'Persennya sampai mau nangis.',
+      'Password-nya sudah keliling dunia, belum pulang.', 'Ini mah asal pencet, ketahuan dari persennya.',
+      'Hapus dulu, tarik napas, ingat lagi sandi-nya.', 'Panel-nya geleng-geleng lihat persen ini.'],
+  };
+  // Persen tampil: dari server, lalu untuk sandi salah dikurangi lagi
+  // mengikuti perilaku isian (makin banyak diubah tapi tetap salah,
+  // makin turun). Menghapus isian menaikkan lagi lewat persen server
+  // yang berbasis panjang. Tanpa petunjuk sandi asli apa pun.
+  const displayPct = (d) => {
+    let pct = d.prediction?.percent ?? 0;
+    if (d.code === 'SANDI_SALAH') pct = Math.max(2, pct - Math.min(10, Math.floor(pwEdits / 6)));
+    return pct;
+  };
   const paintLoginError = (d) => {
     const err = document.getElementById('login-error');
-    const pct = d.prediction?.percent ?? 0;
+    if (!err) return;
+    lastLoginData = d;
+    const pct = displayPct(d);
+    const tier = d.code === 'SANDI_SALAH' ? (pct >= 30 ? 'ringan' : pct >= 15 ? 'ngasal' : 'parah') : '';
+    const quipKey = d.code + ':' + tier;
+    if (quipKey !== lastQuipKey) {
+      lastQuipKey = quipKey;
+      if (tier) {
+        const list = SANDI_QUIPS[tier];
+        let q = list[Math.floor(Math.random() * list.length)];
+        if (q === lastQuip && list.length > 1) q = list[(list.indexOf(q) + 1) % list.length];
+        lastQuip = q;
+      } else lastQuip = d.quip || 'Ups, ada yang meleset.';
+    }
+    const cls = pct >= 80 ? 'ok' : pct >= 40 ? 'mid' : 'low';
     err.classList.toggle('ok', !!d.ready);
     err.innerHTML = `
-      <div class="le-head">${icon(d.ready ? 'check' : 'spark', 'ic sm')}<b>${esc(d.quip || 'Ups, ada yang meleset.')}</b></div>
+      <div class="le-head">${icon(d.ready ? 'check' : 'spark', 'ic sm')}<b>${esc(lastQuip)}</b></div>
       <p>${esc(d.error || '')}</p>
       ${d.prediction ? `<div class="le-pred">
         <span>${esc(d.prediction.label)}</span>
-        <span class="le-badge ${pct>=100?'ok':pct>=50?'mid':'low'}">${pct}%</span></div>
-        <div class="le-bar"><span class="${pct>=100?'ok':pct>=50?'mid':'low'}" style="width:${pct}%"></span></div>` : ''}`;
+        <span class="le-badge ${cls}">${pct}%</span></div>
+        <div class="le-bar"><span class="${cls}" style="width:${pct}%"></span></div>` : ''}`;
     err.classList.add('show');
   };
   // Prediksi persen realtime saat mengetik: debounce 450ms, hasil basi
@@ -298,8 +334,22 @@ function renderLanding() {
       } catch { /* rate-limit/server sesaat: pertahankan tampilan terakhir */ }
     }, 450);
   };
-  document.getElementById('login-username').addEventListener('input', liveLoginCheck);
-  document.getElementById('login-password').addEventListener('input', liveLoginCheck);
+  document.getElementById('login-username').addEventListener('input', () => {
+    pwEdits = 0; lastQuipKey = ''; liveLoginCheck();
+  });
+  document.getElementById('login-password').addEventListener('input', (e) => {
+    pwEdits++;
+    if (!e.target.value) { pwEdits = 0; lastQuipKey = ''; }
+    // Realtime per ketikan: kalau status terakhir sandi salah, persen
+    // langsung bergerak mengikuti panjang isian tanpa menunggu server.
+    if (lastLoginData && lastLoginData.code === 'SANDI_SALAH' && e.target.value) {
+      const len = e.target.value.length;
+      const base = Math.max(3, Math.min(38, 41 - len * 3));
+      paintLoginError({ ...lastLoginData,
+        prediction: { ...lastLoginData.prediction, percent: base } });
+    }
+    liveLoginCheck();
+  });
   document.getElementById('login-form').onsubmit = async e => {
     e.preventDefault();
     const err = document.getElementById('login-error');
