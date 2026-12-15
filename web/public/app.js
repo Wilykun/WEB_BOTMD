@@ -230,42 +230,49 @@ function renderLanding() {
       x.classList.toggle('active', x === b);
       x.setAttribute('aria-selected', x === b ? 'true' : 'false');
     });
-    document.getElementById('login-error').classList.remove('show');
-    if (typeof lastLoginFail !== 'undefined') lastLoginFail = null;
+    if (typeof liveLoginCheck === 'function') liveLoginCheck();
     document.getElementById('login-username').placeholder =
       loginRole === 'admin' ? 'Username admin' : 'Username member';
     document.getElementById('login-username').focus();
   });
-  let lastLoginFail = null; // {code, percent, username, passwordLen}
-  const paintLoginError = (d, livePercent, liveNote) => {
+  let lastLoginFail = null;
+  let loginCheckSeq = 0, loginCheckTimer = null, lastLoginStatus = '';
+  const paintLoginError = (d) => {
     const err = document.getElementById('login-error');
-    const pct = livePercent ?? d.prediction?.percent ?? 0;
+    const pct = d.prediction?.percent ?? 0;
+    err.classList.toggle('ok', !!d.ready);
     err.innerHTML = `
-      <div class="le-head">${icon('spark', 'ic sm')}<b>${esc(d.quip || 'Ups, ada yang meleset.')}</b></div>
+      <div class="le-head">${icon(d.ready ? 'check' : 'spark', 'ic sm')}<b>${esc(d.quip || 'Ups, ada yang meleset.')}</b></div>
       <p>${esc(d.error || '')}</p>
       ${d.prediction ? `<div class="le-pred">
-        <span>Prediksi: ${esc(liveNote || d.prediction.label)}</span>
+        <span>Prediksi: ${esc(d.prediction.label)}</span>
         <span class="le-badge">${pct}%</span></div>
         <div class="le-bar"><span style="width:${pct}%"></span></div>` : ''}`;
     err.classList.add('show');
   };
-  const liveLoginHint = () => {
-    if (!lastLoginFail) return;
-    const u = document.getElementById('login-username').value;
+  // Prediksi persen realtime saat mengetik: debounce 450ms, hasil basi
+  // dibuang, kata lucu hanya berganti saat status berubah (dari server
+  // quip-nya stabil per akun+status).
+  const liveLoginCheck = () => {
+    clearTimeout(loginCheckTimer);
+    const u = document.getElementById('login-username').value.trim();
     const pw = document.getElementById('login-password').value;
-    const d = lastLoginFail.data;
-    if (lastLoginFail.code === 'SANDI_SALAH' && pw !== lastLoginFail.password) {
-      const drop = Math.min(45, 15 + Math.abs(pw.length - lastLoginFail.password.length) * 5);
-      paintLoginError(d, Math.max(40, d.prediction.percent - drop),
-        'password sudah diubah — peluang benar naik, coba masuk lagi');
-    } else if (lastLoginFail.code === 'BELUM_TERDAFTAR' && u !== lastLoginFail.username) {
-      paintLoginError(d, 70, 'username sudah diubah — belum tentu terdaftar, coba masuk lagi');
-    } else if (lastLoginFail.code === 'SALAH_TAB') {
-      paintLoginError(d, d.prediction.percent, d.prediction.label + ' — pindah tab di atas');
-    }
+    const err = document.getElementById('login-error');
+    if (!u && !pw) { err.classList.remove('show'); lastLoginStatus = ''; return; }
+    loginCheckTimer = setTimeout(async () => {
+      const seq = ++loginCheckSeq;
+      try {
+        const d = await api('/api/login-check', { method: 'POST', body: {
+          username: u, password: pw, role: loginRole } });
+        if (seq !== loginCheckSeq) return;
+        if (!document.getElementById('login-error')) return;
+        lastLoginStatus = d.code;
+        paintLoginError(d);
+      } catch { /* rate-limit/server sesaat: pertahankan tampilan terakhir */ }
+    }, 450);
   };
-  document.getElementById('login-username').addEventListener('input', liveLoginHint);
-  document.getElementById('login-password').addEventListener('input', liveLoginHint);
+  document.getElementById('login-username').addEventListener('input', liveLoginCheck);
+  document.getElementById('login-password').addEventListener('input', liveLoginCheck);
   document.getElementById('login-form').onsubmit = async e => {
     e.preventDefault();
     const err = document.getElementById('login-error');
@@ -945,18 +952,22 @@ function paintAdmin() {
     wrap.innerHTML = `<div class="empty">${icon('users')}<p>Belum ada member.<br>Buat akun pertama dari form di sebelah.</p></div>`;
   } else {
     wrap.innerHTML = `<table class="members"><thead><tr>
-      <th>Member</th><th>Status</th><th>Sisa Durasi</th><th>Berakhir</th><th>Aksi</th></tr></thead>
+      <th>Member</th><th>Status</th><th>Bot</th><th>Sisa Durasi</th><th>Berakhir</th><th>Aksi</th></tr></thead>
       <tbody>${adminData.members.map(m => `
       <tr>
         <td class="cell-name"><div><div class="m-name">${esc(m.username)}</div>
           <div class="m-sub">Dibuat ${fmtDate(m.createdAt)}</div></div></td>
         <td data-label="Status">${statusBadge(m.status)}</td>
+        <td data-label="Bot"><div class="m-bot">${botBadge(m.botStatus || 'belum')}
+          <div class="m-sub">${m.botNumber ? '+' + esc(m.botNumber) : 'Belum ada nomor bot'}${m.botStoppedAt ? '<br>Berhenti ' + fmtDate(m.botStoppedAt) : ''}</div></div></td>
         <td data-label="Sisa durasi"><span class="m-remain" data-remain="${m.expiresAt}">${fmtRemaining(m.expiresAt - serverNow())}</span></td>
         <td data-label="Berakhir">${fmtDate(m.expiresAt)}</td>
         <td class="cell-actions"><div class="m-actions">
           <button class="icon-btn" data-edit="${esc(m.username)}">${icon('clock', 'ic sm')}Durasi</button>
           <button class="icon-btn" data-toggle="${esc(m.username)}" data-disabled="${m.disabled ? '0' : '1'}">
             ${icon(m.disabled ? 'play' : 'pause', 'ic sm')}${m.disabled ? 'Aktifkan' : 'Nonaktifkan'}</button>
+          <button class="icon-btn stop" data-stop-bot="${esc(m.username)}"
+            ${(m.botStatus === 'terhubung' || m.botStatus === 'menunggu-pairing') ? '' : 'disabled title="Bot member ini sedang tidak jalan"'}>${icon('pause', 'ic sm')}Stop Bot</button>
           <button class="icon-btn danger" data-delete="${esc(m.username)}">${icon('trash', 'ic sm')}Hapus</button>
         </div></td>
       </tr>`).join('')}</tbody></table>`;
@@ -966,6 +977,15 @@ function paintAdmin() {
         await api('/api/admin/members/' + encodeURIComponent(b.dataset.toggle),
           { method: 'PATCH', body: { disabled: b.dataset.disabled === '1' } });
         toast(b.dataset.disabled === '1' ? 'Member dinonaktifkan.' : 'Member diaktifkan lagi.');
+        adminData = await api('/api/admin/overview'); paintAdmin();
+      } catch (ex) { toast(ex.message, true); }
+    });
+    wrap.querySelectorAll('[data-stop-bot]').forEach(b => b.onclick = async () => {
+      if (b.disabled) return;
+      if (!(await confirmModal('Stop Bot Member?', 'Bot member "' + b.dataset.stopBot + '" dihentikan sekarang. Member bisa pairing lagi dari dashboard-nya.', 'Ya, Stop Bot'))) return;
+      try {
+        const d = await api('/api/admin/members/' + encodeURIComponent(b.dataset.stopBot) + '/stop-bot', { method: 'POST', body: {} });
+        toast(d.message || 'Bot member dihentikan.');
         adminData = await api('/api/admin/overview'); paintAdmin();
       } catch (ex) { toast(ex.message, true); }
     });
