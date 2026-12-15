@@ -34,8 +34,12 @@ function verifyPassword(pw, stored) {
 // Data akses web di folder AKSES_WEB (permintaan Wily), dipisah per peran:
 //   AKSES_WEB/akses.json           — data akses web (admin + member + permintaan)
 //   AKSES_WEB/admin/account.json   — akun admin (WILYKUN), cermin per peran
-//   AKSES_WEB/member/<username>.json — satu file per member
-// Password hanya HASH. Folder ini TIDAK ikut upload GitHub.
+//   AKSES_WEB/member/<username>/<username>.json — folder sendiri per member,
+//                                     JSON akunnya di dalam folder itu
+//   AKSES_WEB/member/<username>/settings.json   — pengaturan bot member itu
+//   AKSES_WEB/member/sessions.json — sesi login member
+// Password hanya HASH. Folder ini TIDAK ikut upload GitHub (kecuali versi
+// sensor yang diminta Wily: username tampil, sandi/hash/nomor bintang).
 // Format lama (data/store.json, data/admin+member) dimigrasi otomatis.
 const ADMIN_DIR = path.join(DATA_DIR, 'admin');
 const MEMBER_DIR = path.join(DATA_DIR, 'member');
@@ -51,9 +55,53 @@ function writeJsonAtomic(file, obj) {
   fs.writeFileSync(tmp, JSON.stringify(obj, null, 2), { mode: 0o600 });
   fs.renameSync(tmp, file);
 }
+// Folder sendiri per member: AKSES_WEB/member/<username>/<username>.json
+function memberDir(username) {
+  return path.join(MEMBER_DIR, String(username).toLowerCase());
+}
+function memberAccountFile(username) {
+  const name = String(username).toLowerCase();
+  return path.join(MEMBER_DIR, name, name + '.json');
+}
+// Migrasi format lama member/<username>.json (+ <username>.settings.json)
+// ke folder per member, tanpa kehilangan data. File tujuan yang sudah ada
+// tidak ditimpa di sini — saveStore menulis ulang dari store (akses.json).
+function migrateMemberFolders() {
+  fs.mkdirSync(MEMBER_DIR, { recursive: true });
+  for (const f of fs.readdirSync(MEMBER_DIR)) {
+    const full = path.join(MEMBER_DIR, f);
+    if (!fs.statSync(full).isFile()) continue;
+    let name = null, target = null;
+    if (f.endsWith('.settings.json')) {
+      name = f.slice(0, -'.settings.json'.length);
+      target = path.join(MEMBER_DIR, name, 'settings.json');
+    } else if (f.endsWith('.json') && f !== 'sessions.json') {
+      name = f.slice(0, -'.json'.length);
+      target = path.join(MEMBER_DIR, name, name + '.json');
+    }
+    if (!name || !target) continue;
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    if (!fs.existsSync(target)) fs.renameSync(full, target);
+    else fs.unlinkSync(full);
+    console.log('Data member ' + name + ' dipindah ke folder member/' + name + '/.');
+  }
+}
+// Baca semua member dari folder per member (dipakai kalau akses.json hilang).
+function readMembersFromDisk() {
+  migrateMemberFolders();
+  const members = [];
+  for (const entry of fs.readdirSync(MEMBER_DIR)) {
+    const dir = path.join(MEMBER_DIR, entry);
+    if (!fs.statSync(dir).isDirectory()) continue;
+    const file = path.join(dir, entry + '.json');
+    if (fs.existsSync(file)) members.push(JSON.parse(fs.readFileSync(file, 'utf8')));
+  }
+  return members;
+}
 function loadStore() {
   fs.mkdirSync(ADMIN_DIR, { recursive: true });
   fs.mkdirSync(MEMBER_DIR, { recursive: true });
+  migrateMemberFolders();
   let store;
   if (fs.existsSync(AKSES_FILE)) {
     store = JSON.parse(fs.readFileSync(AKSES_FILE, 'utf8'));
@@ -72,9 +120,7 @@ function loadStore() {
     console.log('Data akses dimigrasi ke AKSES_WEB/ (folder data/ lama dihapus).');
   } else if (fs.existsSync(ADMIN_FILE)) {
     const admin = JSON.parse(fs.readFileSync(ADMIN_FILE, 'utf8'));
-    const members = fs.readdirSync(MEMBER_DIR)
-      .filter(f => f.endsWith('.json') && f !== 'sessions.json')
-      .map(f => JSON.parse(fs.readFileSync(path.join(MEMBER_DIR, f), 'utf8')));
+    const members = readMembersFromDisk();
     const requests = fs.existsSync(REQUESTS_FILE)
       ? JSON.parse(fs.readFileSync(REQUESTS_FILE, 'utf8')) : [];
     store = { admin, members, requests };
@@ -110,12 +156,17 @@ function saveStore(store) {
   writeJsonAtomic(ADMIN_FILE, store.admin);
   const keep = new Set();
   for (const m of store.members) {
-    const file = path.join(MEMBER_DIR, m.username.toLowerCase() + '.json');
-    keep.add(path.basename(file));
-    writeJsonAtomic(file, m);
+    keep.add(m.username.toLowerCase());
+    writeJsonAtomic(memberAccountFile(m.username), m);
   }
-  for (const f of fs.readdirSync(MEMBER_DIR)) {
-    if (f.endsWith('.json') && f !== 'sessions.json' && !keep.has(f)) fs.unlinkSync(path.join(MEMBER_DIR, f));
+  // Bersihkan sisa format lama + folder member yang sudah dihapus.
+  for (const entry of fs.readdirSync(MEMBER_DIR)) {
+    const full = path.join(MEMBER_DIR, entry);
+    if (fs.statSync(full).isDirectory()) {
+      if (!keep.has(entry)) fs.rmSync(full, { recursive: true, force: true });
+    } else if (entry.endsWith('.json') && entry !== 'sessions.json') {
+      fs.unlinkSync(full);
+    }
   }
   writeJsonAtomic(REQUESTS_FILE, store.requests);
 }
@@ -156,7 +207,7 @@ function botSend(cmd) {
 function botSettingsFile(u) {
   return u.role === 'admin'
     ? path.join(ADMIN_DIR, 'settings.json')
-    : path.join(MEMBER_DIR, u.username + '.settings.json');
+    : path.join(memberDir(u.username), 'settings.json');
 }
 function defaultBotSettings() {
   let sticker = {};
@@ -282,7 +333,7 @@ function botSessionRegistered(number) {
 }
 // Akuntansi runtime: sisa durasi member HANYA berkurang saat bot-nya
 // benar-benar terhubung; bot mati/pause = sisa tetap. Tersimpan di file
-// akun member masing-masing (AKSES_WEB/member/<username>.json).
+// akun member masing-masing (AKSES_WEB/member/<username>/<username>.json).
 let lastRuntimeTick = Date.now();
 setInterval(() => {
   const now = Date.now();
@@ -828,7 +879,7 @@ async function handleApi(req, res, url) {
       }
       botSend({ cmd: 'stop', username: m.username });
       // Waktu berhenti tersimpan di file akun member itu sendiri
-      // (AKSES_WEB/member/<username>.json lewat saveStore).
+      // (AKSES_WEB/member/<username>/<username>.json lewat saveStore).
       m.botStoppedAt = now;
       m.botStoppedBy = 'admin';
       saveStore(store);
