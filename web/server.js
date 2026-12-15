@@ -37,7 +37,7 @@ function verifyPassword(pw, stored) {
 //   AKSES_WEB/MEMBER/<username>/<username>.json — folder sendiri per member,
 //                                     JSON akunnya di dalam folder itu
 //   AKSES_WEB/MEMBER/<username>/settings.json   — pengaturan bot member itu
-//   AKSES_WEB/MEMBER/sessions.json — sesi login member
+//   AKSES_WEB/MEMBER/<username>/sessions.json — sesi login member itu sendiri
 // Password hanya HASH. Folder ini TIDAK ikut upload GitHub (kecuali versi
 // sensor yang diminta Wily: username tampil, sandi/hash/nomor bintang).
 // Format lama (data/store.json, data/admin+member) dimigrasi otomatis.
@@ -63,6 +63,9 @@ function memberDir(username) {
 function memberAccountFile(username) {
   const name = String(username).toLowerCase();
   return path.join(MEMBER_DIR, name, name + '.json');
+}
+function memberSessionsFile(username) {
+  return path.join(memberDir(username), 'sessions.json');
 }
 // Migrasi folder lama member/ ke MEMBER/, lalu format lama
 // MEMBER/<username>.json (+ <username>.settings.json)
@@ -115,6 +118,32 @@ function migrateMemberFolders() {
     if (!fs.existsSync(target)) fs.renameSync(full, target);
     else fs.unlinkSync(full);
     console.log('Data member ' + name + ' dipindah ke folder MEMBER/' + name + '/.');
+  }
+  // Sesi login lama MEMBER/sessions.json dibagi ke folder akun masing-masing
+  // (MEMBER/<username>/sessions.json) supaya tidak bentrok antar member dan
+  // tidak ada yang logout gara-gara pindah struktur.
+  const legacySessions = path.join(MEMBER_DIR, 'sessions.json');
+  if (fs.existsSync(legacySessions)) {
+    try {
+      const list = JSON.parse(fs.readFileSync(legacySessions, 'utf8'));
+      const byUser = new Map();
+      for (const item of Array.isArray(list) ? list : []) {
+        if (!item?.username || !item?.tokenHash) continue;
+        const key = String(item.username).toLowerCase();
+        if (!byUser.has(key)) byUser.set(key, []);
+        byUser.get(key).push(item);
+      }
+      for (const [name, items] of byUser) {
+        const target = path.join(MEMBER_DIR, name, 'sessions.json');
+        let existing = [];
+        try { existing = JSON.parse(fs.readFileSync(target, 'utf8')); } catch {}
+        const seen = new Set((Array.isArray(existing) ? existing : []).map(x => x.tokenHash));
+        const merged = [...(Array.isArray(existing) ? existing : []), ...items.filter(x => !seen.has(x.tokenHash))];
+        writeJsonAtomic(target, merged);
+      }
+      console.log('Sesi login member dipindah ke folder akun masing-masing.');
+    } catch { /* file sesi lama rusak: abaikan, sesi baru dibuat saat login */ }
+    fs.unlinkSync(legacySessions);
   }
 }
 // Baca semua member dari folder per member (dipakai kalau akses.json hilang).
@@ -189,13 +218,15 @@ function saveStore(store) {
   for (const m of store.members) {
     keep.add(m.username.toLowerCase());
     writeJsonAtomic(memberAccountFile(m.username), m);
+    // Tiap member punya sessions.json sendiri di foldernya.
+    if (!fs.existsSync(memberSessionsFile(m.username))) writeJsonAtomic(memberSessionsFile(m.username), []);
   }
   // Bersihkan sisa format lama + folder member yang sudah dihapus.
   for (const entry of fs.readdirSync(MEMBER_DIR)) {
     const full = path.join(MEMBER_DIR, entry);
     if (fs.statSync(full).isDirectory()) {
       if (!keep.has(entry)) fs.rmSync(full, { recursive: true, force: true });
-    } else if (entry.endsWith('.json') && entry !== 'sessions.json') {
+    } else if (entry.endsWith('.json')) {
       fs.unlinkSync(full);
     }
   }
@@ -399,46 +430,69 @@ setInterval(() => {
 }, 1000);
 
 // ---------- sesi login PERSISTEN (bertahan restart/update panel) ----------
-// Token cookie tidak disimpan mentah: yang di disk hanya hash SHA-256-nya,
-// terpisah per peran di AKSES_WEB/admin/sessions.json dan
-// AKSES_WEB/MEMBER/sessions.json. Masa berlaku 7 hari (cookie + server).
-const SESSION_FILES = {
-  admin: path.join(ADMIN_DIR, 'sessions.json'),
-  member: path.join(MEMBER_DIR, 'sessions.json'),
-};
+// Token cookie tidak disimpan mentah: yang di disk hanya hash SHA-256-nya.
+// Sesi admin di AKSES_WEB/admin/sessions.json; sesi tiap member di folder
+// akunnya sendiri AKSES_WEB/MEMBER/<username>/sessions.json (tidak bentrok
+// antar member). Masa berlaku 7 hari (cookie + server).
+const ADMIN_SESSION_FILE = path.join(ADMIN_DIR, 'sessions.json');
 const sessions = new Map(); // hashToken -> {username, role, expiresAt}
 const hashToken = token => crypto.createHash('sha256').update(String(token)).digest('hex');
-function saveSessions(role) {
-  const list = [...sessions.entries()]
-    .filter(([, v]) => v.role === role && v.expiresAt > Date.now())
-    .map(([tokenHash, v]) => ({ tokenHash, username: v.username, expiresAt: v.expiresAt }));
-  writeJsonAtomic(SESSION_FILES[role], list);
+function saveSessions(role, username) {
+  const now = Date.now();
+  if (role === 'admin') {
+    const list = [...sessions.entries()]
+      .filter(([, v]) => v.role === 'admin' && v.expiresAt > now)
+      .map(([tokenHash, v]) => ({ tokenHash, username: v.username, expiresAt: v.expiresAt }));
+    writeJsonAtomic(ADMIN_SESSION_FILE, list);
+    return;
+  }
+  // Member: tulis hanya file sesi member yang bersangkutan (atau semua
+  // member kalau username tidak disebut). Member yang sudah dihapus tidak
+  // dibuatkan folder lagi.
+  const targets = username
+    ? store.members.filter(m => m.username.toLowerCase() === String(username).toLowerCase())
+    : store.members;
+  for (const m of targets) {
+    const list = [...sessions.entries()]
+      .filter(([, v]) => v.role === 'member' && v.username.toLowerCase() === m.username.toLowerCase() && v.expiresAt > now)
+      .map(([tokenHash, v]) => ({ tokenHash, username: v.username, expiresAt: v.expiresAt }));
+    writeJsonAtomic(memberSessionsFile(m.username), list);
+  }
 }
 function loadSessions() {
-  for (const role of ['admin', 'member']) {
+  try {
+    const list = JSON.parse(fs.readFileSync(ADMIN_SESSION_FILE, 'utf8'));
+    for (const item of Array.isArray(list) ? list : []) {
+      if (item?.tokenHash && item.expiresAt > Date.now()) {
+        sessions.set(item.tokenHash, { username: item.username, role: 'admin', expiresAt: item.expiresAt });
+      }
+    }
+  } catch { /* belum ada sesi admin tersimpan */ }
+  saveSessions('admin'); // bersihkan yang kedaluwarsa
+  for (const m of store.members) {
     try {
-      const list = JSON.parse(fs.readFileSync(SESSION_FILES[role], 'utf8'));
-      for (const item of list) {
+      const list = JSON.parse(fs.readFileSync(memberSessionsFile(m.username), 'utf8'));
+      for (const item of Array.isArray(list) ? list : []) {
         if (item?.tokenHash && item.expiresAt > Date.now()) {
-          sessions.set(item.tokenHash, { username: item.username, role, expiresAt: item.expiresAt });
+          sessions.set(item.tokenHash, { username: m.username, role: 'member', expiresAt: item.expiresAt });
         }
       }
-    } catch { /* belum ada sesi tersimpan */ }
-    saveSessions(role); // bersihkan yang kedaluwarsa
+    } catch { /* belum ada sesi member ini */ }
   }
+  saveSessions('member'); // bersihkan yang kedaluwarsa, per folder member
 }
 loadSessions();
 function newSession(username, role) {
   const token = crypto.randomBytes(32).toString('hex');
   sessions.set(hashToken(token), { username, role, expiresAt: Date.now() + SESSION_TTL_MS });
-  saveSessions(role);
+  saveSessions(role, username);
   return token;
 }
 function deleteSession(token) {
   if (!token) return;
   const key = hashToken(token);
   const s = sessions.get(key);
-  if (s) { sessions.delete(key); saveSessions(s.role); }
+  if (s) { sessions.delete(key); saveSessions(s.role, s.username); }
 }
 function parseCookies(req) {
   const out = {};
@@ -953,6 +1007,9 @@ async function handleApi(req, res, url) {
       if (idx < 0) return sendJson(res, 404, { error: 'Member tidak ditemukan.' });
       botSend({ cmd: 'stop', username: store.members[idx].username });
       botStates.delete(store.members[idx].username);
+      for (const [key, v] of sessions) {
+        if (v.role === 'member' && v.username.toLowerCase() === store.members[idx].username.toLowerCase()) sessions.delete(key);
+      }
       store.members.splice(idx, 1); saveStore(store);
       return sendJson(res, 200, { ok: true });
     }
