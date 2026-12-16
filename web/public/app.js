@@ -1380,7 +1380,7 @@ function renderAdmin() {
   // Tab horizontal admin (mobile ala GitHub Android): satu bagian tampil,
   // halaman tidak panjang. Desktop tetap semua tampil (CSS yang mengatur).
   app.classList.add('admin-view');
-  app.dataset.atab = localStorage.getItem('botmd-atab') || 'ringkasan';
+  app.dataset.atab = localStorage.getItem('botmd-atab') || 'ringkasan'; renderNav();
   document.getElementById('admin-tabs')?.addEventListener('click', (e) => {
     const b = e.target.closest('[data-atab-btn]');
     if (!b) return;
