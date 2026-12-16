@@ -1,6 +1,13 @@
 {
-  "updatedAt": "2026-12-16T22:25:00+07:00",
+  "updatedAt": "2026-12-16T22:26:00+07:00",
   "updates": [
+    {
+      "day": "Rabu, 16 Des 2026",
+      "time": "22.26 WIB",
+      "title": "Daftar Member mobile rapi tidak kepotong",
+      "tag": "Tampilan",
+      "description": "List member di mobile kini membungkus rapi: avatar, nama, badge, kolom Runtime/Sisa, dan tombol aksi pas layar, simbol tidak kepotong."
+    },
     {
       "day": "Rabu, 16 Des 2026",
       "time": "22.25 WIB",
