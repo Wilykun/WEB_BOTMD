@@ -2,7 +2,9 @@
 const app = document.getElementById('app');
 const topnav = document.getElementById('topnav');
 const mobileMenu = document.getElementById('mobile-menu');
+if (mobileMenu && mobileMenu.parentElement !== document.body) document.body.appendChild(mobileMenu);
 const menuBtn = document.getElementById('menu-btn');
+const bottomnav = document.getElementById('bottomnav');
 let menuOpen = false;
 document.getElementById('year').textContent = new Date().getFullYear();
 // ---------- footer: jam realtime + jumlah pengunjung ----------
@@ -66,7 +68,8 @@ let view = 'landing';       // landing | request | member | admin
 let serverOffset = 0;       // serverTime - Date.now()
 let pollTimer = null, tickTimer = null;
 let adminData = { members: [], requests: [] };
-let memberFilter = 'semua';   // kategori filter Daftar Member
+let memberFilter = 'semua';
+let memberOpen = '';        // spoiler Daftar Member: satu terbuka   // kategori filter Daftar Member
 let memberSearch = '';        // pencarian username Daftar Member
 let approveOpenId = null;
 
@@ -161,17 +164,20 @@ function applyMenuState() {
 function closeMenu() { if (menuOpen) { menuOpen = false; applyMenuState(); } }
 if (menuBtn) menuBtn.onclick = e => { e.stopPropagation(); menuOpen = !menuOpen; applyMenuState(); };
 document.addEventListener('click', e => {
-  if (menuOpen && !e.target.closest('.mobile-menu-wrap')) closeMenu();
+  // Klik taskbar bawah (termasuk tombol Lainnya) bukan klik luar menu:
+  // tanpa pengecualian ini lembar Lainnya terbuka lalu langsung tertutup
+  // oleh handler ini pada klik yang sama.
+  if (menuOpen && !e.target.closest('.mobile-menu-wrap') && !e.target.closest('.bottomnav')) closeMenu();
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu(); });
 function renderNav() {
   const items = [];
   if (!me) {
-    items.push(['landing', 'home', 'Beranda'], ['login', 'login', 'Masuk'], ['request', 'mail', 'Minta Akses']);
+    items.push(['landing', 'home', 'Beranda'], ['server', 'server', 'Info Server'], ['developer', 'code', 'Developer'], ['login', 'login', 'Masuk'], ['request', 'mail', 'Minta Akses']);
   } else if (me.role === 'admin') {
-    items.push(['admin', 'shield', 'Panel Admin'], ['server', 'server', 'Info Server'], ['landing', 'home', 'Beranda']);
+    items.push(['admin', 'shield', 'Panel Admin'], ['server', 'server', 'Info Server'], ['developer', 'code', 'Developer'], ['landing', 'home', 'Beranda']);
   } else {
-    items.push(['member', 'gauge', 'Dashboard'], ['server', 'server', 'Info Server'], ['landing', 'home', 'Beranda']);
+    items.push(['member', 'gauge', 'Dashboard'], ['server', 'server', 'Info Server'], ['developer', 'code', 'Developer'], ['landing', 'home', 'Beranda']);
   }
   const isActive = v => view === v;
   topnav.innerHTML = items.map(([v, i, label]) =>
@@ -181,7 +187,7 @@ function renderNav() {
   // Menu mobile: tombol garis tiga kanan atas header, panel dropdown
   // solid yang bisa di-scroll internal, berkategori Navigasi + Akun.
   // Bottom nav lama dihapus supaya tidak menutupi konten di bawahnya.
-  const mmColor = { gauge: '#4ade80', shield: '#c4b5fd', server: '#fbbf24', home: '#22d3ee', login: '#4ade80', mail: '#fbbf24', logout: '#fca5a5' };
+  const mmColor = { gauge: '#4ade80', shield: '#c4b5fd', server: '#fbbf24', home: '#22d3ee', login: '#4ade80', mail: '#fbbf24', logout: '#fca5a5', code: '#22d3ee', menu: '#94a3b8' };
   const mmItem = ([v, i, label]) =>
     `<button type="button" role="menuitem" class="mm-item ${isActive(v) ? 'active' : ''}" data-go="${v}"><span class="mm-ic" style="color:${mmColor[i] || '#94a3b8'};background:${(mmColor[i] || '#94a3b8')}22">${icon(i, 'ic sm')}</span><span>${label}</span></button>`;
   const navItems = me ? items : items.filter(([v]) => v === 'landing');
@@ -192,9 +198,69 @@ function renderNav() {
     + `<div class="mm-cat">${icon('user', 'ic sm')}Akun</div>`
     + (me ? `<div class="mm-user">${icon('user', 'ic sm')}<span class="mm-name">${esc(me.username)}</span><span class="role">${esc(me.role)}</span></div>` : '')
     + akunItems.map(mmItem).join('')
+    + (me && me.role === 'admin' ? `<div class="mm-cat">${icon('shield', 'ic sm')}Admin</div>`
+      + [['atab:pengunjung','eye','Pengunjung'],['atab:akses','inbox','Permintaan Akses']]
+        .map(([v,i,label]) => `<button type="button" role="menuitem" class="mm-item" data-atab-go="${v.slice(5)}"><span class="mm-ic" style="color:${mmColor[i]||'#94a3b8'};background:${(mmColor[i]||'#94a3b8')}22">${icon(i,'ic sm')}</span><span>${label}</span></button>`).join('') : '')
+    + `<div class="mm-cat">${icon('menu', 'ic sm')}Lainnya</div>`
+    + [['server','server','Info Server'],['developer','code','Developer']].map(mmItem).join('')
     + (me ? `<button type="button" role="menuitem" class="mm-item mm-logout" id="logout-btn-m"><span class="mm-ic" style="color:#fca5a5;background:#fca5a522">${icon('logout', 'ic sm')}</span><span>Keluar</span></button>` : '');
+
+  // Taskbar bawah mobile ala contoh Wily (Beranda/Layanan/Terminal/Proyek/
+  // Lainnya): ikon SVG + label kecil, aktif hijau, sesuai konteks peran.
+  if (bottomnav) {
+    const bnColor = { home:'#22d3ee', gauge:'#4ade80', bot:'#4ade80', users:'#fbbf24',
+      plus:'#4ade80', shield:'#c4b5fd', server:'#fbbf24', login:'#4ade80',
+      mail:'#fbbf24', menu:'#94a3b8', eye:'#22d3ee', inbox:'#f472b6' };
+    let bn = [];
+    if (!me) {
+      bn = [['go:landing','home','Beranda'],['go:login','login','Masuk'],
+            ['go:request','mail','Minta Akses'],['menu','menu','Lainnya']];
+    } else if (me.role === 'admin') {
+      bn = [['atab:ringkasan','home','Ringkasan'],['atab:member','users','Member'],
+            ['atab:buat','plus','Buat'],['atab:bot','bot','Bot Saya'],['menu','menu','Lainnya']];
+    } else {
+      bn = [['go:member','gauge','Dashboard'],['scroll:bot','bot','Bot'],
+            ['go:server','server','Server'],['menu','menu','Lainnya']];
+    }
+    const bnActive = (act) => {
+      if (act.startsWith('go:')) return view === act.slice(3) || (act==='go:login' && view==='landing');
+      if (act.startsWith('atab:')) return view === 'admin' && (app.dataset.atab || 'ringkasan') === act.slice(5);
+      return false;
+    };
+    bottomnav.innerHTML = bn.map(([act,i,label]) =>
+      `<button type="button" class="bn-item ${bnActive(act)?'active':''}" data-bnav="${act}">
+         <span class="bn-ic" style="color:${bnColor[i]||'#94a3b8'}">${icon(i)}</span>
+         <span class="bn-label">${label}</span></button>`).join('');
+    bottomnav.querySelectorAll('[data-bnav]').forEach(b => b.onclick = () => {
+      const act = b.dataset.bnav;
+      if (act === 'menu') { menuOpen = !menuOpen; applyMenuState(); return; }
+      closeMenu();
+      if (act.startsWith('go:')) { go(act.slice(3)); return; }
+      if (act.startsWith('atab:')) {
+        const tab = act.slice(5);
+        const apply = () => {
+          app.dataset.atab = tab;
+          document.querySelectorAll('.admin-tab').forEach(t => t.classList.toggle('active', t.dataset.atabBtn === tab));
+          renderNav();
+          window.scrollTo({top:0,behavior:'smooth'});
+        };
+        if (view !== 'admin') { go('admin'); setTimeout(apply, 80); } else apply();
+        return;
+      }
+      if (act === 'scroll:bot') {
+        if (view !== 'member') { go('member'); setTimeout(() => document.querySelector('.bot-card')?.scrollIntoView({behavior:'smooth'}), 120); }
+        else document.querySelector('.bot-card')?.scrollIntoView({behavior:'smooth'});
+      }
+    });
+  }
   applyMenuState();
   document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { closeMenu(); go(b.dataset.go); });
+  document.querySelectorAll('[data-atab-go]').forEach(b => b.onclick = () => {
+    closeMenu();
+    const tab = b.dataset.atabGo;
+    const apply = () => { app.dataset.atab = tab; renderNav(); window.scrollTo({top:0,behavior:'smooth'}); };
+    if (view !== 'admin') { go('admin'); setTimeout(apply, 80); } else apply();
+  });
   const lo = document.getElementById('logout-btn'), lom = document.getElementById('logout-btn-m');
   if (lo) lo.onclick = () => logout(true);
   if (lom) lom.onclick = () => { closeMenu(); logout(true); };
@@ -203,13 +269,23 @@ function renderNav() {
 // dashboard sesuai peran. Klik logo/Beranda TIDAK PERNAH logout —
 // keluar hanya lewat tombol Keluar (logout(true) + animasi keluar).
 const homeView = () => (me ? (me.role === 'admin' ? 'admin' : 'member') : 'landing');
+const VIEW_HASH = { landing:'beranda', request:'minta-akses', member:'dashboard',
+  admin:'admin', server:'info-server', developer:'developer', policy:'policy', dmca:'dmca' };
+function saveViewHash(v) {
+  const h = VIEW_HASH[v];
+  if (h && location.hash !== '#' + h) history.replaceState(null, '', '#' + h);
+}
+function viewFromHash() {
+  const h = location.hash.replace('#','');
+  return Object.keys(VIEW_HASH).find(k => VIEW_HASH[k] === h) || '';
+}
 function go(v) {
   stopLoops();
   botCardSig = '';
   adminPaintSig = '';
   if (me && (v === 'landing' || v === 'login' || v === 'request')) v = homeView();
-  if (v === 'login') { view = 'landing'; render(); setTimeout(() => document.getElementById('login-username')?.focus(), 60); return; }
-  view = v; render();
+  if (v === 'login') { view = 'landing'; saveViewHash('landing'); render(); return; } // jangan auto-fokus: keyboard hanya saat kolom diketuk
+  view = v; saveViewHash(v); render();
   window.scrollTo({ top: 0, behavior: 'instant' });
 }
 async function logout(manual = false) {
@@ -261,7 +337,7 @@ function renderLanding() {
         <input id="login-username" autocomplete="username" placeholder="Username kamu" required>
         <div class="field-pct" id="login-username-pct" aria-live="polite"></div></div>
       <div class="field"><label for="login-password">Password</label>
-        <input id="login-password" type="password" autocomplete="current-password" placeholder="Password kamu" required>
+        <span class="pw-wrap"><input id="login-password" type="password" autocomplete="current-password" placeholder="Password kamu" required><button type="button" class="pw-eye" data-eye="login-password" aria-label="Lihat password" title="Lihat password">${icon('eye', 'ic sm')}</button></span>
         <div class="field-pct" id="login-password-pct" aria-live="polite"></div></div>
       <button class="btn primary" type="submit">${icon('login')}Masuk Sekarang</button>
       <p class="switch-note">Belum punya akun member? <a href="#" data-go="request">Minta akses ke owner</a></p>
@@ -311,7 +387,7 @@ function renderLanding() {
     if (typeof liveLoginCheck === 'function') liveLoginCheck();
     document.getElementById('login-username').placeholder =
       loginRole === 'admin' ? 'Username admin' : 'Username member';
-    document.getElementById('login-username').focus();
+    // jangan auto-fokus sesudah ganti tab MEMBER/ADMIN (keyboard mobile)
   });
   let lastLoginFail = null;
   let loginCheckSeq = 0, loginCheckTimer = null, lastLoginStatus = '';
@@ -1131,6 +1207,8 @@ function renderMember() {
   initBotSettings('member-bot-settings');
 }
 
+
+
 // ---------- panel admin ----------
 const durationFields = (prefix, value = 30, unit = 'hari') => `
   <div class="row keep">
@@ -1154,22 +1232,30 @@ function renderAdmin() {
     <div><h1>Panel Admin</h1><p>Buat akun member, atur durasi, dan kelola permintaan akses — semua realtime.</p></div>
     <span class="user-chip">${icon('shield', 'ic sm')}${esc(me.username)}<span class="role">admin</span></span>
   </div>
-  <section class="stat-grid admin-stats" id="admin-stats"></section>
-  <section class="card bot-card" id="admin-bot-card"></section>
-  <section class="card panel bot-settings" id="admin-bot-settings"></section>
-  <section class="card panel" style="margin-bottom:22px">
+  <nav class="admin-tabs" id="admin-tabs" aria-label="Menu admin">
+    <button type="button" class="admin-tab active" data-atab-btn="ringkasan">${icon('home','ic sm')}Ringkasan</button>
+    <button type="button" class="admin-tab" data-atab-btn="bot">${icon('bot','ic sm')}Bot Saya</button>
+    <button type="button" class="admin-tab" data-atab-btn="member">${icon('users','ic sm')}Member</button>
+    <button type="button" class="admin-tab" data-atab-btn="buat">${icon('plus','ic sm')}Buat Akun</button>
+    <button type="button" class="admin-tab" data-atab-btn="pengunjung">${icon('eye','ic sm')}Pengunjung</button>
+    <button type="button" class="admin-tab" data-atab-btn="akses">${icon('inbox','ic sm')}Akses</button>
+  </nav>
+  <section class="stat-grid admin-stats" id="admin-stats" data-atab="ringkasan"></section>
+  <section class="card bot-card" id="admin-bot-card" data-atab="bot"></section>
+  <section class="card panel bot-settings" id="admin-bot-settings" data-atab="bot"></section>
+  <section class="card panel" style="margin-bottom:22px" data-atab="ringkasan">
     <h2>${icon('bot')}Bot Member yang Jalan</h2>
     <p class="sub">Nomor bot tiap member, statusnya, dan sisa durasi run-nya — realtime.</p>
     <div class="bots-list" id="bots-list"></div>
   </section>
-  <section class="card panel" style="margin-bottom:22px">
+  <section class="card panel" style="margin-bottom:22px" data-atab="pengunjung">
     <h2>${icon('users')}Pengunjung Terakhir</h2>
     <p class="sub">Siapa saja yang masuk web ini — perangkat terdeteksi otomatis (HP/tablet/desktop + browser), tersimpan di folder PENGUNJUNG. IP tampil tersensor.</p>
     <div id="visitors-wrap"></div>
   </section>
   <div class="admin-grid">
     <div>
-      <form class="card panel" id="create-member-form" novalidate>
+      <form class="card panel" id="create-member-form" novalidate data-atab="buat">
         <h2>${icon('plus')}Buat Akun Member</h2>
         <p class="sub">Member langsung bisa login di tab MEMBER dan pairing bot dari dashboard-nya. Durasi hanya berkurang saat bot member jalan; bot mati = pause.</p>
         <div class="form-error" id="create-error"></div>
@@ -1178,9 +1264,8 @@ function renderAdmin() {
           <span class="hint" id="cm-username-hint">3-32 karakter: huruf, angka, titik, strip, underscore.</span></div>
         <div class="field"><label for="cm-password">Password member</label>
           <div class="pw-wrap">
-            <input id="cm-password" type="password" placeholder="Minimal 4 karakter" required autocomplete="new-password">
+            <span class="pw-wrap"><input id="cm-password" type="password" placeholder="Minimal 4 karakter" required autocomplete="new-password"><button type="button" class="pw-eye" data-eye="cm-password" aria-label="Lihat password" title="Lihat password">${icon('eye', 'ic sm')}</button></span>
             <div class="pw-tools">
-              <button type="button" id="cm-pw-toggle" title="Lihat / sembunyikan password" aria-label="Lihat atau sembunyikan password">${icon('eye', 'ic sm')}</button>
               <button type="button" id="cm-pw-gen" title="Generate password acak" aria-label="Generate password acak">${icon('refresh', 'ic sm')}</button>
             </div>
           </div>
@@ -1204,7 +1289,7 @@ function renderAdmin() {
         <button class="btn primary" type="submit" id="cm-submit">${icon('user')}Buat Member Sekarang</button>
       </form>
     </div>
-    <section class="card panel">
+    <section class="card panel" data-atab="member">
       <h2>${icon('users')}Daftar Member</h2>
       <p class="sub">Sisa durasi berhitung mundur realtime. Edit durasi, nonaktifkan, atau hapus dari sini.</p>
       <div class="member-tools">
@@ -1218,12 +1303,27 @@ function renderAdmin() {
       <div id="members-wrap"></div>
     </section>
   </div>
-  <section class="card panel">
+  <section class="card panel" data-atab="akses">
     <h2>${icon('inbox')}Permintaan Akses</h2>
     <p class="sub">Orang yang minta akses dari halaman awal muncul di sini.</p>
     <div id="requests-list"></div>
   </section>
   <div id="modal-root"></div>`;
+
+
+  // Tab horizontal admin (mobile ala GitHub Android): satu bagian tampil,
+  // halaman tidak panjang. Desktop tetap semua tampil (CSS yang mengatur).
+  app.classList.add('admin-view');
+  app.dataset.atab = 'ringkasan';
+  document.getElementById('admin-tabs')?.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-atab-btn]');
+    if (!b) return;
+    app.dataset.atab = b.dataset.atabBtn;
+    document.querySelectorAll('.admin-tab').forEach(t => t.classList.toggle('active', t === b));
+    b.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    renderNav();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
 
   const cmVal = document.getElementById('cm-value');
   const cmUnit = document.getElementById('cm-unit');
@@ -1277,19 +1377,13 @@ function renderAdmin() {
     document.querySelectorAll('#cm-presets .chip').forEach(c => c.classList.toggle('active', c === chip));
     paintExpiryPreview();
   });
-  document.getElementById('cm-pw-toggle').onclick = (e) => {
-    const show = cmPw.type === 'password';
-    cmPw.type = show ? 'text' : 'password';
-    e.currentTarget.innerHTML = icon(show ? 'eye-off' : 'eye', 'ic sm');
-    cmPw.focus();
-  };
   document.getElementById('cm-pw-gen').onclick = () => {
     const chars = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789';
     const buf = new Uint32Array(12);
     crypto.getRandomValues(buf);
     cmPw.value = [...buf].map(n => chars[n % chars.length]).join('');
     cmPw.type = 'text';
-    document.getElementById('cm-pw-toggle').innerHTML = icon('eye-off', 'ic sm');
+    document.querySelector('[data-eye="cm-password"]').innerHTML = icon('eye-off', 'ic sm');
     toast('Password acak dibuat. Catat dan kirim ke member ya.');
   };
   paintExpiryPreview();
@@ -1429,7 +1523,10 @@ function paintMembers() {
       ${tampil.map(m => {
         const botJalan = m.botStatus === 'terhubung' || m.botStatus === 'menunggu-pairing';
         const habis = (m.remainingMs || 0) <= 0;
-        return `<article class="gh-row">
+        return `<article class="gh-row ${memberOpen === m.username ? 'open' : ''}">
+        <button type="button" class="gh-spoiler" data-spoiler="${esc(m.username)}" aria-expanded="${memberOpen === m.username}">
+          <span>${esc(m.username)}</span><span class="spoiler-chev" aria-hidden="true">▾</span>
+        </button>
         <div class="gh-main">
           <span class="gh-avatar" style="background:hsl(${avatarHue(m.username)} 55% 32%)" aria-hidden="true">${esc(m.username.slice(0, 1).toUpperCase())}</span>
           <div class="gh-id">
@@ -1457,6 +1554,10 @@ function paintMembers() {
         </div>
       </article>`; }).join('')}
     </div>`;
+    wrap.querySelectorAll('[data-spoiler]').forEach(b => b.onclick = () => {
+      memberOpen = (memberOpen === b.dataset.spoiler) ? '' : b.dataset.spoiler;
+      paintMembers();
+    });
     wrap.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => openEditDuration(b.dataset.edit));
     wrap.querySelectorAll('[data-toggle]').forEach(b => b.onclick = async () => {
       try {
@@ -1858,19 +1959,81 @@ function renderDmca() {
   });
 }
 
+
+// ---------- Info Server publik (belum login) + Developer ----------
+function renderServerPublic() {
+  app.innerHTML = `
+  <div class="dash-head">
+    <div><h1>${icon('server','ic sm')} Info Server</h1><p>Status panel Bot MD secara realtime.</p></div>
+    <span class="user-chip"><span class="live-dot"></span>Realtime</span>
+  </div>
+  <section class="stat-grid server-grid">
+    ${serverCard('pub-status','server','#4ade80','Status Panel')}
+    ${serverCard('pub-akun','users','#22d3ee','Total Akun')}
+    ${serverCard('pub-bot','bot','#4ade80','Bot Aktif')}
+    ${serverCard('pub-req','inbox','#f472b6','Permintaan Menunggu')}
+  </section>
+  <section class="card panel dev-note">${icon('shield','ic sm')}
+    <p>Detail CPU, RAM, disk, dan jaringan hanya tampil setelah login member/admin.</p>
+    <button type="button" class="btn primary small" data-go-login>${icon('login','ic sm')}Masuk</button>
+  </section>`;
+  app.querySelector('[data-go-login]').onclick = () => go('login');
+  const set = (id,v,n) => { const a=document.getElementById('sv-'+id); if(a)a.textContent=v;
+    const b=document.getElementById('sv-'+id+'-note'); if(b)b.textContent=n; };
+  const refresh = async () => {
+    try {
+      const [h,d] = await Promise.all([api('/api/health'), api('/api/public-stats')]);
+      set('pub-status', h.ok ? 'Online' : 'Offline', 'Mesin bot: ' + (h.botWorker || '-'));
+      set('pub-akun', String(d.totalMember ?? d.totalAkun ?? '-'), 'Akun member terdaftar.');
+      set('pub-bot', String(d.botAktif ?? '-'), 'Bot terhubung realtime.');
+      set('pub-req', String(d.permintaanMenunggu ?? d.pending ?? '-'), 'Menunggu persetujuan owner.');
+    } catch { set('pub-status','-','Tidak terbaca, coba lagi.'); }
+  };
+  refresh(); pollTimer = setInterval(refresh, 3000);
+}
+function renderDeveloper() {
+  const card = (ic,color,t,d) => `<article class="card stat dev-card">
+    <div class="s-label"><span class="server-ic" style="color:${color};background:${color}22">${icon(ic,'ic sm')}</span>${t}</div>
+    <p class="s-note">${d}</p></article>`;
+  app.innerHTML = `
+  <div class="dash-head">
+    <div><h1>${icon('code','ic sm')} Developer</h1><p>Di balik panel Bot MD — jadibot WhatsApp cepat, aman, online 24/7.</p></div>
+    <span class="user-chip">${icon('crown','ic sm')}WILYKUN</span>
+  </div>
+  <section class="card panel dev-hero">
+    <span class="legal-ic" style="color:#4ade80;background:#4ade8022">${icon('bot','ic lg')}</span>
+    <div><h2>Bot MD</h2><p>Panel jadibot WhatsApp: pairing cepat dari web, durasi realtime
+    (pause saat bot mati), multi-fitur, dan watchdog yang menjaga panel tetap online.</p></div>
+  </section>
+  <section class="stat-grid server-grid">
+    ${card('bolt','#fbbf24','Cepat','Pairing kode langsung dari panel, bot jalan dalam hitungan detik.')}
+    ${card('shield','#4ade80','Aman','Sesi tiap member terpisah, owner terdetek otomatis per nomor.')}
+    ${card('clock','#22d3ee','Online 24/7','Watchdog realtime memantau panel dan menyalakan lagi bila mati.')}
+    ${card('spark','#c4b5fd','Multi Fitur','Ratusan perintah: stiker, unduhan, grup, dan banyak lagi.')}
+    ${card('gauge','#f472b6','Durasi Realtime','Sisa durasi berjalan hanya saat bot online, adil dan akurat.')}
+    ${card('users','#4ade80','Multi Member','Tiap member punya akun, sesi, dan pengaturan sendiri.')}
+  </section>
+  <section class="card panel dev-note">${icon('mail','ic sm')}
+    <p>Mau jadibot atau tanya-tanya? Minta akses ke owner lewat tombol di bawah.</p>
+    <button type="button" class="btn primary small" data-go-request>${icon('mail','ic sm')}Minta Akses</button>
+  </section>`;
+  app.querySelector('[data-go-request]').onclick = () => go('request');
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+
 // ---------- render utama ----------
 function render() {
   // Sudah login tapi view menunjuk halaman publik/peran lain → dashboard
   // sendiri, bukan halaman awal (jangan terlihat seperti terpental keluar).
-  if (me && view !== homeView() && !['server', 'policy', 'dmca'].includes(view)) view = homeView();
-  if (!me && view === 'server') view = 'landing';
+  if (me && view !== homeView() && !['server', 'policy', 'dmca', 'developer'].includes(view)) view = homeView();
   document.body.classList.toggle('no-topbar', !me && (view === 'landing' || view === 'request'));
   renderNav();
   paintFooterVisitors();
   if (view === 'request') return renderRequest();
   if (view === 'member' && me?.role === 'member') return renderMember();
   if (view === 'admin' && me?.role === 'admin') return renderAdmin();
-  if (view === 'server' && me) return renderServer();
+  if (view === 'server') return renderServer(); // sama persis admin/member/publik, realtime
+  if (view === 'developer') return renderDeveloper();
   if (view === 'policy') return renderPolicy();
   if (view === 'dmca') return renderDmca();
   view = 'landing';
@@ -1890,7 +2053,7 @@ function playLogOverlay({ title, lines, stepMs, holdMs }) {
   return new Promise(resolve => {
     const wrap = document.getElementById('intro-log');
     const linesBox = document.getElementById('intro-lines');
-    if (!wrap || !linesBox || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return resolve();
+    if (!wrap || !linesBox) return resolve(); // animasi log wajib tampil (permintaan Wily), termasuk mobile
     const titleEl = document.getElementById('intro-title');
     if (titleEl) titleEl.textContent = title;
     linesBox.innerHTML = lines.map(h => `<div class="intro-line">${h}</div>`).join('');
@@ -1979,6 +2142,10 @@ function playLogoutLog() {
     me = await api('/api/me');
     view = me.role === 'admin' ? 'admin' : 'member';
   } catch { me = null; view = 'landing'; }
+  const hv = viewFromHash();
+  if (hv && ['server','developer','policy','dmca','request'].includes(hv)) view = hv;
+  else if (hv && me && hv === (me.role === 'admin' ? 'admin' : 'member')) view = hv;
+  saveViewHash(view);
   render();
   // Intro tiap masuk halaman awal; kalau sesi persisten langsung membuka
   // dashboard, animasi masuk dashboard tampil sekali pada muat ini.
@@ -2000,3 +2167,16 @@ addEventListener('scroll', () => {
   if (toTopTick) return; toTopTick = true;
   requestAnimationFrame(() => { toTop.classList.toggle('show', scrollY > 420); toTopTick = false; });
 }, { passive: true });
+
+// Logo mata: lihat/sembunyikan password (delegasi, semua form).
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-eye]');
+  if (!b) return;
+  const inp = document.getElementById(b.dataset.eye);
+  if (!inp) return;
+  const show = inp.type === 'password';
+  inp.type = show ? 'text' : 'password';
+  b.innerHTML = icon(show ? 'eye-off' : 'eye', 'ic sm');
+  b.setAttribute('aria-label', show ? 'Sembunyikan password' : 'Lihat password');
+  inp.focus();
+});
