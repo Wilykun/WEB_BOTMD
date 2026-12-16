@@ -1054,24 +1054,6 @@ async function initBotSettings(elId) {
         <div class="field"><label for="${elId}-author">Author / pembuat stiker</label>
           <input id="${elId}-author" maxlength="50" placeholder="Nama pembuat stiker" required></div>
       </div>
-      <div class="group-features">
-        <h3>${icon('users', 'ic sm')}Fitur Grup</h3>
-        <p class="field-hint">Saklar fitur grup bot kamu — tersimpan per akun, langsung berlaku realtime tanpa pairing ulang.</p>
-        <div class="gf-grid">
-          ${[
-            ['welcome', 'users', 'Welcome & Goodbye', 'Sambut anggota masuk dan pamit anggota keluar grup.'],
-            ['antilink', 'shield', 'AntiLink', 'Hapus link dari anggota grup + peringatan otomatis.'],
-            ['antidelete', 'trash', 'AntiDelete', 'Tampilkan lagi pesan yang dihapus pengirimnya.'],
-            ['antisticker', 'spark', 'AntiSticker', 'Hapus stiker yang masuk di grup (bot harus admin).'],
-            ['antitagbot', 'bolt', 'AntiTagBot', 'Tanggapi tag massal / mention bot di grup.'],
-          ].map(([key, ic, label, desc]) => `
-          <label class="gf-item">
-            <span class="gf-ic">${icon(ic, 'ic sm')}</span>
-            <span class="gf-text"><b>${label}</b><small>${desc}</small></span>
-            <span class="gf-switch"><input type="checkbox" data-gf="${key}"><span class="gf-track"></span></span>
-          </label>`).join('')}
-        </div>
-      </div>
       <button class="btn primary" type="submit">${icon('check')}Simpan Pengaturan</button>
     </form>`;
   const $ = id => document.getElementById(elId + '-' + id);
@@ -1079,6 +1061,7 @@ async function initBotSettings(elId) {
     $('prefix').value = b.dataset.prefixChip;
     box.querySelectorAll('[data-prefix-chip]').forEach(x => x.classList.toggle('active', x === b));
   });
+  let savedGroupFeatures = {};
   try {
     const d = await api('/api/bot/settings');
     $('prefix').value = d.settings.prefix || '';
@@ -1087,22 +1070,14 @@ async function initBotSettings(elId) {
     $('author').value = d.settings.stickerAuthor || '';
     box.querySelectorAll('[data-prefix-chip]').forEach(x =>
       x.classList.toggle('active', x.dataset.prefixChip === (d.settings.prefix || '')));
-    const gf = d.settings.groupFeatures || {};
-    box.querySelectorAll('[data-gf]').forEach(x => { x.checked = gf[x.dataset.gf] === true; });
+    savedGroupFeatures = d.settings.groupFeatures || {};
   } catch (ex) { toast('Pengaturan bot gagal dimuat: ' + ex.message, true); }
   const collectSettings = () => ({
     prefix: $('prefix').value,
     ownerNumber: $('owner').value,
     stickerPack: $('pack').value,
     stickerAuthor: $('author').value,
-    groupFeatures: Object.fromEntries([...box.querySelectorAll('[data-gf]')].map(x => [x.dataset.gf, x.checked])),
-  });
-  // Geser saklar = langsung tersimpan + berlaku realtime.
-  box.querySelectorAll('[data-gf]').forEach(x => x.onchange = async () => {
-    try {
-      await api('/api/bot/settings', { method: 'PUT', body: collectSettings() });
-      toast('Fitur grup ' + (x.checked ? 'dinyalakan' : 'dimatikan') + ' — langsung berlaku.');
-    } catch (ex) { x.checked = !x.checked; toast(ex.message, true); }
+    groupFeatures: savedGroupFeatures,
   });
   document.getElementById(elId + '-form').onsubmit = async e => {
     e.preventDefault();
