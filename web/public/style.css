@@ -1148,3 +1148,8 @@ table.members .m-sub{white-space:normal}
 /* loading paling simpel ringan */
 .intro-log{backdrop-filter:none;background:rgba(3,7,14,.88)}
 .load-ring{animation:none;box-shadow:none}
+/* spoiler Daftar Member desktop+mobile */
+.gh-spoiler{display:flex;width:100%;align-items:center;justify-content:space-between;gap:8px;padding:11px 14px;border-radius:12px;border:1px solid rgba(34,197,94,.35);background:rgba(34,197,94,.08);color:inherit;font-size:14px;font-weight:800;cursor:pointer;grid-column:1/-1}
+.gh-row:not(.open) .gh-main,.gh-row:not(.open) .gh-stats,.gh-row:not(.open) .gh-actions{display:none!important}
+.gh-row.open .spoiler-chev{transform:rotate(180deg)}
+.spoiler-chev{transition:transform .2s;color:var(--green2)}
