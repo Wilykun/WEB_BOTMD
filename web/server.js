@@ -972,6 +972,20 @@ function diskInfo() {
     return { total, free, used: total - free };
   } catch { return null; }
 }
+const PANEL_UPTIME_FILE = path.join(ROOT, 'UPTIME_PANEL', 'panel-uptime.json');
+function panelUptimeSec() {
+  try {
+    const d = JSON.parse(fs.readFileSync(PANEL_UPTIME_FILE, 'utf8'));
+    if (Number.isFinite(d.firstStartedAt) && d.firstStartedAt > 0) {
+      return Math.max(Math.floor(process.uptime()), Math.floor((Date.now() - d.firstStartedAt) / 1000));
+    }
+  } catch {}
+  try {
+    fs.mkdirSync(path.dirname(PANEL_UPTIME_FILE), { recursive: true });
+    fs.writeFileSync(PANEL_UPTIME_FILE, JSON.stringify({ firstStartedAt: Date.now() - Math.floor(process.uptime() * 1000) }, null, 2));
+  } catch {}
+  return Math.floor(process.uptime());
+}
 function serverInfo() {
   const totalMem = os.totalmem();
   let freeMem = os.freemem();
@@ -990,7 +1004,7 @@ function serverInfo() {
     disk: diskInfo(),
     network: networkInfo(),
     uptimeServerSec: Math.floor(os.uptime()),
-    uptimePanelSec: Math.floor(process.uptime()),
+    uptimePanelSec: panelUptimeSec(),
     node: process.version,
     platform: os.platform() + ' ' + os.arch(),
     panel: { status: 'online', worker: botWorkerReady ? 'siap' : 'memuat' },
