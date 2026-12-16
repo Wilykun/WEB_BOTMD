@@ -45,9 +45,11 @@ let paintFooterVisitors = () => {};
       lastVisitorPage = page;
       const v = d.visitors || {};
       const el = document.getElementById('footer-visitors');
-      if (el) el.textContent =
-        Number(v.total || 0).toLocaleString('id-ID') + ' pengunjung · ' +
-        Number(v.today || 0).toLocaleString('id-ID') + ' hari ini';
+      if (el) el.textContent = 'Kunjungan ' + Number(v.kunjungan ?? v.totalVisits ?? 0).toLocaleString('id-ID');
+      const on = document.getElementById('footer-online');
+      if (on) on.textContent = 'Online ' + Number(v.online || 0).toLocaleString('id-ID');
+      const st = document.getElementById('footer-stalker');
+      if (st) st.textContent = 'Stalker ' + Number(v.stalker || 0).toLocaleString('id-ID');
     } catch { /* footer tetap rapi, coba lagi siklus berikutnya */ }
     })().finally(() => {
       visitorPainting = null;
@@ -59,7 +61,7 @@ let paintFooterVisitors = () => {};
   // script selesai dimuat, kunjungan pertama tercatat dengan halaman benar.
   document.querySelectorAll('[data-footer-go]').forEach(b => b.onclick = () => go(b.dataset.footerGo));
   setTimeout(paintFooterVisitors, 0);
-  setInterval(paintFooterVisitors, 15000);
+  setInterval(paintFooterVisitors, 5000);
 })();
 
 

@@ -592,6 +592,19 @@ function maskIp(ip) {
   if (cleanIp.includes(':')) return cleanIp.split(':').slice(0, 2).join(':') + ':****';
   return '***';
 }
+const PRESENCE_DIR = path.join(ROOT, 'PRESENCE');
+const PRESENCE_FILE = path.join(PRESENCE_DIR, 'presence.json');
+function presenceCounts() {
+  const now = Date.now();
+  const onlineUsers = new Set(); let stalker = 0;
+  for (const dev of Object.values(visitorData.devices)) {
+    if (now - (dev.lastSeen || 0) > 45000) continue;
+    if (dev.username) onlineUsers.add(dev.username); else stalker++;
+  }
+  const out = { online: onlineUsers.size, stalker, kunjungan: visitorData.totalVisits, updatedAt: now };
+  try { fs.mkdirSync(PRESENCE_DIR, { recursive: true }); writeJsonAtomic(PRESENCE_FILE, { keterangan: 'Presence realtime footer: online=akun login aktif, stalker=tanpa akun, kunjungan=total kunjungan.', ...out }); } catch {}
+  return out;
+}
 function visitorCounts() {
   const today = jakartaDateKey();
   return {
@@ -665,7 +678,7 @@ function recordVisitor(req, rawPage, isVisit) {
   if (now - (dev.lastSeen || 0) > 60000) dirty = true;
   dev.lastSeen = now;
   if (dirty) saveVisitorData();
-  return { counts: visitorCounts(), setCookie };
+  return { counts: { ...visitorCounts(), ...presenceCounts() }, setCookie };
 }
 function visitorSummary() {
   return {
