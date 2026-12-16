@@ -1645,6 +1645,7 @@ const VISITOR_DEVICE = {
   tablet: ['Tablet', 'tablet', '#22d3ee'],
   desktop: ['Desktop', 'monitor', '#c4b5fd'],
 };
+let visitorPage = 1;
 function paintVisitors() {
   const wrap = document.getElementById('visitors-wrap');
   if (!wrap) return;
@@ -1658,7 +1659,18 @@ function paintVisitors() {
     wrap.innerHTML = chips + `<div class="empty">${icon('users')}<p>Belum ada kunjungan tercatat.<br>Pengunjung yang membuka web ini muncul di sini realtime.</p></div>`;
     return;
   }
-  wrap.innerHTML = chips + `<div class="visitor-list">${v.recent.map(r => {
+  const PER = 5, pages = Math.max(1, Math.ceil(v.recent.length / PER));
+  if (visitorPage > pages) visitorPage = pages;
+  const slice = v.recent.slice((visitorPage - 1) * PER, visitorPage * PER);
+  const nums = [];
+  for (let i = 1; i <= pages; i++) { if (i <= 5 || i === pages || Math.abs(i - visitorPage) <= 1) nums.push(i); else if (nums[nums.length - 1] !== '…') nums.push('…'); }
+  const pager = pages > 1 ? `<nav class="upd-pager">
+    <button type="button" data-vis-page="1" ${visitorPage === 1 ? 'disabled' : ''}>«</button>
+    <button type="button" data-vis-page="${visitorPage - 1}" ${visitorPage === 1 ? 'disabled' : ''}>‹</button>
+    ${nums.map(n => n === '…' ? '<span>…</span>' : `<button type="button" class="${n === visitorPage ? 'active' : ''}" data-vis-page="${n}">${n}</button>`).join('')}
+    <button type="button" data-vis-page="${visitorPage + 1}" ${visitorPage === pages ? 'disabled' : ''}>›</button>
+    <button type="button" data-vis-page="${pages}" ${visitorPage === pages ? 'disabled' : ''}>»</button></nav>` : '';
+  wrap.innerHTML = chips + `<div class="visitor-list">${slice.map(r => {
     const [devLabel, devIcon, devColor] = VISITOR_DEVICE[r.device] || VISITOR_DEVICE.desktop;
     return `<article class="visitor-row">
       <span class="visitor-ic" style="color:${devColor};background:${devColor}22">${icon(devIcon, 'ic sm')}</span>
@@ -1669,7 +1681,8 @@ function paintVisitors() {
         <div class="visitor-meta">${devLabel} · ${esc(r.os || '')} · ${esc(r.browser || '')} · IP ${esc(r.ipMasked || '***')}</div>
       </div>
     </article>`;
-  }).join('')}</div>`;
+  }).join('')}</div>` + pager;
+  wrap.querySelectorAll('[data-vis-page]').forEach(b => b.onclick = () => { visitorPage = Number(b.dataset.visPage); adminPaintSig = ''; paintVisitors(); });
 }
 
 let adminPaintSig = '';
@@ -1683,7 +1696,7 @@ function paintAdmin() {
     adminData.bot?.status, adminData.bot?.pairingCode, adminData.bot?.method,
     (adminData.bot?.qrDataUrl || '').length, (adminData.bot?.log || []).length,
     approveOpenId, adminData.totalFitur,
-    adminData.visitors?.total, adminData.visitors?.today,
+    adminData.visitors?.total, adminData.visitors?.today, visitorPage,
     (adminData.visitors?.recent || []).map(v => [v.at, v.username, v.page, v.device]),
   ]);
   if (sig === adminPaintSig) return; // data sama: DOM tidak disentuh, scroll tetap ringan
