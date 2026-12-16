@@ -1390,6 +1390,9 @@ const server = http.createServer(async (req, res) => {
     if (!res.headersSent) sendJson(res, 500, { error: 'Terjadi kesalahan di server.' });
   }
 });
+for (const sig of ['SIGTERM', 'SIGINT']) {
+  process.on(sig, () => { try { botWorker?.kill(); } catch {} process.exit(0); });
+}
 server.listen(PORT, HOST, () => {
   console.log(`Web Bot MD jalan di http://${HOST}:${PORT} (data: ${STORE_FILE})`);
   startBotWorker(); // worker hanya setelah port berhasil dipegang, cegah worker yatim start ganda

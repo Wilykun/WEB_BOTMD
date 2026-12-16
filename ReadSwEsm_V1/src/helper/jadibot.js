@@ -293,6 +293,7 @@ export function startJadibotAutoOnline(sock, jadibotNum) {
   const intervalMs = Math.max(10000, (aoSettings.intervalSeconds || 30) * 1000)
   // Flag stealth per-socket — dibaca event.js & interactive-msg.js
   sock.__stealthMode = !aoSettings.enabled
+  console.error(`[autoOnline:${jadibotNum}] mode ${aoSettings.enabled ? 'ON available' : 'OFF stealth'}`)
   if (aoSettings.enabled) {
     // Mode ON: kirim available berkala → kontak lihat online realtime
     if (sock?.user) sock.updateOnlinePrivacy('all').catch(() => {})
