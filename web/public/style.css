@@ -1184,3 +1184,8 @@ table.members .m-sub{white-space:normal}
 /* spoiler member seragam: nama+ badge baris 1, kolom durasi baris 2 rata kanan */
 .gh-spoiler{flex-wrap:wrap}
 .gh-spoiler-cols{margin-left:auto}
+/* garis pemisah list member */
+.gh-list{display:grid;gap:0}
+.gh-row{padding:10px 0;border-bottom:1px solid rgba(148,163,184,.22)}
+.gh-row:last-child{border-bottom:0}
+.gh-actions{border-top:1px dashed rgba(148,163,184,.25);padding-top:10px}

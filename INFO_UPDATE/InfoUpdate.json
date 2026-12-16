@@ -1,6 +1,13 @@
 {
-  "updatedAt": "2026-12-16T22:26:00+07:00",
+  "updatedAt": "2026-12-16T22:28:00+07:00",
   "updates": [
+    {
+      "day": "Rabu, 16 Des 2026",
+      "time": "22.28 WIB",
+      "title": "Garis pemisah Daftar Member",
+      "tag": "Tampilan",
+      "description": "Antar member di Daftar Member kini ada **garis pemisah** rapi, dan garis putus-putus di atas tombol aksi saat spoiler dibuka."
+    },
     {
       "day": "Rabu, 16 Des 2026",
       "time": "22.26 WIB",
