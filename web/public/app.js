@@ -173,11 +173,11 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu();
 function renderNav() {
   const items = [];
   if (!me) {
-    items.push(['landing', 'home', 'Beranda'], ['server', 'server', 'Info Server'], ['developer', 'code', 'Developer'], ['login', 'login', 'Masuk'], ['request', 'mail', 'Minta Akses']);
+    items.push(['landing', 'home', 'Beranda'], ['server', 'server', 'Info Server'], ['infoupdate', 'note', 'Info Update'], ['developer', 'code', 'Developer'], ['login', 'login', 'Masuk'], ['request', 'mail', 'Minta Akses']);
   } else if (me.role === 'admin') {
-    items.push(['admin', 'shield', 'Panel Admin'], ['server', 'server', 'Info Server'], ['developer', 'code', 'Developer'], ['landing', 'home', 'Beranda']);
+    items.push(['admin', 'shield', 'Panel Admin'], ['server', 'server', 'Info Server'], ['infoupdate', 'note', 'Info Update'], ['developer', 'code', 'Developer'], ['landing', 'home', 'Beranda']);
   } else {
-    items.push(['member', 'gauge', 'Dashboard'], ['server', 'server', 'Info Server'], ['developer', 'code', 'Developer'], ['landing', 'home', 'Beranda']);
+    items.push(['member', 'gauge', 'Dashboard'], ['server', 'server', 'Info Server'], ['infoupdate', 'note', 'Info Update'], ['developer', 'code', 'Developer'], ['landing', 'home', 'Beranda']);
   }
   const isActive = v => view === v;
   topnav.innerHTML = items.map(([v, i, label]) =>
@@ -202,7 +202,7 @@ function renderNav() {
       + [['atab:pengunjung','eye','Pengunjung'],['atab:akses','inbox','Permintaan Akses']]
         .map(([v,i,label]) => `<button type="button" role="menuitem" class="mm-item" data-atab-go="${v.slice(5)}"><span class="mm-ic" style="color:${mmColor[i]||'#94a3b8'};background:${(mmColor[i]||'#94a3b8')}22">${icon(i,'ic sm')}</span><span>${label}</span></button>`).join('') : '')
     + `<div class="mm-cat">${icon('menu', 'ic sm')}Lainnya</div>`
-    + [['server','server','Info Server'],['developer','code','Developer']].map(mmItem).join('')
+    + [['server','server','Info Server'],['infoupdate','note','Info Update'],['developer','code','Developer']].map(mmItem).join('')
     + (me ? `<button type="button" role="menuitem" class="mm-item mm-logout" id="logout-btn-m"><span class="mm-ic" style="color:#fca5a5;background:#fca5a522">${icon('logout', 'ic sm')}</span><span>Keluar</span></button>` : '');
 
   // Taskbar bawah mobile ala contoh Wily (Beranda/Layanan/Terminal/Proyek/
@@ -270,7 +270,7 @@ function renderNav() {
 // keluar hanya lewat tombol Keluar (logout(true) + animasi keluar).
 const homeView = () => (me ? (me.role === 'admin' ? 'admin' : 'member') : 'landing');
 const VIEW_HASH = { landing:'beranda', request:'minta-akses', member:'dashboard',
-  admin:'admin', server:'info-server', developer:'developer', policy:'policy', dmca:'dmca' };
+  admin:'admin', server:'info-server', infoupdate:'info-update', developer:'developer', policy:'policy', dmca:'dmca' };
 function saveViewHash(v) {
   const h = VIEW_HASH[v];
   if (h && location.hash !== '#' + h) history.replaceState(null, '', '#' + h);
@@ -1105,6 +1105,39 @@ async function initBotSettings(elId) {
       toast(d.message || 'Pengaturan bot tersimpan dan langsung berlaku.');
     } catch (ex) { err.textContent = ex.message; err.classList.add('show'); toast(ex.message, true); }
   };
+}
+
+
+// ---------- Info Update (sama WEB_JADIBOT: info-updates.json) ----------
+async function renderInfoUpdate() {
+  app.innerHTML = `
+  <section class="page-head"><div><h1>Info Update</h1><p>Catatan pembaruan panel Botmd Whatsapp — fitur baru, perbaikan bug, dan perubahan tampilan. Bisa dibuka semua akun, admin maupun member.</p></div><span class="live-pill"><span class="live-dot"></span>Terbaru</span></section>
+  <section class="card panel">
+    <div class="field"><label for="upd-search">Cari pembaruan</label><input id="upd-search" placeholder="Ketik kata kunci, mis. auto online, footer, uptime" autocomplete="off"></div>
+    <div class="chip-row" id="upd-cats"></div>
+    <div id="upd-list"><p class="sub">Memuat pembaruan…</p></div>
+  </section>`;
+  let updates = [], cat = 'Semua';
+  const draw = () => {
+    const q = (document.getElementById('upd-search')?.value || '').toLowerCase();
+    const cats = ['Semua', ...new Set(updates.map(u => u.tag || 'Pembaruan'))];
+    document.getElementById('upd-cats').innerHTML = cats.map(c =>
+      `<button type="button" class="chip ${c === cat ? 'active' : ''}" data-upd-cat="${esc(c)}">${esc(c)}</button>`).join('');
+    document.querySelectorAll('[data-upd-cat]').forEach(b => b.onclick = () => { cat = b.dataset.updCat; draw(); });
+    const list = updates.filter(u => (cat === 'Semua' || (u.tag || 'Pembaruan') === cat)
+      && (!q || (u.title + ' ' + u.description + ' ' + u.tag).toLowerCase().includes(q)));
+    document.getElementById('upd-list').innerHTML = list.length ? list.map(u => `
+      <article class="upd-item">
+        <div class="upd-head"><span class="upd-tag">${esc(u.tag || 'Pembaruan')}</span><span class="upd-when">${icon('calendar', 'ic sm')}${esc(u.day || '')} · ${esc(u.time || '')}</span></div>
+        <h3>${esc(u.title)}</h3><p>${esc(u.description)}</p>
+      </article>`).join('') : '<p class="sub">Tidak ada pembaruan yang cocok.</p>';
+  };
+  document.getElementById('upd-search').oninput = draw;
+  try {
+    const d = await (await fetch('/info-updates.json', { cache: 'no-store' })).json();
+    updates = d.updates || [];
+  } catch { updates = []; }
+  draw();
 }
 
 // ---------- dashboard member ----------
@@ -2022,6 +2055,7 @@ function render() {
   if (view === 'admin' && me?.role === 'admin') return renderAdmin();
   if (view === 'server') return renderServer(); // sama persis admin/member/publik, realtime
   if (view === 'developer') return renderDeveloper();
+  if (view === 'infoupdate') return renderInfoUpdate();
   if (view === 'policy') return renderPolicy();
   if (view === 'dmca') return renderDmca();
   view = 'landing';
@@ -2131,7 +2165,7 @@ function playLogoutLog() {
     view = me.role === 'admin' ? 'admin' : 'member';
   } catch { me = null; view = 'landing'; }
   const hv = viewFromHash();
-  if (hv && ['server','developer','policy','dmca','request'].includes(hv)) view = hv;
+  if (hv && ['server','developer','policy','dmca','request','infoupdate'].includes(hv)) view = hv;
   else if (hv && me && hv === (me.role === 'admin' ? 'admin' : 'member')) view = hv;
   saveViewHash(view);
   render();
