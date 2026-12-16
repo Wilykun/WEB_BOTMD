@@ -201,7 +201,7 @@ function renderNav() {
   const mmItem = ([v, i, label]) =>
     `<button type="button" role="menuitem" class="mm-item ${isActive(v) ? 'active' : ''}" data-go="${v}"><span class="mm-ic" style="color:${mmColor[i] || '#94a3b8'};background:${(mmColor[i] || '#94a3b8')}22">${icon(i, 'ic sm')}</span><span>${label}</span></button>`;
   const navItems = me ? items.filter(([v]) => v === 'admin' || v === 'member') : items.filter(([v]) => v === 'landing');
-  const akunItems = me ? [] : items.filter(([v]) => v !== 'landing');
+  const akunItems = me ? [] : items.filter(([v]) => v === 'login' || v === 'request');
   mobileMenu.innerHTML =
     `<div class="mm-cat">${icon('home', 'ic sm')}Navigasi</div>`
     + navItems.map(mmItem).join('')
