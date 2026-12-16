@@ -276,7 +276,7 @@ function defaultBotSettings() {
   let sticker = {};
   try { sticker = JSON.parse(fs.readFileSync(path.join(ROOT, 'ReadSwEsm_V1', 'config.json'), 'utf8')).sticker || {}; } catch {}
   return {
-    prefix: '',
+    prefix: '.',
     ownerNumber: '',
     stickerPack: sticker.pack || 'WhatsApp Bot',
     stickerAuthor: sticker.author || 'Wilykun',
@@ -1034,8 +1034,8 @@ async function handleApi(req, res, url) {
 
   // Info Server: khusus user login (member/admin), tidak untuk publik.
   if (p === '/api/server-info' && req.method === 'GET') {
-    const u = currentUser(req);
-    if (!u) return sendJson(res, 401, { error: 'Belum login.' });
+    // Info Server publik (permintaan Wily): sama seperti di admin/member,
+    // realtime RAM/CPU/disk dll, tampil juga sebelum login.
     return sendJson(res, 200, serverInfo());
   }
 
@@ -1359,7 +1359,7 @@ async function handleApi(req, res, url) {
 }
 
 // ---------- static ----------
-const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon' };
+const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif', '.ico': 'image/x-icon' };
 function serveStatic(req, res, url) {
   let rel = decodeURIComponent(url.pathname);
   if (rel === '/') rel = '/index.html';
