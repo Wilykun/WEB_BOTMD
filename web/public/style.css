@@ -1110,3 +1110,18 @@ table.members .m-sub{white-space:normal}
 .upd-chip{display:inline-flex;align-items:center;gap:6px}
 .upd-chip .ic{width:13px;height:13px}
 .upd-chip b{background:rgba(34,197,94,.18);color:var(--green2);border-radius:999px;padding:1px 7px;font-size:11px}
+
+.upd-item{display:flex;gap:14px}
+.upd-tile{flex:0 0 76px;border-radius:14px;display:flex;align-items:center;justify-content:center;color:#fff;min-height:110px}
+.upd-tile .ic{width:34px;height:34px}
+.upd-body{flex:1;min-width:0}
+.upd-desc p{margin:0 0 8px;color:var(--muted);line-height:1.6}
+.upd-b{color:var(--green2)} .upd-i{color:var(--cyan)}
+.upd-code{background:rgba(34,211,238,.12);color:var(--cyan);border-radius:6px;padding:1px 6px;font-size:.92em}
+.upd-ul,.upd-ol{margin:0 0 8px;padding-left:20px;color:var(--muted);line-height:1.6}
+.upd-quote{margin:0 0 8px;border-left:3px solid var(--green2);padding:6px 12px;color:var(--muted);background:rgba(34,197,94,.07);border-radius:0 10px 10px 0}
+.upd-pager{display:flex;gap:6px;justify-content:center;align-items:center;margin-top:16px;flex-wrap:wrap}
+.upd-pager button{min-width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:rgba(13,25,45,.8);color:var(--muted);cursor:pointer;font:inherit}
+.upd-pager button.active{background:var(--green);color:#04140a;font-weight:800;border-color:transparent}
+.upd-pager button:disabled{opacity:.35;cursor:default}
+@media (max-width:760px){.upd-item{gap:10px;padding:12px}.upd-tile{flex-basis:52px;min-height:88px}.upd-tile .ic{width:24px;height:24px}.upd-item h3{font-size:14px}.upd-desc p,.upd-ul,.upd-ol,.upd-quote{font-size:13px;line-height:1.55}.upd-when{font-size:11px}}

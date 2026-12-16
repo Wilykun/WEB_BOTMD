@@ -1397,6 +1397,10 @@ function serveStatic(req, res, url) {
 const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, 'http://localhost');
+    if (url.pathname === '/INFO_UPDATE/InfoUpdate.json') {
+      const f = path.join(__dirname, '..', 'INFO_UPDATE', 'InfoUpdate.json');
+      if (fs.existsSync(f)) { res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-cache' }); return res.end(fs.readFileSync(f)); }
+    }
     if (url.pathname.startsWith('/api/')) return await handleApi(req, res, url);
     return serveStatic(req, res, url);
   } catch (e) {

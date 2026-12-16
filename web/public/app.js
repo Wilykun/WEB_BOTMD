@@ -1117,7 +1117,7 @@ async function renderInfoUpdate() {
     <div class="chip-row" id="upd-cats"></div>
     <div id="upd-list"><p class="sub">Memuat pembaruan…</p></div>
   </section>`;
-  let updates = [], cat = 'Semua';
+  let updates = [], cat = 'Semua', page = 1; const PER = 5;
   const draw = () => {
     const q = (document.getElementById('upd-search')?.value || '').toLowerCase();
     const CAT = [['Semua','menu'],['Fitur baru','plus'],['Fitur Bot','bot'],['Perubahan','refresh'],['Perbaikan','check'],['Bug','shield'],['Fitur Error','eye'],['Fitur dihapus','trash'],['Tampilan','monitor']];
@@ -1126,18 +1126,48 @@ async function renderInfoUpdate() {
       const n = c === 'Semua' ? updates.length : updates.filter(u => norm(u.tag) === c).length;
       return `<button type="button" class="chip upd-chip ${c === cat ? 'active' : ''}" data-upd-cat="${esc(c)}">${icon(ic, 'ic sm')}${esc(c)}<b>${n}</b></button>`;
     }).join('');
-    document.querySelectorAll('[data-upd-cat]').forEach(b => b.onclick = () => { cat = b.dataset.updCat; draw(); });
+    document.querySelectorAll('[data-upd-cat]').forEach(b => b.onclick = () => { cat = b.dataset.updCat; page = 1; draw(); });
     const list = updates.filter(u => (cat === 'Semua' || (u.tag === 'Perbaikan bug' ? 'Perbaikan' : (u.tag || 'Pembaruan')) === cat)
       && (!q || (u.title + ' ' + u.description + ' ' + u.tag).toLowerCase().includes(q)));
-    document.getElementById('upd-list').innerHTML = list.length ? list.map(u => `
+    const rich = t => esc(t)
+      .replace(/\*\*([^*]+)\*\*/g, '<b class="upd-b">$1</b>')
+      .replace(/\*([^*]+)\*/g, '<i class="upd-i">$1</i>')
+      .replace(/~~([^~]+)~~/g, '<s>$1</s>')
+      .replace(/`([^`]+)`/g, '<code class="upd-code">$1</code>')
+      .split(/\n{2,}/).map(p => {
+        const lines = p.split('\n');
+        if (lines.every(l => l.startsWith('- '))) return '<ul class="upd-ul">' + lines.map(l => `<li>${l.slice(2)}</li>`).join('') + '</ul>';
+        if (lines.every(l => /^\d+\. /.test(l))) return '<ol class="upd-ol">' + lines.map(l => `<li>${l.replace(/^\d+\. /, '')}</li>`).join('') + '</ol>';
+        if (lines.every(l => l.startsWith('&gt; '))) return '<blockquote class="upd-quote">' + lines.map(l => l.slice(5)).join('<br>') + '</blockquote>';
+        return '<p>' + lines.join('<br>') + '</p>';
+      }).join('');
+    const TILE = { 'Fitur baru': ['plus', '#22c55e'], 'Fitur Bot': ['bot', '#22d3ee'], 'Perubahan': ['refresh', '#f59e0b'], 'Perbaikan': ['check', '#38bdf8'], 'Perbaikan bug': ['check', '#38bdf8'], 'Bug': ['shield', '#f87171'], 'Fitur Error': ['eye', '#fb7185'], 'Fitur dihapus': ['trash', '#ef4444'], 'Tampilan': ['monitor', '#c084fc'] };
+    const pages = Math.max(1, Math.ceil(list.length / PER));
+    if (page > pages) page = pages;
+    const slice = list.slice((page - 1) * PER, page * PER);
+    const nums = [];
+    for (let i = 1; i <= pages; i++) { if (i <= 5 || i === pages || Math.abs(i - page) <= 1) nums.push(i); else if (nums[nums.length - 1] !== '…') nums.push('…'); }
+    const pager = pages > 1 ? `<nav class="upd-pager">
+      <button type="button" data-upd-page="1" ${page === 1 ? 'disabled' : ''}>«</button>
+      <button type="button" data-upd-page="${page - 1}" ${page === 1 ? 'disabled' : ''}>‹</button>
+      ${nums.map(n => n === '…' ? '<span>…</span>' : `<button type="button" class="${n === page ? 'active' : ''}" data-upd-page="${n}">${n}</button>`).join('')}
+      <button type="button" data-upd-page="${page + 1}" ${page === pages ? 'disabled' : ''}>›</button>
+      <button type="button" data-upd-page="${pages}" ${page === pages ? 'disabled' : ''}>»</button></nav>` : '';
+    document.getElementById('upd-list').innerHTML = (slice.length ? slice.map(u => {
+      const [ic, col] = TILE[u.tag] || ['note', '#94a3b8'];
+      return `
       <article class="upd-item">
-        <div class="upd-head"><span class="upd-tag">${esc(u.tag || 'Pembaruan')}</span><span class="upd-when">${icon('calendar', 'ic sm')}${esc(u.day || '')} · ${esc(u.time || '')}</span></div>
-        <h3>${esc(u.title)}</h3><p>${esc(u.description)}</p>
-      </article>`).join('') : '<p class="sub">Tidak ada pembaruan yang cocok.</p>';
+        <div class="upd-tile" style="background:linear-gradient(160deg,${col},${col}99)">${icon(ic)}</div>
+        <div class="upd-body">
+        <div class="upd-head"><span class="upd-tag" style="color:${col};border-color:${col}66">${esc(u.tag || 'Pembaruan')}</span><span class="upd-when">${icon('calendar', 'ic sm')}${esc(u.day || '')} · ${esc(u.time || '')}</span></div>
+        <h3>${esc(u.title)}</h3><div class="upd-desc">${rich(u.description)}</div>
+        </div>
+      </article>`; }).join('') : '<p class="sub">Tidak ada pembaruan yang cocok.</p>') + pager;
+    document.querySelectorAll('[data-upd-page]').forEach(b => b.onclick = () => { page = Number(b.dataset.updPage); draw(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
   };
-  document.getElementById('upd-search').oninput = draw;
+  document.getElementById('upd-search').oninput = () => { page = 1; draw(); };
   try {
-    const d = await (await fetch('/info-updates.json', { cache: 'no-store' })).json();
+    const d = await (await fetch('/INFO_UPDATE/InfoUpdate.json', { cache: 'no-store' })).json();
     updates = d.updates || [];
   } catch { updates = []; }
   draw();

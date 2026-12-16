@@ -1,0 +1,75 @@
+{
+  "updatedAt": "2026-12-16T21:36:00+07:00",
+  "updates": [
+    {
+      "day": "Rabu, 16 Des 2026",
+      "time": "21.36 WIB",
+      "title": "Halaman Info Update kini tersedia",
+      "tag": "Fitur baru",
+      "description": "Menu **Info Update** menampilkan catatan pembaruan panel *Botmd Whatsapp*:\n- fitur baru\n- perbaikan bug\n- perubahan tampilan\n\n> Bisa dibuka semua akun, admin maupun member, lengkap dengan `pencarian` dan kategori."
+    },
+    {
+      "day": "Rabu, 16 Des 2026",
+      "time": "21.33 WIB",
+      "title": "Footer sama WEB_JADIBOT dan loading log di tengah layar",
+      "tag": "Perubahan",
+      "description": "Footer kini sederhana seperti *ReactionSw*: brand, hak cipta, tanggal dan jam **realtime**, pil pengunjung, tautan Policy dan DMCA, serta bantuan WhatsApp dan Telegram.\n\n1. Animasi loading log muncul di **tengah layar** dulu tiap refresh\n2. Pas di mobile dan desktop\n3. Animasi berbeda untuk login member, login admin, dan logout"
+    },
+    {
+      "day": "Rabu, 16 Des 2026",
+      "time": "21.30 WIB",
+      "title": "Uptime Panel tidak kereset lagi",
+      "tag": "Perbaikan bug",
+      "description": "Uptime Panel kini dihitung realtime sejak panel pertama jalan dan disimpan di folder UPTIME_PANEL, jadi tidak balik ke nol saat panel restart."
+    },
+    {
+      "day": "Rabu, 16 Des 2026",
+      "time": "21.24 WIB",
+      "title": "Saklar Auto Online 24 Jam di Pengaturan Bot",
+      "tag": "Fitur baru",
+      "description": "Member bisa menyalakan atau mematikan Auto Online 24 Jam dari Pengaturan Bot. Tersimpan per akun masing-masing, berubah realtime tanpa pairing ulang, dan tidak bentrok antar member. Bagian Fitur Grup tidak lagi ditampilkan di web."
+    },
+    {
+      "day": "Rabu, 16 Des 2026",
+      "time": "21.20 WIB",
+      "title": "Judul web simpel Botmd Whatsapp",
+      "tag": "Perubahan",
+      "description": "Judul tab dan preview link kini pendek: Botmd Whatsapp."
+    },
+    {
+      "day": "Rabu, 16 Des 2026",
+      "time": "18.49 WIB",
+      "title": "Password member disamakan dan terverifikasi login",
+      "tag": "Perbaikan bug",
+      "description": "Password semua member disamakan sesuai catatan dan dites login satu per satu, data member di GitHub akurat sesuai web tanpa sessions.json."
+    },
+    {
+      "day": "Rabu, 16 Des 2026",
+      "time": "18.15 WIB",
+      "title": "Info Server sama di semua halaman, realtime",
+      "tag": "Fitur baru",
+      "description": "Info Server di luar login, di member, dan di admin kini sama persis: CPU, RAM, disk, jaringan, uptime, dan pengunjung realtime. Refresh tetap di halaman yang sama dan kolom login tidak auto-fokus."
+    },
+    {
+      "day": "Rabu, 16 Des 2026",
+      "time": "15.04 WIB",
+      "title": "Domain botmd.my.id live dengan thumbnail link",
+      "tag": "Fitur baru",
+      "description": "Panel kini memakai domain botmd.my.id dengan gambar thumbnail saat link dikirim ke teman, dan monitor UptimeRobot mengawasi domain tersebut."
+    },
+    {
+      "day": "Rabu, 16 Des 2026",
+      "time": "14.00 WIB",
+      "title": "Auto detek owner dan prefix titik untuk semua member",
+      "tag": "Fitur baru",
+      "description": "Jadibot otomatis mengenali nomor sesinya sendiri sebagai owner sehingga bisa akses semua fitur, prefix perintah bawaan titik untuk semua member termasuk member baru, dan bot reconnect otomatis dari backup sesi."
+    },
+    {
+      "day": "Rabu, 16 Des 2026",
+      "time": "05.42 WIB",
+      "title": "Web jadibot live menggantikan bot VM lama",
+      "tag": "Perubahan",
+      "description": "Langganan jadibot kini berjalan di panel web botmd.my.id dengan durasi realtime yang hanya berjalan saat bot terhubung, watchdog berlapis, dan catatan pelanggan yang sinkron realtime."
+    }
+  ]
+}
