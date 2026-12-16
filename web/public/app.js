@@ -335,7 +335,11 @@ function renderLanding() {
           <p class="s-note">Bot member + admin yang sedang aktif.</p></article>
       </div>
     </div>
-    <form class="card login-card" id="login-form">
+${me ? `<div class="card login-card">
+      <h2>${icon('check')}Sudah Masuk</h2>
+      <p class="sub">Kamu masuk sebagai <b>${esc(me.username)}</b> (${me.role === 'admin' ? 'ADMIN' : 'MEMBER'}), sesi tetap aktif realtime.</p>
+      <button class="btn primary" type="button" data-go="${me.role === 'admin' ? 'admin' : 'member'}">${icon('home')}${me.role === 'admin' ? 'Buka Panel Admin' : 'Buka Dashboard'}</button>
+    </div>` : `    <form class="card login-card" id="login-form">
       <h2>${icon('key')}Masuk</h2>
       <p class="sub">Pilih tab sesuai akunmu, lalu masuk.</p>
       <div class="seg login-tabs" role="tablist" aria-label="Jenis akun">
@@ -351,7 +355,7 @@ function renderLanding() {
         <div class="field-pct" id="login-password-pct" aria-live="polite"></div></div>
       <button class="btn primary" type="submit">${icon('login')}Masuk Sekarang</button>
       <p class="switch-note">Belum punya akun member? <a href="#" data-go="request">Minta akses ke owner</a></p>
-    </form>
+    </form>`}
   </section>
   <section class="features">
     <article class="card feature"><div class="f-ic">${icon('clock', 'ic lg')}</div>

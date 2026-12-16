@@ -1,6 +1,13 @@
 {
-  "updatedAt": "2026-12-16T22:30:00+07:00",
+  "updatedAt": "2026-12-16T22:35:00+07:00",
   "updates": [
+    {
+      "day": "Rabu, 16 Des 2026",
+      "time": "22.35 WIB",
+      "title": "Beranda beda saat sudah login",
+      "tag": "Perbaikan",
+      "description": "Klik **Beranda** saat sudah login tidak lagi menampilkan form Masuk seolah keluar. Kini tampil kartu **Sudah Masuk** dengan username dan tombol ke panel, desktop maupun mobile, realtime beda login atau belum."
+    },
     {
       "day": "Rabu, 16 Des 2026",
       "time": "22.30 WIB",
