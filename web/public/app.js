@@ -1588,10 +1588,10 @@ function paintMembers() {
         </div>
         <div class="gh-stats">
           <div class="gh-stat"><span class="gh-stat-label">${icon('play', 'ic sm')}Runtime Bot</span>
-            <span class="gh-stat-value">${fmtRemaining(m.runtimeTotalMs || 0) === 'Habis' ? '0 dtk' : fmtRemaining(m.runtimeTotalMs || 0)}</span>
+            <span class="gh-stat-value" data-live-runtime="${m.runtimeTotalMs || 0}" data-live-at="${serverNow()}" data-live-on="${m.runtimeState === 'jalan' ? 1 : 0}">${fmtRemaining(m.runtimeTotalMs || 0) === 'Habis' ? '0 dtk' : fmtRemaining(m.runtimeTotalMs || 0)}</span>
             <span class="gh-stat-sub ${m.runtimeState === 'jalan' ? 'on' : ''}">${m.runtimeState === 'jalan' ? 'Sedang jalan' : 'Pause'}</span></div>
           <div class="gh-stat"><span class="gh-stat-label">${icon('clock', 'ic sm')}Sisa Durasi</span>
-            <span class="gh-stat-value ${habis ? 'habis' : ''}">${fmtRemaining(m.remainingMs || 0)}</span>
+            <span class="gh-stat-value ${habis ? 'habis' : ''}" data-live-remaining="${m.remainingMs || 0}" data-live-at="${serverNow()}" data-live-on="${m.runtimeState === 'jalan' ? 1 : 0}">${fmtRemaining(m.remainingMs || 0)}</span>
             <span class="gh-stat-sub ${m.runtimeState === 'jalan' ? 'on' : ''}">${habis ? 'Bot habis' : (m.runtimeState === 'jalan' ? 'Berkurang realtime' : 'Pause, tidak berkurang')}</span></div>
         </div>
         <div class="gh-actions">
@@ -1797,6 +1797,19 @@ function paintAdmin() {
 function paintAdminCountdowns() {
   document.querySelectorAll('[data-remain]').forEach(el => {
     el.textContent = fmtRemaining(Number(el.dataset.remain) - serverNow());
+  });
+  // Detik realtime rapi: hitung lokal tiap 1 detik dari nilai server
+  // terakhir, tidak menunggu polling 3 detik (tidak lompat 3/6 detik).
+  const now = serverNow();
+  document.querySelectorAll('[data-live-remaining]').forEach(el => {
+    const base = Number(el.dataset.liveRemaining), at = Number(el.dataset.liveAt);
+    const ms = el.dataset.liveOn === '1' ? base - (now - at) : base;
+    el.textContent = fmtRemaining(ms);
+  });
+  document.querySelectorAll('[data-live-runtime]').forEach(el => {
+    const base = Number(el.dataset.liveRuntime), at = Number(el.dataset.liveAt);
+    const ms = el.dataset.liveOn === '1' ? base + (now - at) : base;
+    el.textContent = fmtRemaining(ms) === 'Habis' ? '0 dtk' : fmtRemaining(ms);
   });
 }
 

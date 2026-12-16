@@ -1,6 +1,13 @@
 {
-  "updatedAt": "2026-12-16T22:15:00+07:00",
+  "updatedAt": "2026-12-16T22:16:00+07:00",
   "updates": [
+    {
+      "day": "Rabu, 16 Des 2026",
+      "time": "22.16 WIB",
+      "title": "Hitungan detik realtime rapi tidak lompat",
+      "tag": "Perbaikan",
+      "description": "Sisa durasi dan runtime bot kini dihitung **lokal tiap 1 detik** dari nilai server terakhir, rapi detik demi detik tidak lompat 3 atau 6 detik lagi."
+    },
     {
       "day": "Rabu, 16 Des 2026",
       "time": "22.15 WIB",
