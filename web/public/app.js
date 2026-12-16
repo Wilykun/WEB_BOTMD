@@ -1054,6 +1054,11 @@ async function initBotSettings(elId) {
         <div class="field"><label for="${elId}-author">Author / pembuat stiker</label>
           <input id="${elId}-author" maxlength="50" placeholder="Nama pembuat stiker" required></div>
       </div>
+      <label class="gf-item" style="margin:14px 0">
+        <span class="gf-ic">${icon('bolt', 'ic sm')}</span>
+        <span class="gf-text"><b>Auto Online 24 Jam</b><small>Bot selalu tampil online di WhatsApp — tersimpan per akun, berubah realtime.</small></span>
+        <span class="gf-switch"><input type="checkbox" id="${elId}-autoonline"><span class="gf-track"></span></span>
+      </label>
       <button class="btn primary" type="submit">${icon('check')}Simpan Pengaturan</button>
     </form>`;
   const $ = id => document.getElementById(elId + '-' + id);
@@ -1071,6 +1076,7 @@ async function initBotSettings(elId) {
     box.querySelectorAll('[data-prefix-chip]').forEach(x =>
       x.classList.toggle('active', x.dataset.prefixChip === (d.settings.prefix || '')));
     savedGroupFeatures = d.settings.groupFeatures || {};
+    $('autoonline').checked = d.settings.autoOnline === true;
   } catch (ex) { toast('Pengaturan bot gagal dimuat: ' + ex.message, true); }
   const collectSettings = () => ({
     prefix: $('prefix').value,
@@ -1078,7 +1084,14 @@ async function initBotSettings(elId) {
     stickerPack: $('pack').value,
     stickerAuthor: $('author').value,
     groupFeatures: savedGroupFeatures,
+    autoOnline: $('autoonline').checked,
   });
+  $('autoonline').onchange = async e => {
+    try {
+      await api('/api/bot/settings', { method: 'PUT', body: collectSettings() });
+      toast('Auto Online 24 Jam ' + (e.target.checked ? 'dinyalakan' : 'dimatikan') + ' — langsung berlaku realtime.');
+    } catch (ex) { e.target.checked = !e.target.checked; toast(ex.message, true); }
+  };
   document.getElementById(elId + '-form').onsubmit = async e => {
     e.preventDefault();
     const err = $( 'error');

@@ -282,6 +282,7 @@ function defaultBotSettings() {
     stickerAuthor: sticker.author || 'Wilykun',
     // Saklar fitur grup per bot (welcome/antilink/antidelete/antisticker/antitagbot)
     groupFeatures: { welcome: false, antilink: false, antidelete: false, antisticker: false, antitagbot: false },
+    autoOnline: false, // Auto Online 24 jam per akun member
   };
 }
 function loadBotSettings(u) {
@@ -1222,7 +1223,8 @@ async function handleApi(req, res, url) {
         if (typeof b.groupFeatures[k] === 'boolean') groupFeatures[k] = b.groupFeatures[k];
       }
     }
-    const settings = { prefix, ownerNumber, stickerPack, stickerAuthor, groupFeatures };
+    const autoOnline = typeof b.autoOnline === 'boolean' ? b.autoOnline : prev.autoOnline === true;
+    const settings = { prefix, ownerNumber, stickerPack, stickerAuthor, groupFeatures, autoOnline };
     saveBotSettings(u, settings);
     // Terapkan realtime ke bot yang sedang jalan (tanpa pairing ulang);
     // kalau bot belum jalan, worker menyimpannya untuk saat bot start.

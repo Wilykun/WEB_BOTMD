@@ -298,8 +298,9 @@ export function startJadibotAutoOnline(sock, jadibotNum) {
     if (sock?.user) sock.updateOnlinePrivacy('all').catch(() => {})
     if (sock?.user) safeSendPresenceUpdate(sock, 'available')
     const iv = setInterval(() => {
+      if (!getJadibotAutoOnline(jadibotNum).enabled) return startJadibotAutoOnline(sock, jadibotNum)
       if (sock?.user) safeSendPresenceUpdate(sock, 'available')
-    }, intervalMs)
+    }, Math.min(intervalMs, 10000))
     autoOnlineIntervalMap.set(jadibotNum, iv)
   } else {
     // Mode STEALTH (off):
@@ -310,6 +311,7 @@ export function startJadibotAutoOnline(sock, jadibotNum) {
     if (sock?.user) sock.updateOnlinePrivacy('match_last_seen').catch(() => {})
     if (sock?.user) safeSendPresenceUpdate(sock, 'unavailable')
     const iv = setInterval(() => {
+      if (getJadibotAutoOnline(jadibotNum).enabled) return startJadibotAutoOnline(sock, jadibotNum)
       // Skip saat typing/recording aktif — jangan potong delay
       if (sock.__typingActive > 0) return;
       if (sock?.user) safeSendPresenceUpdate(sock, 'unavailable')

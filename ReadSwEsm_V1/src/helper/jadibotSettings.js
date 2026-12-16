@@ -33,6 +33,7 @@
 'use strict'
 
 import fs from 'fs'
+import { getPanelBotSettings } from './panelSettings.js'
 import path from 'path'
 
 const JADIBOT_SETTINGS_PATH = path.join(process.cwd(), 'data_jadibot', 'settings.json')
@@ -112,7 +113,12 @@ export function getJadibotAnticallvid(number) {
 
 export function getJadibotAutoOnline(number) {
   const settings = getJadibotUserSettings(number)
-  return settings.autoOnline || { enabled: false, intervalSeconds: 30 }
+  const base = settings.autoOnline || { enabled: false, intervalSeconds: 30 }
+  try {
+    const panel = getPanelBotSettings(number)
+    if (panel && typeof panel.autoOnline === 'boolean') return { ...base, enabled: panel.autoOnline }
+  } catch {}
+  return base
 }
 
 export function getJadibotReadchat(number) {
