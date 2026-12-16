@@ -1,6 +1,13 @@
 {
-  "updatedAt": "2026-12-17T04:56:00+07:00",
+  "updatedAt": "2026-12-17T04:57:00+07:00",
   "updates": [
+    {
+      "day": "Kamis, 17 Des 2026",
+      "time": "04.57 WIB",
+      "title": "Tanda masa aktif di Daftar Member realtime",
+      "tag": "Tampilan",
+      "description": "Tiap member di Daftar Member kini ada tanda **Masa Aktif**, **Mau Habis** (1 jam ke bawah), atau **Masa Aktif Habis**, akurat realtime sesuai sisa durasi."
+    },
     {
       "day": "Kamis, 17 Des 2026",
       "time": "04.56 WIB",

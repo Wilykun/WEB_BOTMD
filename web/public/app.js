@@ -1592,13 +1592,13 @@ function paintMembers() {
         const habis = (m.remainingMs || 0) <= 0;
         return `<article class="gh-row ${memberOpen === m.username ? 'open' : ''}">
         <button type="button" class="gh-spoiler" data-spoiler="${esc(m.username)}" aria-expanded="${memberOpen === m.username}">
-          <span class="gh-spoiler-name"><span class="gh-avatar" style="background:hsl(${avatarHue(m.username)} 55% 32%)" aria-hidden="true">${esc(m.username.slice(0, 1).toUpperCase())}</span>${esc(m.username)} ${accountBadge(m.status)}${botBadge(habis ? 'habis' : (m.botStatus || 'belum'))}<span class="gh-spoiler-cols"><span class="gh-col"><small>Runtime Bot</small><b>${fmtDur(m.runtimeTotalMs || 0) === 'Habis' ? '0 mnt' : fmtDur(m.runtimeTotalMs || 0)}</b></span><span class="gh-col"><small>Sisa Durasi</small><b>${fmtDur(m.remainingMs || 0)}</b></span></span></span><span class="spoiler-chev" aria-hidden="true">▾</span>
+          <span class="gh-spoiler-name"><span class="gh-avatar" style="background:hsl(${avatarHue(m.username)} 55% 32%)" aria-hidden="true">${esc(m.username.slice(0, 1).toUpperCase())}</span>${esc(m.username)} ${accountBadge(m.status)}${botBadge(habis ? 'habis' : (m.botStatus || 'belum'))}<span class="badge ${habis ? 'bad' : ((m.remainingMs||0) <= 3600000 ? 'warn' : 'ok')}">${icon('clock','ic sm')}${habis ? 'Masa Aktif Habis' : ((m.remainingMs||0) <= 3600000 ? 'Mau Habis' : 'Masa Aktif')}</span><span class="gh-spoiler-cols"><span class="gh-col"><small>Runtime Bot</small><b>${fmtDur(m.runtimeTotalMs || 0) === 'Habis' ? '0 mnt' : fmtDur(m.runtimeTotalMs || 0)}</b></span><span class="gh-col"><small>Sisa Durasi</small><b>${fmtDur(m.remainingMs || 0)}</b></span></span></span><span class="spoiler-chev" aria-hidden="true">▾</span>
         </button>
         <div class="gh-main">
           <span class="gh-avatar" style="background:hsl(${avatarHue(m.username)} 55% 32%)" aria-hidden="true">${esc(m.username.slice(0, 1).toUpperCase())}</span>
           <div class="gh-id">
             <div class="gh-title"><span class="gh-name">${esc(m.username)}</span>
-              ${accountBadge(m.status)}${botBadge(habis ? 'habis' : (m.botStatus || 'belum'))}</div>
+              ${accountBadge(m.status)}${botBadge(habis ? 'habis' : (m.botStatus || 'belum'))}<span class="badge ${habis ? 'bad' : ((m.remainingMs||0) <= 3600000 ? 'warn' : 'ok')}">${icon('clock','ic sm')}${habis ? 'Masa Aktif Habis' : ((m.remainingMs||0) <= 3600000 ? 'Mau Habis' : 'Masa Aktif')}</span></div>
           </div>
         </div>
         <div class="gh-stats">
