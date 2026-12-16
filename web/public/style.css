@@ -1161,3 +1161,9 @@ table.members .m-sub{white-space:normal}
 
 .gh-spoiler-dur{color:var(--muted);font-size:12px;font-weight:600}
 @media (max-width:760px){.gh-spoiler-dur{font-size:11px}}
+
+.gh-spoiler-cols{display:inline-flex;gap:8px;margin-left:auto}
+.gh-col{display:flex;flex-direction:column;gap:1px;border:1px solid rgba(148,163,184,.25);background:rgba(13,25,45,.7);border-radius:10px;padding:5px 10px;min-width:104px}
+.gh-col small{font-size:9.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--faint);font-weight:800}
+.gh-col b{font-size:12.5px;color:var(--text)}
+@media (max-width:760px){.gh-spoiler{flex-wrap:wrap}.gh-spoiler-cols{margin-left:0;width:100%}.gh-col{flex:1;min-width:0;padding:4px 8px}.gh-col b{font-size:11.5px}}

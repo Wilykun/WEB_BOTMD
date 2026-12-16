@@ -1,6 +1,13 @@
 {
-  "updatedAt": "2026-12-16T22:20:00+07:00",
+  "updatedAt": "2026-12-16T22:21:00+07:00",
   "updates": [
+    {
+      "day": "Rabu, 16 Des 2026",
+      "time": "22.21 WIB",
+      "title": "Runtime dan Sisa Durasi label kolom rapi",
+      "tag": "Tampilan",
+      "description": "Runtime Bot dan Sisa Durasi di tombol spoiler kini **label kolom** berkotak rapi sejajar, pas di desktop maupun mobile."
+    },
     {
       "day": "Rabu, 16 Des 2026",
       "time": "22.20 WIB",

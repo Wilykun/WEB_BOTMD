@@ -1585,7 +1585,7 @@ function paintMembers() {
         const habis = (m.remainingMs || 0) <= 0;
         return `<article class="gh-row ${memberOpen === m.username ? 'open' : ''}">
         <button type="button" class="gh-spoiler" data-spoiler="${esc(m.username)}" aria-expanded="${memberOpen === m.username}">
-          <span class="gh-spoiler-name">${esc(m.username)} ${accountBadge(m.status)}${botBadge(habis ? 'habis' : (m.botStatus || 'belum'))}<span class="gh-spoiler-dur">Runtime ${fmtDur(m.runtimeTotalMs || 0) === 'Habis' ? '0 mnt' : fmtDur(m.runtimeTotalMs || 0)} · Sisa ${fmtDur(m.remainingMs || 0)}</span></span><span class="spoiler-chev" aria-hidden="true">▾</span>
+          <span class="gh-spoiler-name">${esc(m.username)} ${accountBadge(m.status)}${botBadge(habis ? 'habis' : (m.botStatus || 'belum'))}<span class="gh-spoiler-cols"><span class="gh-col"><small>Runtime Bot</small><b>${fmtDur(m.runtimeTotalMs || 0) === 'Habis' ? '0 mnt' : fmtDur(m.runtimeTotalMs || 0)}</b></span><span class="gh-col"><small>Sisa Durasi</small><b>${fmtDur(m.remainingMs || 0)}</b></span></span></span><span class="spoiler-chev" aria-hidden="true">▾</span>
         </button>
         <div class="gh-main">
           <span class="gh-avatar" style="background:hsl(${avatarHue(m.username)} 55% 32%)" aria-hidden="true">${esc(m.username.slice(0, 1).toUpperCase())}</span>
