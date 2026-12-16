@@ -1134,3 +1134,14 @@ table.members .m-sub{white-space:normal}
 
 .visitor-list{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 @media (max-width:760px){.visitor-list{grid-template-columns:1fr 1fr;gap:8px}.visitor-row{padding:10px}.visitor-name{font-size:12px}.visitor-meta{font-size:10.5px;line-height:1.45;word-break:break-word}.visitor-ic{width:28px;height:28px;flex:0 0 28px}}
+
+/* loading simpel ringan */
+.load-box{display:flex;flex-direction:column;align-items:center;gap:10px}
+.load-ring{width:76px;height:76px;border-radius:24px;display:flex;align-items:center;justify-content:center;color:#fff;background:linear-gradient(145deg,#22c55e,#0ea5a4);box-shadow:0 0 34px rgba(34,197,94,.45);animation:loadPulse 1s ease-in-out infinite}
+.load-ring .ic{width:40px;height:40px}
+@keyframes loadPulse{50%{transform:scale(1.07)}}
+.load-name{font-size:22px;font-weight:900}.load-name span{color:var(--green2)}
+.load-sub{color:var(--muted);font-size:13px}
+.load-bar{width:170px;height:5px;border-radius:99px;background:rgba(148,163,184,.25);overflow:hidden}
+.load-bar span{display:block;height:100%;width:45%;border-radius:99px;background:linear-gradient(90deg,#22c55e,#22d3ee);animation:loadSlide .9s ease-in-out infinite}
+@keyframes loadSlide{0%{transform:translateX(-110%)}100%{transform:translateX(390%)}}

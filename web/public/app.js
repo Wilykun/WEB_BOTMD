@@ -2117,12 +2117,12 @@ function playLogOverlay({ title, lines, stepMs, holdMs }) {
   const gen = ++logOverlayGen;
   return new Promise(resolve => {
     const wrap = document.getElementById('intro-log');
-    const linesBox = document.getElementById('intro-lines');
+    const linesBox = document.getElementById('intro-lines') || document.querySelector('.load-box');
     if (!wrap || !linesBox) return resolve(); // animasi log wajib tampil (permintaan Wily), termasuk mobile
     const titleEl = document.getElementById('intro-title');
     if (titleEl) titleEl.textContent = title;
-    linesBox.innerHTML = lines.map(h => `<div class="intro-line">${h}</div>`).join('');
-    const els = [...linesBox.children];
+    /* loading simpel: tanpa baris log */
+    const els = [];
     const bar = document.getElementById('intro-bar');
     if (bar) bar.style.animationDuration = holdMs + 'ms';
     wrap.hidden = false;
@@ -2153,9 +2153,9 @@ function playLogOverlay({ title, lines, stepMs, holdMs }) {
 }
 function playIntroLog() {
   playLogOverlay({
-    title: 'botmd@panel: ~/intro',
-    stepMs: 440,
-    holdMs: 2750, // total tampil ±3 detik termasuk fade keluar
+    title: 'Memuat panel…',
+    stepMs: 120,
+    holdMs: 950,
     lines: [
       '<span class="dim">$</span> botmd --init panel',
       '<span class="tag">[OK]</span> menghubungkan tunnel aman <span class="dim">........</span>',
@@ -2169,9 +2169,9 @@ function playIntroLog() {
 function playEnterLog(role) {
   const admin = role === 'admin';
   playLogOverlay({
-    title: admin ? 'botmd@panel: ~/panel-admin' : 'botmd@panel: ~/dashboard',
-    stepMs: 400,
-    holdMs: 2450, // total tampil ±2,5-3 detik termasuk fade keluar
+    title: admin ? 'Masuk Panel Admin…' : 'Masuk Dashboard…',
+    stepMs: 120,
+    holdMs: 950,
     lines: admin ? [
       '<span class="dim">$</span> botmd --enter panel-admin',
       '<span class="tag">[OK]</span> sesi admin terverifikasi <span class="dim">............</span>',
@@ -2192,8 +2192,8 @@ function playEnterLog(role) {
 function playLogoutLog() {
   return playLogOverlay({
     title: 'botmd@panel: ~/keluar',
-    stepMs: 300,
-    holdMs: 1250, // animasi keluar singkat ±1,2 detik
+    stepMs: 120,
+    holdMs: 950,
     lines: [
       '<span class="dim">$</span> botmd --logout',
       '<span class="tag">[OK]</span> menutup sesi panel <span class="dim">...............</span>',
