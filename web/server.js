@@ -380,7 +380,6 @@ function startBotWorker() {
   });
   botWorker.on('error', e => console.error('bot-worker error:', e.message));
 }
-startBotWorker();
 
 function normalizeWaNumber(raw) {
   let n = String(raw || '').replace(/[^0-9]/g, '');
@@ -1391,4 +1390,5 @@ const server = http.createServer(async (req, res) => {
 });
 server.listen(PORT, HOST, () => {
   console.log(`Web Bot MD jalan di http://${HOST}:${PORT} (data: ${STORE_FILE})`);
+  startBotWorker(); // worker hanya setelah port berhasil dipegang, cegah worker yatim start ganda
 });
