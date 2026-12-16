@@ -1125,3 +1125,8 @@ table.members .m-sub{white-space:normal}
 .upd-pager button.active{background:var(--green);color:#04140a;font-weight:800;border-color:transparent}
 .upd-pager button:disabled{opacity:.35;cursor:default}
 @media (max-width:760px){.upd-item{gap:10px;padding:12px}.upd-tile{flex-basis:52px;min-height:88px}.upd-tile .ic{width:24px;height:24px}.upd-item h3{font-size:14px}.upd-desc p,.upd-ul,.upd-ol,.upd-quote{font-size:13px;line-height:1.55}.upd-when{font-size:11px}}
+
+/* tile simbol tidak kepanjangan; footer tidak kosong */
+.upd-tile{align-self:flex-start;height:110px;min-height:0}
+.footer-inner{padding-bottom:28px}
+@media (max-width:760px){.upd-tile{height:72px;flex-basis:52px}.footer-inner{padding-bottom:calc(84px + env(safe-area-inset-bottom))}}
