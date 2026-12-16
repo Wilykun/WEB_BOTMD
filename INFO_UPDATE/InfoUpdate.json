@@ -1,6 +1,13 @@
 {
-  "updatedAt": "2026-12-16T22:38:00+07:00",
+  "updatedAt": "2026-12-16T22:41:00+07:00",
   "updates": [
+    {
+      "day": "Rabu, 16 Des 2026",
+      "time": "22.41 WIB",
+      "title": "Jumlah kategori Info Update di depan",
+      "tag": "Tampilan",
+      "description": "Angka jumlah tiap kategori di Info Update kini **di depan** nama kategori, rapi dan akurat realtime."
+    },
     {
       "day": "Rabu, 16 Des 2026",
       "time": "22.38 WIB",
