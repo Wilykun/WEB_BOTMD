@@ -317,6 +317,7 @@ function stopLoops() {
 
 // ---------- landing + login ----------
 function renderLanding() {
+  if (!me) api('/api/me').then(d => { if (d && d.username) { me = d; renderNav(); if (view === 'landing') renderLanding(); } }).catch(() => {});
   app.innerHTML = `
   <section class="hero">
     <div>
@@ -2101,6 +2102,10 @@ function renderDeveloper() {
     ${card('spark','#c4b5fd','Multi Fitur','Ratusan perintah: stiker, unduhan, grup, dan banyak lagi.')}
     ${card('gauge','#f472b6','Durasi Realtime','Sisa durasi berjalan hanya saat bot online, adil dan akurat.')}
     ${card('users','#4ade80','Multi Member','Tiap member punya akun, sesi, dan pengaturan sendiri.')}
+  </section>
+  <section class="dev-contact">
+    <a class="card stat dev-card dev-link" href="https://wa.me/6289688206739" target="_blank" rel="noopener"><div class="s-label"><span class="server-ic" style="color:#4ade80;background:#4ade8022">${icon('phone','ic sm')}</span>Owner WhatsApp</div><p class="s-note">+62 896-8820-6739 · Comperid Bang Wily</p></a>
+    <a class="card stat dev-card dev-link" href="https://t.me/Wilykun1994" target="_blank" rel="noopener"><div class="s-label"><span class="server-ic" style="color:#38bdf8;background:#38bdf822">${icon('mail','ic sm')}</span>Owner Telegram</div><p class="s-note">@Wilykun1994</p></a>
   </section>
   <section class="card panel dev-note">${icon('mail','ic sm')}
     <p>Mau jadibot atau tanya-tanya? Minta akses ke owner lewat tombol di bawah.</p>

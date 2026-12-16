@@ -1189,3 +1189,7 @@ table.members .m-sub{white-space:normal}
 .gh-row{padding:10px 0;border-bottom:1px solid rgba(148,163,184,.22)}
 .gh-row:last-child{border-bottom:0}
 .gh-actions{border-top:1px dashed rgba(148,163,184,.25);padding-top:10px}
+
+.dev-contact{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+.dev-link{text-decoration:none}
+@media (max-width:760px){.dev-contact{grid-template-columns:1fr 1fr;gap:8px}.dev-link .s-note{font-size:11px;word-break:break-word}}
