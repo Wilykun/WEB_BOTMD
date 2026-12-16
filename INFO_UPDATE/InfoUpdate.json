@@ -1,6 +1,13 @@
 {
-  "updatedAt": "2026-12-16T22:11:00+07:00",
+  "updatedAt": "2026-12-16T22:13:00+07:00",
   "updates": [
+    {
+      "day": "Rabu, 16 Des 2026",
+      "time": "22.13 WIB",
+      "title": "Menu Beranda bisa dibuka saat login",
+      "tag": "Perbaikan",
+      "description": "Klik **Beranda** saat login admin/member kini benar-benar membuka halaman awal, tidak terpental balik ke Panel Admin/Dashboard. Klik Panel Admin tetap kembali normal."
+    },
     {
       "day": "Rabu, 16 Des 2026",
       "time": "22.11 WIB",

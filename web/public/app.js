@@ -285,7 +285,7 @@ function go(v) {
   stopLoops();
   botCardSig = '';
   adminPaintSig = '';
-  if (me && (v === 'landing' || v === 'login' || v === 'request')) v = homeView();
+  if (me && (v === 'login' || v === 'request')) v = homeView(); // Beranda tetap bisa dibuka saat login
   if (v === 'login') { view = 'landing'; saveViewHash('landing'); render(); return; } // jangan auto-fokus: keyboard hanya saat kolom diketuk
   view = v; saveViewHash(v); render();
   window.scrollTo({ top: 0, behavior: 'instant' });
@@ -2089,7 +2089,7 @@ function renderDeveloper() {
 function render() {
   // Sudah login tapi view menunjuk halaman publik/peran lain → dashboard
   // sendiri, bukan halaman awal (jangan terlihat seperti terpental keluar).
-  if (me && view !== homeView() && !['server', 'policy', 'dmca', 'developer', 'infoupdate'].includes(view)) view = homeView();
+  if (me && view !== homeView() && !['server', 'policy', 'dmca', 'developer', 'infoupdate', 'landing'].includes(view)) view = homeView();
   document.body.classList.toggle('no-topbar', !me && (view === 'landing' || view === 'request'));
   renderNav();
   paintFooterVisitors();
