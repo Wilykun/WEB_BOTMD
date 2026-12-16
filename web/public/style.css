@@ -1145,3 +1145,6 @@ table.members .m-sub{white-space:normal}
 .load-bar{width:170px;height:5px;border-radius:99px;background:rgba(148,163,184,.25);overflow:hidden}
 .load-bar span{display:block;height:100%;width:45%;border-radius:99px;background:linear-gradient(90deg,#22c55e,#22d3ee);animation:loadSlide .9s ease-in-out infinite}
 @keyframes loadSlide{0%{transform:translateX(-110%)}100%{transform:translateX(390%)}}
+/* loading paling simpel ringan */
+.intro-log{backdrop-filter:none;background:rgba(3,7,14,.88)}
+.load-ring{animation:none;box-shadow:none}

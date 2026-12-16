@@ -2155,7 +2155,7 @@ function playIntroLog() {
   playLogOverlay({
     title: 'Memuat panel…',
     stepMs: 120,
-    holdMs: 950,
+    holdMs: 700,
     lines: [
       '<span class="dim">$</span> botmd --init panel',
       '<span class="tag">[OK]</span> menghubungkan tunnel aman <span class="dim">........</span>',
@@ -2171,7 +2171,7 @@ function playEnterLog(role) {
   playLogOverlay({
     title: admin ? 'Masuk Panel Admin…' : 'Masuk Dashboard…',
     stepMs: 120,
-    holdMs: 950,
+    holdMs: 700,
     lines: admin ? [
       '<span class="dim">$</span> botmd --enter panel-admin',
       '<span class="tag">[OK]</span> sesi admin terverifikasi <span class="dim">............</span>',
@@ -2193,7 +2193,7 @@ function playLogoutLog() {
   return playLogOverlay({
     title: 'botmd@panel: ~/keluar',
     stepMs: 120,
-    holdMs: 950,
+    holdMs: 700,
     lines: [
       '<span class="dim">$</span> botmd --logout',
       '<span class="tag">[OK]</span> menutup sesi panel <span class="dim">...............</span>',
