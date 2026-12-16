@@ -1209,3 +1209,7 @@ table.members .m-sub{white-space:normal}
   .bot-settings .field{margin-bottom:14px}
   .prefix-row{display:flex;flex-wrap:wrap;gap:8px}
 }
+@media (max-width:760px){
+  .upd-pager,.pager{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;padding-bottom:4px}
+  .upd-pager button,.pager button{min-width:38px;height:38px;padding:0 8px;flex:0 0 auto}
+}

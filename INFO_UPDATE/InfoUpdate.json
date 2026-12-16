@@ -3,6 +3,13 @@
   "updates": [
     {
       "day": "Kamis, 17 Des 2026",
+      "time": "05.25 WIB",
+      "title": "Pagination Info Update horizontal mobile",
+      "tag": "Tampilan",
+      "description": "Tombol halaman Info Update kini **horizontal satu baris** rapi pas di mobile, tidak turun berantakan."
+    },
+    {
+      "day": "Kamis, 17 Des 2026",
       "time": "05.16 WIB",
       "title": "Refresh tetap di tab Bot Saya, tampilan simpel mobile",
       "tag": "Bug",
