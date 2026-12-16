@@ -212,7 +212,7 @@ function renderNav() {
       + [['atab:pengunjung','eye','Pengunjung'],['atab:akses','inbox','Permintaan Akses']]
         .map(([v,i,label]) => `<button type="button" role="menuitem" class="mm-item" data-atab-go="${v.slice(5)}"><span class="mm-ic" style="color:${mmColor[i]||'#94a3b8'};background:${(mmColor[i]||'#94a3b8')}22">${icon(i,'ic sm')}</span><span>${label}</span></button>`).join('') : '')
     + `<div class="mm-cat">${icon('menu', 'ic sm')}Lainnya</div>`
-    + [['server','server','Info Server'],['infoupdate','note','Info Update'],['developer','code','Developer'],['landing','home','Beranda']].map(mmItem).join('')
+    + [...[['server','server','Info Server'],['infoupdate','note','Info Update'],['developer','code','Developer']], ...(me ? [['landing','home','Beranda']] : [])].map(mmItem).join('')
     + (me ? `<button type="button" role="menuitem" class="mm-item mm-logout" id="logout-btn-m"><span class="mm-ic" style="color:#fca5a5;background:#fca5a522">${icon('logout', 'ic sm')}</span><span>Keluar</span></button>` : '');
 
   // Taskbar bawah mobile ala contoh Wily (Beranda/Layanan/Terminal/Proyek/
