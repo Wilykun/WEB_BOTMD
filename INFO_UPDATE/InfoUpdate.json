@@ -1,6 +1,13 @@
 {
-  "updatedAt": "2026-12-16T22:13:00+07:00",
+  "updatedAt": "2026-12-16T22:15:00+07:00",
   "updates": [
+    {
+      "day": "Rabu, 16 Des 2026",
+      "time": "22.15 WIB",
+      "title": "Status akun tampil di tombol spoiler member",
+      "tag": "Tampilan",
+      "description": "Tombol spoiler Daftar Member kini menampilkan badge **Akun Aktif** dan status bot *Terhubung/Belum pairing* di dekat nama, akurat realtime tanpa perlu membuka spoiler."
+    },
     {
       "day": "Rabu, 16 Des 2026",
       "time": "22.13 WIB",
