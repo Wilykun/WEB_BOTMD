@@ -1198,3 +1198,8 @@ table.members .m-sub{white-space:normal}
 .dev-link:hover{transform:translateY(-2px);border-color:rgba(74,222,128,.45)}
 .dev-link .s-label{font-size:13px;letter-spacing:.04em}
 .dev-link .s-note{font-size:13px;color:var(--muted)}
+
+.expiry-warn{position:fixed;inset:0;z-index:400;display:grid;place-items:center;background:rgba(2,6,16,.72);padding:16px}
+.expiry-card{max-width:380px;width:100%;background:var(--card,#0d1930);border:1px solid rgba(251,191,36,.4);border-radius:20px;padding:22px;text-align:center;display:grid;gap:12px}
+.expiry-card h2{margin:0}
+@media (max-width:760px){.expiry-card{max-width:100%}}

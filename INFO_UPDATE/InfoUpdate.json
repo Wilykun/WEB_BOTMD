@@ -1,6 +1,13 @@
 {
-  "updatedAt": "2026-12-16T22:41:00+07:00",
+  "updatedAt": "2026-12-17T04:56:00+07:00",
   "updates": [
+    {
+      "day": "Kamis, 17 Des 2026",
+      "time": "04.56 WIB",
+      "title": "Sesi tersimpan saat habis, notif durasi mau habis",
+      "tag": "Fitur baru",
+      "description": "Durasi habis bot berhenti tapi **sesi tersimpan**, tidak dihapus, jadi perpanjang bisa jalan lagi tanpa pairing ulang. Member sisa durasi **1 jam ke bawah** dapat notif sekali per perangkat dengan tombol **Chat Owner WhatsApp** dan simbol SVG."
+    },
     {
       "day": "Rabu, 16 Des 2026",
       "time": "22.41 WIB",
