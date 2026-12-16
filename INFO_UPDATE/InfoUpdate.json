@@ -4,6 +4,13 @@
     {
       "day": "Kamis, 17 Des 2026",
       "time": "05.25 WIB",
+      "title": "Footer pas mobile tanpa ruang kosong",
+      "tag": "Tampilan",
+      "description": "Footer kini pas di mobile, ruang kosong berlebih dirapikan, tetap aman di atas taskbar bawah."
+    },
+    {
+      "day": "Kamis, 17 Des 2026",
+      "time": "05.25 WIB",
       "title": "Pagination Info Update horizontal mobile",
       "tag": "Tampilan",
       "description": "Tombol halaman Info Update kini **horizontal satu baris** rapi pas di mobile, tidak turun berantakan."
