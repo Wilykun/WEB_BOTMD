@@ -1137,7 +1137,9 @@ async function renderInfoUpdate() {
     const q = (document.getElementById('upd-search')?.value || '').toLowerCase();
     const CAT = [['Semua','menu'],['Fitur baru','plus'],['Fitur Bot','bot'],['Perubahan','refresh'],['Perbaikan','check'],['Bug','shield'],['Fitur Error','eye'],['Fitur dihapus','trash'],['Tampilan','monitor']];
     const norm = t => t === 'Perbaikan bug' ? 'Perbaikan' : (t || 'Pembaruan');
-    document.getElementById('upd-cats').innerHTML = '<span class="upd-cat-label">KATEGORI</span>' + CAT.map(([c,ic]) => {
+    const countOf = c => c === 'Semua' ? updates.length : updates.filter(u => norm(u.tag) === c).length;
+    const sortedCat = [CAT[0], ...CAT.slice(1).sort((a,b) => countOf(b[0]) - countOf(a[0]))];
+    document.getElementById('upd-cats').innerHTML = '<span class="upd-cat-label">KATEGORI</span>' + sortedCat.map(([c,ic]) => {
       const n = c === 'Semua' ? updates.length : updates.filter(u => norm(u.tag) === c).length;
       return `<button type="button" class="chip upd-chip ${c === cat ? 'active' : ''}" data-upd-cat="${esc(c)}">${icon(ic, 'ic sm')}${esc(c)}<b>${n}</b></button>`;
     }).join('');
