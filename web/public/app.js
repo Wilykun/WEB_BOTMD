@@ -1139,7 +1139,7 @@ async function renderInfoUpdate() {
     const norm = t => t === 'Perbaikan bug' ? 'Perbaikan' : (t || 'Pembaruan');
     document.getElementById('upd-cats').innerHTML = '<span class="upd-cat-label">KATEGORI</span>' + CAT.map(([c,ic]) => {
       const n = c === 'Semua' ? updates.length : updates.filter(u => norm(u.tag) === c).length;
-      return `<button type="button" class="chip upd-chip ${c === cat ? 'active' : ''}" data-upd-cat="${esc(c)}"><b>${n}</b>${icon(ic, 'ic sm')}${esc(c)}</button>`;
+      return `<button type="button" class="chip upd-chip ${c === cat ? 'active' : ''}" data-upd-cat="${esc(c)}">${icon(ic, 'ic sm')}${esc(c)}<b>${n}</b></button>`;
     }).join('');
     document.querySelectorAll('[data-upd-cat]').forEach(b => b.onclick = () => { cat = b.dataset.updCat; page = 1; draw(); });
     const list = updates.filter(u => (cat === 'Semua' || (u.tag === 'Perbaikan bug' ? 'Perbaikan' : (u.tag || 'Pembaruan')) === cat)
