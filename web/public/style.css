@@ -1153,3 +1153,5 @@ table.members .m-sub{white-space:normal}
 .gh-row:not(.open) .gh-main,.gh-row:not(.open) .gh-stats,.gh-row:not(.open) .gh-actions{display:none!important}
 .gh-row.open .spoiler-chev{transform:rotate(180deg)}
 .spoiler-chev{transition:transform .2s;color:var(--green2)}
+.gh-row{display:flex;flex-direction:column;gap:10px}
+.gh-spoiler{order:-1}
