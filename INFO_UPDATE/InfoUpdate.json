@@ -1,6 +1,13 @@
 {
-  "updatedAt": "2026-12-16T22:24:00+07:00",
+  "updatedAt": "2026-12-16T22:25:00+07:00",
   "updates": [
+    {
+      "day": "Rabu, 16 Des 2026",
+      "time": "22.25 WIB",
+      "title": "Foto profil member tampil lagi di spoiler",
+      "tag": "Perbaikan",
+      "description": "Avatar huruf member kini tampil di tombol spoiler Daftar Member, tidak hilang lagi saat spoiler dibuka maupun tertutup."
+    },
     {
       "day": "Rabu, 16 Des 2026",
       "time": "22.24 WIB",
