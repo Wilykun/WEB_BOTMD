@@ -128,6 +128,14 @@ function fmtRemaining(ms) {
   if (m > 0) return `${m} mnt ${sec} dtk`;
   return `${sec} dtk`;
 }
+function fmtDur(ms) {
+  if (ms <= 0) return 'Habis';
+  const s = Math.floor(ms / 1000);
+  const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60);
+  if (d > 0) return `${d} hari ${h} jam ${m} mnt`;
+  if (h > 0) return `${h} jam ${m} mnt`;
+  return `${m} mnt`;
+}
 function fmtDate(ts) {
   return new Date(ts).toLocaleString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) + ' WIB';
 }
@@ -1577,7 +1585,7 @@ function paintMembers() {
         const habis = (m.remainingMs || 0) <= 0;
         return `<article class="gh-row ${memberOpen === m.username ? 'open' : ''}">
         <button type="button" class="gh-spoiler" data-spoiler="${esc(m.username)}" aria-expanded="${memberOpen === m.username}">
-          <span class="gh-spoiler-name">${esc(m.username)} ${accountBadge(m.status)}${botBadge(habis ? 'habis' : (m.botStatus || 'belum'))}</span><span class="spoiler-chev" aria-hidden="true">▾</span>
+          <span class="gh-spoiler-name">${esc(m.username)} ${accountBadge(m.status)}${botBadge(habis ? 'habis' : (m.botStatus || 'belum'))}<span class="gh-spoiler-dur">Runtime ${fmtDur(m.runtimeTotalMs || 0) === 'Habis' ? '0 mnt' : fmtDur(m.runtimeTotalMs || 0)} · Sisa ${fmtDur(m.remainingMs || 0)}</span></span><span class="spoiler-chev" aria-hidden="true">▾</span>
         </button>
         <div class="gh-main">
           <span class="gh-avatar" style="background:hsl(${avatarHue(m.username)} 55% 32%)" aria-hidden="true">${esc(m.username.slice(0, 1).toUpperCase())}</span>
@@ -1588,10 +1596,10 @@ function paintMembers() {
         </div>
         <div class="gh-stats">
           <div class="gh-stat"><span class="gh-stat-label">${icon('play', 'ic sm')}Runtime Bot</span>
-            <span class="gh-stat-value" data-live-runtime="${m.runtimeTotalMs || 0}" data-live-at="${serverNow()}" data-live-on="${m.runtimeState === 'jalan' ? 1 : 0}">${fmtRemaining(m.runtimeTotalMs || 0) === 'Habis' ? '0 dtk' : fmtRemaining(m.runtimeTotalMs || 0)}</span>
+            <span class="gh-stat-value" data-live-runtime="${m.runtimeTotalMs || 0}" data-live-at="${serverNow()}" data-live-on="${m.runtimeState === 'jalan' ? 1 : 0}">${fmtDur(m.runtimeTotalMs || 0) === 'Habis' ? '0 mnt' : fmtDur(m.runtimeTotalMs || 0)}</span>
             <span class="gh-stat-sub ${m.runtimeState === 'jalan' ? 'on' : ''}">${m.runtimeState === 'jalan' ? 'Sedang jalan' : 'Pause'}</span></div>
           <div class="gh-stat"><span class="gh-stat-label">${icon('clock', 'ic sm')}Sisa Durasi</span>
-            <span class="gh-stat-value ${habis ? 'habis' : ''}" data-live-remaining="${m.remainingMs || 0}" data-live-at="${serverNow()}" data-live-on="${m.runtimeState === 'jalan' ? 1 : 0}">${fmtRemaining(m.remainingMs || 0)}</span>
+            <span class="gh-stat-value ${habis ? 'habis' : ''}" data-live-remaining="${m.remainingMs || 0}" data-live-at="${serverNow()}" data-live-on="${m.runtimeState === 'jalan' ? 1 : 0}">${fmtDur(m.remainingMs || 0)}</span>
             <span class="gh-stat-sub ${m.runtimeState === 'jalan' ? 'on' : ''}">${habis ? 'Bot habis' : (m.runtimeState === 'jalan' ? 'Berkurang realtime' : 'Pause, tidak berkurang')}</span></div>
         </div>
         <div class="gh-actions">
@@ -1804,12 +1812,12 @@ function paintAdminCountdowns() {
   document.querySelectorAll('[data-live-remaining]').forEach(el => {
     const base = Number(el.dataset.liveRemaining), at = Number(el.dataset.liveAt);
     const ms = el.dataset.liveOn === '1' ? base - (now - at) : base;
-    el.textContent = fmtRemaining(ms);
+    el.textContent = fmtDur(ms);
   });
   document.querySelectorAll('[data-live-runtime]').forEach(el => {
     const base = Number(el.dataset.liveRuntime), at = Number(el.dataset.liveAt);
     const ms = el.dataset.liveOn === '1' ? base + (now - at) : base;
-    el.textContent = fmtRemaining(ms) === 'Habis' ? '0 dtk' : fmtRemaining(ms);
+    el.textContent = fmtDur(ms) === 'Habis' ? '0 mnt' : fmtDur(ms);
   });
 }
 

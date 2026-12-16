@@ -1158,3 +1158,6 @@ table.members .m-sub{white-space:normal}
 .chip.active b,.upd-chip.active b{background:rgba(4,20,10,.85);color:#fff}
 
 .gh-spoiler-name{display:inline-flex;align-items:center;gap:7px;flex-wrap:wrap}
+
+.gh-spoiler-dur{color:var(--muted);font-size:12px;font-weight:600}
+@media (max-width:760px){.gh-spoiler-dur{font-size:11px}}

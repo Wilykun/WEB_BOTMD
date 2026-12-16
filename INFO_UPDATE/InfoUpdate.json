@@ -1,6 +1,13 @@
 {
-  "updatedAt": "2026-12-16T22:16:00+07:00",
+  "updatedAt": "2026-12-16T22:20:00+07:00",
   "updates": [
+    {
+      "day": "Rabu, 16 Des 2026",
+      "time": "22.20 WIB",
+      "title": "Detik disembunyikan, Runtime dan Sisa tampil di spoiler",
+      "tag": "Tampilan",
+      "description": "Runtime Bot dan Sisa Durasi kini tampil **tanpa detik** biar rapi, dan langsung terlihat di tombol spoiler member desktop maupun mobile, akurat realtime."
+    },
     {
       "day": "Rabu, 16 Des 2026",
       "time": "22.16 WIB",
