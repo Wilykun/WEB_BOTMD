@@ -1297,11 +1297,6 @@ function renderAdmin() {
   <section class="stat-grid admin-stats" id="admin-stats" data-atab="ringkasan"></section>
   <section class="card bot-card" id="admin-bot-card" data-atab="bot"></section>
   <section class="card panel bot-settings" id="admin-bot-settings" data-atab="bot"></section>
-  <section class="card panel" style="margin-bottom:22px" data-atab="ringkasan">
-    <h2>${icon('bot')}Bot Member yang Jalan</h2>
-    <p class="sub">Nomor bot tiap member, statusnya, dan sisa durasi run-nya — realtime.</p>
-    <div class="bots-list" id="bots-list"></div>
-  </section>
   <section class="card panel" style="margin-bottom:22px" data-atab="pengunjung">
     <h2>${icon('users')}Pengunjung Terakhir</h2>
     <p class="sub">Siapa saja yang masuk web ini — perangkat terdeteksi otomatis (HP/tablet/desktop + browser), tersimpan di folder PENGUNJUNG. IP tampil tersensor.</p>
