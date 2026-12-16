@@ -1193,3 +1193,8 @@ table.members .m-sub{white-space:normal}
 .dev-contact{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
 .dev-link{text-decoration:none}
 @media (max-width:760px){.dev-contact{grid-template-columns:1fr 1fr;gap:8px}.dev-link .s-note{font-size:11px;word-break:break-word}}
+
+.dev-link{position:relative;overflow:hidden;transition:transform .15s,border-color .15s}
+.dev-link:hover{transform:translateY(-2px);border-color:rgba(74,222,128,.45)}
+.dev-link .s-label{font-size:13px;letter-spacing:.04em}
+.dev-link .s-note{font-size:13px;color:var(--muted)}

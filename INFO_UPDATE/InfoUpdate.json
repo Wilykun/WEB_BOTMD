@@ -1,6 +1,13 @@
 {
-  "updatedAt": "2026-12-16T22:37:00+07:00",
+  "updatedAt": "2026-12-16T22:38:00+07:00",
   "updates": [
+    {
+      "day": "Rabu, 16 Des 2026",
+      "time": "22.38 WIB",
+      "title": "Kontak owner Developer rapi nomor disembunyikan",
+      "tag": "Tampilan",
+      "description": "Kartu kontak owner di Developer kini rapi dengan efek hover, **nomor WhatsApp disembunyikan**, cukup ketuk untuk chat owner."
+    },
     {
       "day": "Rabu, 16 Des 2026",
       "time": "22.37 WIB",
