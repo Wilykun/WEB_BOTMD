@@ -1,6 +1,13 @@
 {
-  "updatedAt": "2026-12-16T22:21:00+07:00",
+  "updatedAt": "2026-12-16T22:24:00+07:00",
   "updates": [
+    {
+      "day": "Rabu, 16 Des 2026",
+      "time": "22.24 WIB",
+      "title": "Spoiler member rapi tanpa info dobel",
+      "tag": "Tampilan",
+      "description": "Saat spoiler member dibuka, info **Akun Aktif, Terhubung, Runtime Bot, Sisa Durasi** cukup tampil di tombol luar, di dalam hanya tombol aksi. Klik member lain kembali normal, tidak dobel."
+    },
     {
       "day": "Rabu, 16 Des 2026",
       "time": "22.21 WIB",
