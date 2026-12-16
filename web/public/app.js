@@ -2046,7 +2046,7 @@ function renderDeveloper() {
 function render() {
   // Sudah login tapi view menunjuk halaman publik/peran lain → dashboard
   // sendiri, bukan halaman awal (jangan terlihat seperti terpental keluar).
-  if (me && view !== homeView() && !['server', 'policy', 'dmca', 'developer'].includes(view)) view = homeView();
+  if (me && view !== homeView() && !['server', 'policy', 'dmca', 'developer', 'infoupdate'].includes(view)) view = homeView();
   document.body.classList.toggle('no-topbar', !me && (view === 'landing' || view === 'request'));
   renderNav();
   paintFooterVisitors();
