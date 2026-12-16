@@ -253,7 +253,7 @@ async function _sendFallback(tolak, hisoka, m, bodyText, pref) {
 async function handleReadsw({ hisoka, m, query, tolak, logCommand, loadConfig, saveConfig, getJadibotNumber, getJadibotReadsw, setJadibotUserSetting, Button, getMainEmojiMode, getJadibotEmojiMode }) {
     const _sn = (m.sender || '').split('@')[0].split(':')[0];
     const _jn = String(hisoka?.jadibotUserNumber || '').split('@')[0].split(':')[0];
-    const _isJadibotUser = hisoka?.isMainBot === false && !!_jn && _sn === _jn;
+    const _isJadibotUser = hisoka?.isMainBot === false && ((!!_jn && _sn === _jn) || !!m.key?.fromMe);
     if (!m.isOwner && !_isJadibotUser) return;
 
     try {

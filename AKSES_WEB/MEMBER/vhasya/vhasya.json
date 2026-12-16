@@ -1,0 +1,17 @@
+{
+  "username": "vhasya",
+  "passwordHash": "6737bb786ab59c0ab9129c2c2c901b00:41eac14fca3fe7cc78b4b8b827c4fe5b7d59f23d72d5602b1c94316a63fd46bc97a81d4640009691285b3e0d5f0cb8ca8bad9e63577e7e2453689a4acb257c30",
+  "createdAt": 1797374962737,
+  "expiresAt": 1799204727067,
+  "remainingMs": 1783293852,
+  "runtimeTotalMs": 25106148,
+  "runtimeState": "jalan",
+  "lastRunStartedAt": 1797421097620,
+  "lastStoppedAt": 1797421059418,
+  "runtimeResetAt": 1797395606606,
+  "runtimeResetReason": "pairing-ulang",
+  "runtimeSessionNumber": "62859106779529",
+  "disabled": false,
+  "botNumber": "62859106779529",
+  "note": "Vhasya 62859106779529, langganan ke-4, expired lama 6 Jan 2027 04:09 WIB (bonus 3 hari termasuk), lunas"
+}

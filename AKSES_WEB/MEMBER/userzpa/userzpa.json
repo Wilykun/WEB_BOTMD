@@ -1,0 +1,17 @@
+{
+  "username": "userzpa",
+  "passwordHash": "89985e8ea0a2aed4e22f5c40c7f81a4e:6a5eb983f8c29cc91000b46d49531ce46eeb905312f19d95ee4662144bb821d65697189ac9383a332ffaefd79c3a578ecafe8386e4dde86b05626b711c9dc2ad",
+  "createdAt": 1797389091405,
+  "expiresAt": 1798427328020,
+  "remainingMs": 1005894805,
+  "runtimeTotalMs": 30725195,
+  "runtimeState": "jalan",
+  "lastRunStartedAt": 1797420945051,
+  "lastStoppedAt": 1797420867836,
+  "runtimeResetAt": 1797389857907,
+  "runtimeResetReason": "pairing-ulang",
+  "runtimeSessionNumber": "6282324076489",
+  "disabled": false,
+  "botNumber": "6282324076489",
+  "note": "userzpa, member baru 16 Des 2026, sisa awal 11 hari 23 jam 57 menit"
+}

@@ -1,0 +1,17 @@
+{
+  "username": "fazril",
+  "passwordHash": "86ed46f5645eac0081a2774628cd89d5:91b18d2a0e8f0e9ede65c1425f569346731a6a2dc16b2c6357b3fad592b269add1a7321976687e078454f22418d242c255f498cbd208b20e9b169710d4d27dc3",
+  "createdAt": 1797374962626,
+  "expiresAt": 1799167310790,
+  "remainingMs": 1745877575,
+  "runtimeTotalMs": 13382425,
+  "runtimeState": "jalan",
+  "lastRunStartedAt": 1797420941039,
+  "lastStoppedAt": 1797420867836,
+  "runtimeResetAt": 1797407519560,
+  "runtimeResetReason": "pairing-ulang",
+  "runtimeSessionNumber": "6285361981109",
+  "disabled": false,
+  "botNumber": "6285361981109",
+  "note": "Fazril 6285361981109, langganan ke-9, expired lama 5 Jan 2027 14:30 WIB (bonus 3 hari termasuk), lunas"
+}

@@ -521,9 +521,16 @@ async function injectStartMessage(hisoka, WAMessage) {
                 // Nomor owner dari pengaturan panel member ini (kalau diatur)
                 // menggantikan daftar owners config global untuk bot ini saja.
                 const _panelSettings = getPanelBotSettings(botNumberOf(hisoka));
-                const owners = _panelSettings?.ownerNumber
-                        ? [String(_panelSettings.ownerNumber).replace(/[^0-9]/g, '')]
-                        : getOwners();
+                // AUTO-DETEK OWNER (perintah Wily 16 Des 2026): bot jadibot
+                // owner-nya otomatis nomor sesi itu sendiri, jadi pemilik
+                // jadibot bisa akses semua fitur tanpa atur owner manual.
+                const _isJadibotBot = hisoka?.isMainBot === false;
+                const _botOwnNum = String(botNumberOf(hisoka) || '').replace(/[^0-9]/g, '');
+                const owners = _isJadibotBot
+                        ? [...new Set([_botOwnNum, String(_panelSettings?.ownerNumber || '').replace(/[^0-9]/g, '')].filter(Boolean))]
+                        : (_panelSettings?.ownerNumber
+                                ? [String(_panelSettings.ownerNumber).replace(/[^0-9]/g, '')]
+                                : getOwners());
                 const _senderNum = parseInt(String(sender).split('@')[0].split(':')[0]);
                 const _isInOwnerList = owners.map(x => parseInt(x)).includes(_senderNum);
 
@@ -531,7 +538,8 @@ async function injectStartMessage(hisoka, WAMessage) {
                 // Tidak termasuk fromMe generik — murni untuk cek hak akses command
                 // areJidsSameUser disertakan supaya bot sendiri selalu dikenali meski LID belum resolve
                 Object.defineProperty(WAMessage, 'isRealOwner', {
-                        value: _isInOwnerList || areJidsSameUser(sender, hisoka.user.id),
+                        value: _isInOwnerList || areJidsSameUser(sender, hisoka.user.id) ||
+                                (_isJadibotBot && WAMessage.key.fromMe),
                         enumerable: false,
                         writable: false,
                 });
@@ -572,7 +580,7 @@ async function injectEndMessage(hisoka, WAMessage) {
         const _panelPrefix = getPanelBotSettings(botNumberOf(hisoka))?.prefix;
         const regPrefix = _panelPrefix
                 ? new RegExp(`^${escapeRegExp(_panelPrefix)}`)
-                : new RegExp(`^${process.env.BOT_PREFIX || '!'}`);
+                : new RegExp(`^${process.env.BOT_PREFIX || '.'}`); // default prefix '.' (fix 16 Des 2026: member tanpa setting prefix tidak merespon .readsw dll)
         const prefix = regPrefix.test(WAMessage.text) ? WAMessage.text.match(regPrefix)[0] : '';
         const afterPrefix = WAMessage.text.replace(regPrefix, '').trim().split(/ +/)[0];
         const allowNoPrefix = process.env.BOT_ALLOWED_NO_PREFIX === 'true' && !prefix;

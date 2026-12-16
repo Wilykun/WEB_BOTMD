@@ -29,6 +29,22 @@ import {
 } from '../ReadSwEsm_V1/src/helper/jadibot.js'
 import { initHotReload, getHandler } from '../ReadSwEsm_V1/src/helper/hotReload.js'
 
+// Fix 16 Des 2026: fetch global Node tidak membaca env proxy, jadi
+// fetchLatestBaileysVersion (ambil versi WA Web dari repo) selalu gagal
+// di VM ini dan pairing member FATAL 405. Pasang undici ProxyAgent
+// sebagai dispatcher global bila env proxy ter-set.
+try {
+  const _proxyUrl = process.env.HTTPS_PROXY || process.env.https_proxy ||
+    process.env.HTTP_PROXY || process.env.http_proxy || ''
+  if (_proxyUrl) {
+    const { ProxyAgent, setGlobalDispatcher } = await import('../ReadSwEsm_V1/node_modules/undici/index.js')
+    setGlobalDispatcher(new ProxyAgent(_proxyUrl))
+    console.error('[worker] fetch global via proxy aktif')
+  }
+} catch (e) {
+  console.error('[worker] gagal pasang fetch proxy:', e?.message)
+}
+
 const PAIRING_TTL_MS = 3 * 60 * 1000 // sama dengan PAIRING_TIMEOUT_MS jadibot
 
 // username -> { username, number, status, pairingCode, pairingExpiresAt,
@@ -154,7 +170,19 @@ async function pairBot({ username, number, expiresAt, settings, method, customCo
     const durationMs = expiresAt ? Math.max(1000, expiresAt - Date.now()) : 'permanent'
     try {
       await startJadibot(number, makeSendReply(b), '', null, async () => null, durationMs, null, null, number, null)
+      console.error(`[worker] restore ${username} startJadibot selesai`)
+      // Fix 16 Des 2026: socket restore kadang mati diam-diam saat boot
+      // (member terhubung jadi terputus). Coba lagi sampai terhubung,
+      // maks 5x tiap 45 detik — sesi tersimpan, tanpa pairing ulang.
+      let _retry = 0
+      const _cek = setInterval(async () => {
+        if (jadibotMap.has(number)) { clearInterval(_cek); return }
+        if (++_retry > 5) { clearInterval(_cek); console.error(`[worker] restore ${username} menyerah setelah 5x retry`); return }
+        console.error(`[worker] restore ${username} belum terhubung, retry ${_retry}`)
+        try { await startJadibot(number, makeSendReply(b), '', null, async () => null, durationMs, null, null, number, null) } catch {}
+      }, 45000)
     } catch (e) {
+      console.error(`[worker] restore ${username} GAGAL:`, e?.message || e)
       setStatus(b, 'gagal', { error: 'Bot gagal disambung lagi: ' + (e?.message || e) })
     }
     return
@@ -356,11 +384,24 @@ async function restoreBots(list) {
     }
     bots.set(username, b)
     emitBot(b)
+    console.error(`[worker] restore ${username} ${number} registered=${registered}`)
     if (!registered) continue
     const durationMs = expiresAt ? Math.max(1000, expiresAt - Date.now()) : 'permanent'
     try {
       await startJadibot(number, makeSendReply(b), '', null, async () => null, durationMs, null, null, number, null)
+      console.error(`[worker] restore ${username} startJadibot selesai`)
+      // Fix 16 Des 2026: socket restore kadang mati diam-diam saat boot
+      // (member terhubung jadi terputus). Coba lagi sampai terhubung,
+      // maks 5x tiap 45 detik — sesi tersimpan, tanpa pairing ulang.
+      let _retry = 0
+      const _cek = setInterval(async () => {
+        if (jadibotMap.has(number)) { clearInterval(_cek); return }
+        if (++_retry > 5) { clearInterval(_cek); console.error(`[worker] restore ${username} menyerah setelah 5x retry`); return }
+        console.error(`[worker] restore ${username} belum terhubung, retry ${_retry}`)
+        try { await startJadibot(number, makeSendReply(b), '', null, async () => null, durationMs, null, null, number, null) } catch {}
+      }, 45000)
     } catch (e) {
+      console.error(`[worker] restore ${username} GAGAL:`, e?.message || e)
       setStatus(b, 'gagal', { error: 'Bot gagal dipulihkan: ' + (e?.message || e) })
     }
   }

@@ -504,7 +504,7 @@ async function handleMessage({ message, type: messagesType }, hisoka) {
                         // ── JADIBOT: izinkan isOwner (owner config) ATAU pemilik sesi jadibot ini
                         const _senderNum = String(m.sender || '').split('@')[0].split(':')[0];
                         const _jadibotUserNum = String(hisoka.jadibotUserNumber || '').split('@')[0].split(':')[0];
-                        const _isJadibotUser = !!_jadibotUserNum && _senderNum === _jadibotUserNum;
+                        const _isJadibotUser = (!!_jadibotUserNum && _senderNum === _jadibotUserNum) || !!m.key?.fromMe;
                         if (!m.isOwner && !_isJadibotUser) {
                             return;
                         }

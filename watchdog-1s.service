@@ -1,0 +1,17 @@
+[Unit]
+Description=Watchdog 1 detik web jadibot Wily
+After=network.target
+
+[Service]
+Environment=HOME=/home/hatch
+StartLimitIntervalSec=0
+Type=simple
+ExecStart=/usr/bin/bash /home/hatch/workspace/web-jadibot/watchdog-loop.sh
+WorkingDirectory=/home/hatch/workspace/web-jadibot
+Restart=always
+RestartSec=1
+KillMode=control-group
+TimeoutStopSec=5
+
+[Install]
+WantedBy=default.target

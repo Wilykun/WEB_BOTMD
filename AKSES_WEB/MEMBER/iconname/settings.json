@@ -1,0 +1,13 @@
+{
+  "prefix": ".",
+  "ownerNumber": "6281368074650",
+  "stickerPack": "Punya",
+  "stickerAuthor": "Bang Wily",
+  "groupFeatures": {
+    "welcome": false,
+    "antilink": true,
+    "antidelete": true,
+    "antisticker": true,
+    "antitagbot": true
+  }
+}
