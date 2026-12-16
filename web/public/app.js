@@ -1582,7 +1582,6 @@ function paintMembers() {
           <div class="gh-id">
             <div class="gh-title"><span class="gh-name">${esc(m.username)}</span>
               ${accountBadge(m.status)}${botBadge(habis ? 'habis' : (m.botStatus || 'belum'))}</div>
-            <div class="gh-meta">Dibuat ${fmtDate(m.createdAt)} · ${m.botNumber ? 'Bot +' + esc(m.botNumber) : 'Belum ada nomor bot'}${m.botStoppedAt ? ' · Berhenti ' + fmtDate(m.botStoppedAt) : ''}</div>
           </div>
         </div>
         <div class="gh-stats">
