@@ -1155,3 +1155,4 @@ table.members .m-sub{white-space:normal}
 .spoiler-chev{transition:transform .2s;color:var(--green2)}
 .gh-row{display:flex;flex-direction:column;gap:10px}
 .gh-spoiler{order:-1}
+.chip.active b,.upd-chip.active b{background:rgba(4,20,10,.85);color:#fff}
