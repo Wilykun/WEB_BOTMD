@@ -1203,3 +1203,9 @@ table.members .m-sub{white-space:normal}
 .expiry-card{max-width:380px;width:100%;background:var(--card,#0d1930);border:1px solid rgba(251,191,36,.4);border-radius:20px;padding:22px;text-align:center;display:grid;gap:12px}
 .expiry-card h2{margin:0}
 @media (max-width:760px){.expiry-card{max-width:100%}}
+
+@media (max-width:760px){
+  .bot-settings{padding:16px}
+  .bot-settings .field{margin-bottom:14px}
+  .prefix-row{display:flex;flex-wrap:wrap;gap:8px}
+}

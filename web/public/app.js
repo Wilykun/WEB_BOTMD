@@ -249,7 +249,7 @@ function renderNav() {
       if (act.startsWith('atab:')) {
         const tab = act.slice(5);
         const apply = () => {
-          app.dataset.atab = tab;
+          app.dataset.atab = tab; localStorage.setItem('botmd-atab', tab);
           document.querySelectorAll('.admin-tab').forEach(t => t.classList.toggle('active', t.dataset.atabBtn === tab));
           renderNav();
           window.scrollTo({top:0,behavior:'smooth'});
@@ -268,7 +268,7 @@ function renderNav() {
   document.querySelectorAll('[data-atab-go]').forEach(b => b.onclick = () => {
     closeMenu();
     const tab = b.dataset.atabGo;
-    const apply = () => { app.dataset.atab = tab; renderNav(); window.scrollTo({top:0,behavior:'smooth'}); };
+    const apply = () => { app.dataset.atab = tab; localStorage.setItem('botmd-atab', tab); localStorage.setItem('botmd-atab', tab); renderNav(); window.scrollTo({top:0,behavior:'smooth'}); };
     if (view !== 'admin') { go('admin'); setTimeout(apply, 80); } else apply();
   });
   const lo = document.getElementById('logout-btn'), lom = document.getElementById('logout-btn-m');
@@ -1380,11 +1380,11 @@ function renderAdmin() {
   // Tab horizontal admin (mobile ala GitHub Android): satu bagian tampil,
   // halaman tidak panjang. Desktop tetap semua tampil (CSS yang mengatur).
   app.classList.add('admin-view');
-  app.dataset.atab = 'ringkasan';
+  app.dataset.atab = localStorage.getItem('botmd-atab') || 'ringkasan';
   document.getElementById('admin-tabs')?.addEventListener('click', (e) => {
     const b = e.target.closest('[data-atab-btn]');
     if (!b) return;
-    app.dataset.atab = b.dataset.atabBtn;
+    app.dataset.atab = b.dataset.atabBtn; localStorage.setItem('botmd-atab', app.dataset.atab);
     document.querySelectorAll('.admin-tab').forEach(t => t.classList.toggle('active', t === b));
     b.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
     renderNav();
