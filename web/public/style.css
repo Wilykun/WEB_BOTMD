@@ -1217,3 +1217,8 @@ table.members .m-sub{white-space:normal}
   footer,.footer{padding:14px 12px calc(84px + env(safe-area-inset-bottom))!important;margin-top:12px}
   .footer-presence{gap:6px;flex-wrap:wrap;justify-content:center}
 }
+@media (max-width:760px){
+  .footer-inner{padding-bottom:12px!important}
+  .upd-pager,.pager{justify-content:center;overflow-x:visible}
+  .upd-pager button,.pager button{min-width:32px;height:34px;padding:0 6px;font-size:13px}
+}
