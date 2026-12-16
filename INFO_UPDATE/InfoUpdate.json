@@ -1,6 +1,13 @@
 {
-  "updatedAt": "2026-12-16T22:28:00+07:00",
+  "updatedAt": "2026-12-16T22:30:00+07:00",
   "updates": [
+    {
+      "day": "Rabu, 16 Des 2026",
+      "time": "22.30 WIB",
+      "title": "Menu Lainnya mobile tidak duplikat, ikon Developer tampil",
+      "tag": "Perbaikan",
+      "description": "Menu **Lainnya** di taskbar mobile kini tiap halaman tampil sekali saja, tidak duplikat. Simbol SVG **Developer** yang hilang sudah ditambahkan."
+    },
     {
       "day": "Rabu, 16 Des 2026",
       "time": "22.28 WIB",

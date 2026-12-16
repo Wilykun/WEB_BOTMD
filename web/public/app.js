@@ -200,7 +200,7 @@ function renderNav() {
   const mmColor = { gauge: '#4ade80', shield: '#c4b5fd', server: '#fbbf24', home: '#22d3ee', login: '#4ade80', mail: '#fbbf24', logout: '#fca5a5', code: '#22d3ee', menu: '#94a3b8' };
   const mmItem = ([v, i, label]) =>
     `<button type="button" role="menuitem" class="mm-item ${isActive(v) ? 'active' : ''}" data-go="${v}"><span class="mm-ic" style="color:${mmColor[i] || '#94a3b8'};background:${(mmColor[i] || '#94a3b8')}22">${icon(i, 'ic sm')}</span><span>${label}</span></button>`;
-  const navItems = me ? items : items.filter(([v]) => v === 'landing');
+  const navItems = me ? items.filter(([v]) => v === 'admin' || v === 'member') : items.filter(([v]) => v === 'landing');
   const akunItems = me ? [] : items.filter(([v]) => v !== 'landing');
   mobileMenu.innerHTML =
     `<div class="mm-cat">${icon('home', 'ic sm')}Navigasi</div>`
@@ -212,7 +212,7 @@ function renderNav() {
       + [['atab:pengunjung','eye','Pengunjung'],['atab:akses','inbox','Permintaan Akses']]
         .map(([v,i,label]) => `<button type="button" role="menuitem" class="mm-item" data-atab-go="${v.slice(5)}"><span class="mm-ic" style="color:${mmColor[i]||'#94a3b8'};background:${(mmColor[i]||'#94a3b8')}22">${icon(i,'ic sm')}</span><span>${label}</span></button>`).join('') : '')
     + `<div class="mm-cat">${icon('menu', 'ic sm')}Lainnya</div>`
-    + [['server','server','Info Server'],['infoupdate','note','Info Update'],['developer','code','Developer']].map(mmItem).join('')
+    + [['server','server','Info Server'],['infoupdate','note','Info Update'],['developer','code','Developer'],['landing','home','Beranda']].map(mmItem).join('')
     + (me ? `<button type="button" role="menuitem" class="mm-item mm-logout" id="logout-btn-m"><span class="mm-ic" style="color:#fca5a5;background:#fca5a522">${icon('logout', 'ic sm')}</span><span>Keluar</span></button>` : '');
 
   // Taskbar bawah mobile ala contoh Wily (Beranda/Layanan/Terminal/Proyek/
