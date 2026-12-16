@@ -1131,3 +1131,6 @@ table.members .m-sub{white-space:normal}
 .footer-inner{padding-bottom:28px}
 @media (max-width:760px){.upd-tile{height:72px;flex-basis:52px}.footer-inner{padding-bottom:calc(84px + env(safe-area-inset-bottom))}}
 @media (max-width:760px){#to-top{bottom:calc(92px + env(safe-area-inset-bottom,0px));right:14px;z-index:120}}
+
+.visitor-list{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:760px){.visitor-list{grid-template-columns:1fr 1fr;gap:8px}.visitor-row{padding:10px}.visitor-name{font-size:12px}.visitor-meta{font-size:10.5px;line-height:1.45;word-break:break-word}.visitor-ic{width:28px;height:28px;flex:0 0 28px}}

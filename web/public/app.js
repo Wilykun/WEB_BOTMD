@@ -1659,7 +1659,7 @@ function paintVisitors() {
     wrap.innerHTML = chips + `<div class="empty">${icon('users')}<p>Belum ada kunjungan tercatat.<br>Pengunjung yang membuka web ini muncul di sini realtime.</p></div>`;
     return;
   }
-  const PER = 5, pages = Math.max(1, Math.ceil(v.recent.length / PER));
+  const PER = 6, pages = Math.max(1, Math.ceil(v.recent.length / PER));
   if (visitorPage > pages) visitorPage = pages;
   const slice = v.recent.slice((visitorPage - 1) * PER, visitorPage * PER);
   const nums = [];
