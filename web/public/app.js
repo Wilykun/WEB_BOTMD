@@ -1544,7 +1544,8 @@ function paintMembers() {
     });
   }
   const q = memberSearch.trim().toLowerCase();
-  const tampil = adminData.members.filter(m =>
+  // Yang mau habis paling atas: sisa durasi terkecil dulu (realtime).
+  const tampil = [...adminData.members].sort((a, b) => (a.remainingMs || 0) - (b.remainingMs || 0)).filter(m =>
     (memberFilter === 'semua' || memberInCat(m, memberFilter)) &&
     (!q || m.username.toLowerCase().includes(q)));
   if (!adminData.members.length) {
