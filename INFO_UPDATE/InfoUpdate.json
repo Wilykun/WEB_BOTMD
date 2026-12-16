@@ -1,6 +1,55 @@
 {
-  "updatedAt": "2026-12-16T21:36:00+07:00",
+  "updatedAt": "2026-12-16T22:10:00+07:00",
   "updates": [
+    {
+      "day": "Rabu, 16 Des 2026",
+      "time": "22.10 WIB",
+      "title": "Spoiler Daftar Member di desktop dan mobile",
+      "tag": "Tampilan",
+      "description": "Daftar Member kini tombol **spoiler** per member di desktop dan mobile:\n- klik satu member terbuka\n- klik member lain, yang lama *tertutup otomatis*\n- urutan tetap yang mau habis paling atas"
+    },
+    {
+      "day": "Rabu, 16 Des 2026",
+      "time": "22.09 WIB",
+      "title": "Loading refresh simpel dan ringan",
+      "tag": "Tampilan",
+      "description": "Loading terminal lama diganti loading **simpel**: ikon bot, nama *Botmd Whatsapp*, dan bar tipis di tengah layar. Tanpa blur dan tanpa animasi berat, tampil sebentar tiap refresh."
+    },
+    {
+      "day": "Rabu, 16 Des 2026",
+      "time": "22.07 WIB",
+      "title": "Footer Online, Stalker, Kunjungan realtime",
+      "tag": "Fitur baru",
+      "description": "Footer menampilkan **Online** akun login aktif, **Stalker** pengunjung tanpa akun, dan **Kunjungan** total. Auto detek per device dan IP, bertambah *realtime tanpa refresh*, tersimpan di folder `PRESENCE`."
+    },
+    {
+      "day": "Rabu, 16 Des 2026",
+      "time": "22.04 WIB",
+      "title": "Pengunjung Terakhir 6 horizontal dengan pagination",
+      "tag": "Tampilan",
+      "description": "Pengunjung Terakhir tampil **6 kartu** horizontal 2 kolom dengan pagination « ‹ 1 2 … › », di mobile tetap horizontal teks kecil pas layar."
+    },
+    {
+      "day": "Rabu, 16 Des 2026",
+      "time": "21.55 WIB",
+      "title": "Bagian tidak berguna disembunyikan dari Panel Admin",
+      "tag": "Fitur dihapus",
+      "description": "Bagian *Bot Member yang Jalan* dihapus dan baris dibuat/nomor bot di Daftar Member disembunyikan, Panel Admin lebih ringkas."
+    },
+    {
+      "day": "Rabu, 16 Des 2026",
+      "time": "21.53 WIB",
+      "title": "Daftar Member yang mau habis paling atas",
+      "tag": "Perubahan",
+      "description": "Urutan Daftar Member kini sisa durasi **terkecil paling atas** realtime, gampang pantau yang dekat expired."
+    },
+    {
+      "day": "Rabu, 16 Des 2026",
+      "time": "21.49 WIB",
+      "title": "Tombol ke atas tidak menutupi taskbar",
+      "tag": "Perbaikan",
+      "description": "Tombol panah ke atas di mobile dinaikkan di atas taskbar bawah, tidak menutupi tombol *Lainnya* lagi."
+    },
     {
       "day": "Rabu, 16 Des 2026",
       "time": "21.36 WIB",
