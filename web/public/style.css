@@ -1222,3 +1222,9 @@ table.members .m-sub{white-space:normal}
   .upd-pager,.pager{justify-content:center;overflow-x:visible}
   .upd-pager button,.pager button{min-width:32px;height:34px;padding:0 6px;font-size:13px}
 }
+@media (max-width:760px){
+  .upd-pager{gap:4px!important;max-width:100%}
+  .upd-pager button{min-width:28px!important;height:32px!important;padding:0 4px!important;font-size:12px!important}
+  body{padding-bottom:calc(72px + env(safe-area-inset-bottom))!important}
+  .footer{margin-top:0!important;padding-bottom:8px!important}
+}
