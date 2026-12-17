@@ -1312,13 +1312,6 @@ function renderAdmin() {
     <button type="button" class="admin-tab" data-atab-btn="akses">${icon('inbox','ic sm')}Akses</button>
   </nav>
   <section class="stat-grid admin-stats" id="admin-stats" data-atab="ringkasan"></section>
-  <nav class="admin-shortcuts" data-atab="ringkasan">
-    <button type="button" data-atab-go="bot">Pengaturan Bot</button>
-    <button type="button" data-atab-go="member">Daftar Member</button>
-    <button type="button" data-atab-go="buat">Buat Akun Member</button>
-    <button type="button" data-atab-go="pengunjung">Pengunjung Terakhir</button>
-    <button type="button" data-atab-go="akses">Akses</button>
-  </nav>
   <section class="card bot-card" id="admin-bot-card" data-atab="bot"></section>
   <section class="card panel bot-settings" id="admin-bot-settings" data-atab="bot"></section>
   <section class="card panel" style="margin-bottom:22px" data-atab="pengunjung">

@@ -3,6 +3,13 @@
   "updates": [
     {
       "day": "Kamis, 17 Des 2026",
+      "time": "13.53 WIB",
+      "title": "Duplikat tombol Ringkasan dihapus",
+      "tag": "Bug",
+      "description": "Tombol pintas duplikat di **Ringkasan desktop** dihapus, *taskbar kategori di atas tetap ada* di \\`botmd.my.id\\`, tampilan ~~dobel dua deret tombol~~ sudah dibuang.\n\n1. Ringkasan hanya kartu statistik\n2. Kategori tetap di taskbar atas\n3. Tidak ada tombol dobel\n\n- Pengaturan Bot tetap ada\n- Daftar Member tetap ada\n- Buat Akun Member tetap ada\n\n> Ringkasan sekarang bersih tidak duplikat."
+    },
+    {
+      "day": "Kamis, 17 Des 2026",
       "time": "13.51 WIB",
       "title": "Auto Online default nyala member baru",
       "tag": "Fitur Bot",
