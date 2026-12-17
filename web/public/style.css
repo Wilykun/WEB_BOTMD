@@ -1277,3 +1277,6 @@ table.members .m-sub{white-space:normal}
 .admin-view[data-atab="akses"] [data-atab="akses"]{display:block}
 .admin-view[data-atab="ringkasan"] .admin-stats{display:grid}
 @media (max-width:760px){.admin-tabs{display:none}}
+.admin-tab{background:rgba(13,25,45,.85);color:var(--muted);border:1px solid var(--line);display:inline-flex;align-items:center;gap:7px;cursor:pointer;font:inherit;font-weight:700}
+.admin-tab.active{background:var(--green);color:#04140a;border-color:transparent}
+.admin-tab .ic{color:inherit}
