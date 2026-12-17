@@ -1,6 +1,13 @@
 {
-  "updatedAt": "2026-12-17T14:38:22+07:00",
+  "updatedAt": "2026-12-17T14:39:54+07:00",
   "updates": [
+    {
+          "day": "Kamis, 17 Des 2026",
+          "time": "14.39 WIB",
+          "title": "Developer desktop dua bagian sama tinggi",
+          "tag": "Tampilan",
+          "description": "Mode desktop halaman Developer di `botmd.my.id` kini **dibuat lebih gagah dan seimbang**: bagian kiri berisi *profil Bot MD, kontak owner, dan Minta Akses*, sedangkan bagian kanan berisi enam kartu keunggulan yang sekarang **mengisi penuh tinggi area kanan** sampai sejajar dengan sisi kiri, menggantikan tampilan lama yang menyisakan ~~ruang kosong di bawah kartu fitur~~. Kartu profil diperbesar dengan avatar gradien yang lebih menonjol, judul Bot MD lebih tegas, dan pil keunggulan lebih lega; kartu WhatsApp, Telegram, dan Facebook juga dibuat lebih besar dengan logo SVG berwarna sesuai layanan dan panah buka tautan, jadi kontak owner terasa jelas tanpa menampilkan nomor WhatsApp sebagai teks. Di kanan, kartu Cepat, Aman, Online 24/7, Multi Fitur, Durasi Realtime, dan Multi Member mendapat ikon lebih besar, nomor urut, garis aksen warna, latar gradien tipis mengikuti warna tiap kartu, serta teks yang lebih lega dibaca di layar lebar.\n\n1. Desktop lebar: kiri 380 piksel untuk profil dan kontak, kanan fleksibel untuk enam fitur dua kolom\n2. Tinggi kanan mengikuti kiri, tiga baris fitur membagi ruang sama rata tanpa slot kosong\n3. Desktop sempit atau tablet tetap dua bagian, sisi kiri menyempit rapi supaya tidak sesak\n4. Mobile tidak diubah: kontak tetap tiga sejajar dan fitur tetap dua kolom ringkas\n\n- Simbol SVG tetap sesuai konteks: petir kuning, perisai hijau, jam cyan, dan logo kontak asli\n- Efek hover kartu tetap halus, tidak menggeser layout halaman lain\n- Perubahan khusus halaman Developer mode desktop, tidak salah sasaran ke Info Server\n- Nomor owner tetap tersembunyi, kontak cukup diketuk atau diklik untuk membuka\n\n> Di desktop Developer sekarang penuh dan seimbang: kiri profil owner, kanan fitur sama tinggi, tidak ada ruang kosong yang mengganggu."
+    },
     {
           "day": "Kamis, 17 Des 2026",
           "time": "14.38 WIB",
