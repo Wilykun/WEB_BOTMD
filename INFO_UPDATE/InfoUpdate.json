@@ -3,6 +3,13 @@
   "updates": [
     {
       "day": "Kamis, 17 Des 2026",
+      "time": "13.51 WIB",
+      "title": "Auto Online default nyala member baru",
+      "tag": "Fitur Bot",
+      "description": "Member baru selesai pairing atau QR code kini **Auto Online 24 Jam langsung nyala default**, *tanpa perlu dinyalakan manual* di \\`botmd.my.id\\`, menggantikan keadaan lama ~~default mati~~.\n\n1. Pairing code atau QR selesai\n2. Bot terhubung otomatis online\n3. Switch di web ikut nyala realtime\n\n- Atur dari web langsung berlaku\n- Atur dari bot WhatsApp ikut sinkron\n- Tersimpan per akun member\n\n> Auto Online nyala sendiri begitu bot terhubung."
+    },
+    {
+      "day": "Kamis, 17 Des 2026",
       "time": "13.34 WIB",
       "title": "Daftar Member desktop horizontal",
       "tag": "Tampilan",

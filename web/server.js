@@ -282,7 +282,7 @@ function defaultBotSettings() {
     stickerAuthor: sticker.author || 'Wilykun',
     // Saklar fitur grup per bot (welcome/antilink/antidelete/antisticker/antitagbot)
     groupFeatures: { welcome: false, antilink: false, antidelete: false, antisticker: false, antitagbot: false },
-    autoOnline: false, // Auto Online 24 jam per akun member
+    autoOnline: true, // Auto Online 24 jam per akun member
   };
 }
 function loadBotSettings(u) {
