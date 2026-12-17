@@ -3,6 +3,13 @@
   "updates": [
     {
       "day": "Kamis, 17 Des 2026",
+      "time": "13.34 WIB",
+      "title": "Daftar Member desktop horizontal",
+      "tag": "Tampilan",
+      "description": "List member **desktop horizontal dua kolom**, mobile tidak diubah tetap satu kolom seperti semula."
+    },
+    {
+      "day": "Kamis, 17 Des 2026",
       "time": "13.33 WIB",
       "title": "Tombol Buat Akun di Daftar Member",
       "tag": "Fitur baru",
