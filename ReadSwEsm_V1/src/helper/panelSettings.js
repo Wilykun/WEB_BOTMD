@@ -59,6 +59,51 @@ export function panelGroupFeature(botNumber, key) {
         return gf && key in gf ? gf[key] : null;
 }
 
+// Sinkron Auto Online dua arah: perintah .online on/off dari bot WhatsApp
+// menulis balik ke registry panel DAN settings.json akun pemilik nomor itu,
+// jadi switch Auto Online di web ikut berubah realtime (dan sebaliknya,
+// perubahan dari web masuk lewat registry yang sama). Per nomor, tidak
+// menyentuh member lain.
+function writeJsonAtomicPanel(file, obj) {
+        fs.mkdirSync(path.dirname(file), { recursive: true });
+        const tmp = file + '.tmp-' + process.pid;
+        fs.writeFileSync(tmp, JSON.stringify(obj, null, 2), { mode: 0o600 });
+        fs.renameSync(tmp, file);
+}
+export function setPanelAutoOnline(botNumber, enabled) {
+        const num = String(botNumber || '').replace(/[^0-9]/g, '');
+        if (!num || typeof enabled !== 'boolean') return false;
+        try {
+                // 1) Registry panel per nomor bot (dibaca getJadibotAutoOnline).
+                let registry = {};
+                try { registry = JSON.parse(fs.readFileSync(REGISTRY_PATH, 'utf8')) || {}; } catch {}
+                registry[num] = { ...(registry[num] || {}), autoOnline: enabled };
+                writeJsonAtomicPanel(REGISTRY_PATH, registry);
+                cache = { mtimeMs: -1, data: {} };
+                // 2) settings.json akun pemilik nomor (dibaca switch di web).
+                const aksesPath = path.resolve(process.cwd(), '..', 'AKSES_WEB', 'akses.json');
+                const akses = JSON.parse(fs.readFileSync(aksesPath, 'utf8'));
+                let settingsFile = null;
+                if (String(akses?.admin?.botNumber || '').replace(/[^0-9]/g, '') === num) {
+                        settingsFile = path.resolve(process.cwd(), '..', 'AKSES_WEB', 'admin', 'settings.json');
+                } else {
+                        const member = (akses?.members || []).find(m => String(m?.botNumber || '').replace(/[^0-9]/g, '') === num);
+                        if (member?.username) {
+                                settingsFile = path.resolve(process.cwd(), '..', 'AKSES_WEB', 'MEMBER', String(member.username).toLowerCase(), 'settings.json');
+                        }
+                }
+                if (settingsFile) {
+                        let saved = {};
+                        try { saved = JSON.parse(fs.readFileSync(settingsFile, 'utf8')) || {}; } catch {}
+                        writeJsonAtomicPanel(settingsFile, { ...saved, autoOnline: enabled });
+                }
+                return true;
+        } catch (e) {
+                console.error('[panelSettings] gagal sinkron autoOnline', num, e?.message || e);
+                return false;
+        }
+}
+
 export function currentPanelBotSettings() {
         const num = als.getStore();
         return num ? getPanelBotSettings(num) : null;

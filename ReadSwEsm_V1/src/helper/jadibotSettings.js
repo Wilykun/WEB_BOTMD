@@ -33,7 +33,7 @@
 'use strict'
 
 import fs from 'fs'
-import { getPanelBotSettings } from './panelSettings.js'
+import { getPanelBotSettings, setPanelAutoOnline } from './panelSettings.js'
 import path from 'path'
 
 const JADIBOT_SETTINGS_PATH = path.join(process.cwd(), 'data_jadibot', 'settings.json')
@@ -73,6 +73,11 @@ export function setJadibotUserSetting(number, key, value) {
   all[number][key] = value
   all[number].updatedAt = Date.now()
   saveAllJadibotSettings(all)
+  // .online on/off dari bot WhatsApp wajib sinkron ke web realtime:
+  // tulis balik ke registry panel + settings.json akun pemilik nomor.
+  if (key === 'autoOnline' && value && typeof value.enabled === 'boolean') {
+    setPanelAutoOnline(number, value.enabled)
+  }
 }
 
 export function removeJadibotUserSettings(number) {

@@ -5,9 +5,10 @@
   "stickerAuthor": "Bang Wily",
   "groupFeatures": {
     "welcome": false,
-    "antilink": true,
+    "antilink": false,
     "antidelete": true,
     "antisticker": true,
     "antitagbot": true
-  }
+  },
+  "autoOnline": false
 }

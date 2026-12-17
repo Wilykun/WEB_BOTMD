@@ -9,5 +9,6 @@
     "antidelete": false,
     "antisticker": false,
     "antitagbot": false
-  }
+  },
+  "autoOnline": false
 }

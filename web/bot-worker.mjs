@@ -58,11 +58,15 @@ const bots = new Map()
 // ke bot yang sedang jalan tanpa pairing ulang.
 const REGISTRY_PATH = path.join(process.cwd(), 'data', 'panel-bot-settings.json')
 const settingsByUser = new Map()
-function writeRegistry() {
+function writeRegistry(onlyUsername = null) {
   // Gabung dengan registry di disk: entri bot lain tidak boleh tertimpa.
+  // Hanya akun yang baru berubah yang ditulis dari memori worker; akun lain
+  // mempertahankan isi disk (mis. Auto Online yang baru diubah lewat
+  // perintah .online di WhatsApp tidak boleh tertimpa data lama).
   let registry = {}
   try { registry = JSON.parse(fs.readFileSync(REGISTRY_PATH, 'utf8')) || {} } catch {}
   for (const [username, s] of settingsByUser) {
+    if (onlyUsername && username !== onlyUsername) continue
     const number = bots.get(username)?.number || s.number
     if (number && s.settings) registry[number] = s.settings
   }
@@ -78,7 +82,7 @@ function writeRegistry() {
 function applySettings({ username, number, settings }) {
   if (!username || !settings) return
   settingsByUser.set(username, { number: number || bots.get(username)?.number || null, settings })
-  writeRegistry()
+  writeRegistry(username)
   console.error(`[worker:${username}] pengaturan bot diterapkan (prefix=${settings.prefix || 'bawaan'}, owner=${settings.ownerNumber ? 'diatur' : 'bawaan'}, sticker pack/author diatur)`)
 }
 
