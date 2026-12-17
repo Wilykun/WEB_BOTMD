@@ -1240,3 +1240,7 @@ table.members .m-sub{white-space:normal}
 .gh-spoiler-name{justify-content:center}
 .gh-spoiler-cols{margin-left:0;justify-content:center}
 .spoiler-chev{margin-left:0}
+.gh-spoiler{flex-direction:column;align-items:center}
+.gh-spoiler-name{flex-wrap:wrap;justify-content:center}
+.gh-spoiler-cols{order:3}
+.spoiler-chev{order:4}

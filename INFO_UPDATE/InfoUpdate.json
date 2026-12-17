@@ -3,6 +3,13 @@
   "updates": [
     {
       "day": "Kamis, 17 Des 2026",
+      "time": "11.42 WIB",
+      "title": "Daftar Member susunan baris rapi",
+      "tag": "Tampilan",
+      "description": "List member kini susun baris rapi di tengah: nama, badge **Akun Aktif Terhubung Masa Aktif**, lalu Runtime Bot dan Sisa Durasi, desktop maupun mobile."
+    },
+    {
+      "day": "Kamis, 17 Des 2026",
       "time": "11.39 WIB",
       "title": "Daftar Member posisi tengah rapi",
       "tag": "Tampilan",
