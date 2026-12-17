@@ -1,6 +1,20 @@
 {
-  "updatedAt": "2026-12-17T05:16:00+07:00",
+  "updatedAt": "2026-12-17T14:03:00+07:00",
   "updates": [
+    {
+      "day": "Kamis, 17 Des 2026",
+      "time": "14.04 WIB",
+      "title": "Developer tambah Facebook owner",
+      "tag": "Fitur baru",
+      "description": "Halaman Developer kini ada kartu **Owner Facebook** dengan *logo SVG Facebook biru* mengarah ke \\`facebook.com/wily.kun.1\\`, melengkapi WhatsApp dan Telegram, tampilan lama ~~hanya dua kontak~~ sudah ditambah.\n\n1. WhatsApp owner tetap ada\n2. Telegram owner tetap ada\n3. Facebook owner baru ditambah\n\n- Ikon SVG sesuai sosial media\n- Nomor owner tetap tersembunyi\n- Rapi desktop dan mobile\n\n> Kontak owner sekarang tiga sosial media."
+    },
+    {
+      "day": "Kamis, 17 Des 2026",
+      "time": "14.03 WIB",
+      "title": "Auto Online sinkron dua arah web dan WhatsApp",
+      "tag": "Perbaikan",
+      "description": "Sinkron **Auto Online 24 Jam** sekarang benar-benar dua arah dan realtime: mengubah lewat switch di web langsung berlaku ke bot, dan perintah dari WhatsApp ikut mengubah switch web, *tanpa pairing ulang dan tanpa menunggu restart*, menggantikan keadaan sebelumnya yang ~~hanya default nyala tetapi perintah bot tertimpa pengaturan panel~~. Member baru yang selesai pairing atau QR tetap nyala default lewat `botmd.my.id`, sedangkan member lama mempertahankan pilihan terakhirnya masing-masing.\n\n1. Ketik `.online off` di bot WhatsApp, switch Auto Online di web ikut mati\n2. Ketik `.online on` di bot WhatsApp, switch di web ikut nyala\n3. Geser switch di Pengaturan Bot web, bot langsung mengikuti dalam hitungan detik\n4. Member baru selesai pairing langsung online default\n\n- Tersimpan per akun dan per nomor bot, tidak bentrok antar member\n- Perubahan satu member tidak menimpa pengaturan member lain\n- Pilihan terakhir member lama tidak diubah paksa oleh default baru\n\n> Atur Auto Online dari web atau WhatsApp, dua-duanya selalu sama realtime."
+    },
     {
       "day": "Kamis, 17 Des 2026",
       "time": "13.53 WIB",
