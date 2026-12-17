@@ -3,6 +3,13 @@
   "updates": [
     {
       "day": "Kamis, 17 Des 2026",
+      "time": "13.30 WIB",
+      "title": "Tombol pintas admin sesuai konteks",
+      "tag": "Fitur baru",
+      "description": "Di Ringkasan ada tombol mengarah sesuai konteks ke Pengaturan Bot, Daftar Member, Buat Akun Member, Pengunjung Terakhir, dan Akses."
+    },
+    {
+      "day": "Kamis, 17 Des 2026",
       "time": "13.29 WIB",
       "title": "Halaman admin desktop penuh rapi",
       "tag": "Bug",
