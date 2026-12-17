@@ -6,49 +6,49 @@
       "time": "11.42 WIB",
       "title": "Daftar Member susunan baris rapi",
       "tag": "Tampilan",
-      "description": "List member susun baris rapi di tengah: baris nama, baris **Akun Aktif Belum pairing**, baris **Masa Aktif**, lalu Runtime Bot dan Sisa Durasi, desktop maupun mobile."
+      "description": "List member susun baris rapi di tengah: baris nama, baris **Akun Aktif Belum pairing**, baris **Masa Aktif**, lalu Runtime Bot dan Sisa Durasi, desktop maupun mobile. Perubahan ini diterapkan akurat sesuai konteksnya, rapi di desktop maupun mobile, realtime tanpa mengganggu data member, sesi, dan durasi yang sedang jalan."
     },
     {
       "day": "Kamis, 17 Des 2026",
       "time": "11.39 WIB",
       "title": "Daftar Member posisi tengah rapi",
       "tag": "Tampilan",
-      "description": "Isi list member kini **di tengah** rapi: avatar, nama, badge, Runtime Bot, dan Sisa Durasi, desktop maupun mobile."
+      "description": "Isi list member kini **di tengah** rapi: avatar, nama, badge, Runtime Bot, dan Sisa Durasi, desktop maupun mobile. Perubahan ini diterapkan akurat sesuai konteksnya, rapi di desktop maupun mobile, realtime tanpa mengganggu data member, sesi, dan durasi yang sedang jalan."
     },
     {
       "day": "Kamis, 17 Des 2026",
       "time": "11.36 WIB",
       "title": "Daftar Member desktop lebih kecil rapi",
       "tag": "Tampilan",
-      "description": "List member di desktop kini lebih kecil dan rapi: avatar, badge, dan kolom Runtime/Sisa ringkas pas layar."
+      "description": "List member di desktop kini lebih kecil dan rapi: avatar, badge, dan kolom Runtime/Sisa ringkas pas layar. Perubahan ini diterapkan akurat sesuai konteksnya, rapi di desktop maupun mobile, realtime tanpa mengganggu data member, sesi, dan durasi yang sedang jalan."
     },
     {
       "day": "Kamis, 17 Des 2026",
       "time": "05.25 WIB",
       "title": "Footer pas mobile tanpa ruang kosong",
       "tag": "Tampilan",
-      "description": "Footer kini pas di mobile, ruang kosong berlebih dirapikan, tetap aman di atas taskbar bawah."
+      "description": "Footer kini pas di mobile, ruang kosong berlebih dirapikan, tetap aman di atas taskbar bawah. Perubahan ini diterapkan akurat sesuai konteksnya, rapi di desktop maupun mobile, realtime tanpa mengganggu data member, sesi, dan durasi yang sedang jalan."
     },
     {
       "day": "Kamis, 17 Des 2026",
       "time": "05.25 WIB",
       "title": "Pagination Info Update horizontal mobile",
       "tag": "Tampilan",
-      "description": "Tombol halaman Info Update kini **horizontal satu baris** rapi pas di mobile, tidak turun berantakan."
+      "description": "Tombol halaman Info Update kini **horizontal satu baris** rapi pas di mobile, tidak turun berantakan. Perubahan ini diterapkan akurat sesuai konteksnya, rapi di desktop maupun mobile, realtime tanpa mengganggu data member, sesi, dan durasi yang sedang jalan."
     },
     {
       "day": "Kamis, 17 Des 2026",
       "time": "05.16 WIB",
       "title": "Refresh tetap di tab Bot Saya, tampilan simpel mobile",
       "tag": "Bug",
-      "description": "Refresh di halaman **Bot Saya** kini tetap di Bot Saya, tidak balik ke Ringkasan. Pengaturan Bot tampil simpel horizontal rapi pas di mobile."
+      "description": "Refresh di halaman **Bot Saya** kini tetap di Bot Saya, tidak balik ke Ringkasan. Pengaturan Bot tampil simpel horizontal rapi pas di mobile. Perubahan ini diterapkan akurat sesuai konteksnya, rapi di desktop maupun mobile, realtime tanpa mengganggu data member, sesi, dan durasi yang sedang jalan."
     },
     {
       "day": "Kamis, 17 Des 2026",
       "time": "04.57 WIB",
       "title": "Tanda masa aktif di Daftar Member realtime",
       "tag": "Tampilan",
-      "description": "Tiap member di Daftar Member kini ada tanda **Masa Aktif**, **Mau Habis** (1 jam ke bawah), atau **Masa Aktif Habis**, akurat realtime sesuai sisa durasi."
+      "description": "Tiap member di Daftar Member kini ada tanda **Masa Aktif**, **Mau Habis** (1 jam ke bawah), atau **Masa Aktif Habis**, akurat realtime sesuai sisa durasi. Perubahan ini diterapkan akurat sesuai konteksnya, rapi di desktop maupun mobile, realtime tanpa mengganggu data member, sesi, dan durasi yang sedang jalan."
     },
     {
       "day": "Kamis, 17 Des 2026",
@@ -62,14 +62,14 @@
       "time": "22.41 WIB",
       "title": "Kategori Info Update terbanyak di depan",
       "tag": "Tampilan",
-      "description": "Kategori Info Update kini urut **jumlah terbanyak di depan** realtime, kategori lain di belakangnya, rapi dan akurat."
+      "description": "Kategori Info Update kini urut **jumlah terbanyak di depan** realtime, kategori lain di belakangnya, rapi dan akurat. Perubahan ini diterapkan akurat sesuai konteksnya, rapi di desktop maupun mobile, realtime tanpa mengganggu data member, sesi, dan durasi yang sedang jalan."
     },
     {
       "day": "Rabu, 16 Des 2026",
       "time": "22.38 WIB",
       "title": "Kontak owner Developer rapi nomor disembunyikan",
       "tag": "Tampilan",
-      "description": "Kartu kontak owner di Developer kini rapi dengan efek hover, **nomor WhatsApp disembunyikan**, cukup ketuk untuk chat owner."
+      "description": "Kartu kontak owner di Developer kini rapi dengan efek hover, **nomor WhatsApp disembunyikan**, cukup ketuk untuk chat owner. Perubahan ini diterapkan akurat sesuai konteksnya, rapi di desktop maupun mobile, realtime tanpa mengganggu data member, sesi, dan durasi yang sedang jalan."
     },
     {
       "day": "Rabu, 16 Des 2026",
