@@ -3,6 +3,13 @@
   "updates": [
     {
       "day": "Kamis, 17 Des 2026",
+      "time": "11.36 WIB",
+      "title": "Daftar Member desktop lebih kecil rapi",
+      "tag": "Tampilan",
+      "description": "List member di desktop kini lebih kecil dan rapi: avatar, badge, dan kolom Runtime/Sisa ringkas pas layar."
+    },
+    {
+      "day": "Kamis, 17 Des 2026",
       "time": "05.25 WIB",
       "title": "Footer pas mobile tanpa ruang kosong",
       "tag": "Tampilan",

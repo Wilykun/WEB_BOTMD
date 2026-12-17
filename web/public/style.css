@@ -1228,3 +1228,11 @@ table.members .m-sub{white-space:normal}
   body{padding-bottom:calc(72px + env(safe-area-inset-bottom))!important}
   .footer{margin-top:0!important;padding-bottom:8px!important}
 }
+@media (min-width:761px){
+  .gh-row{padding:6px 0}
+  .gh-spoiler{padding:8px 10px;gap:8px}
+  .gh-avatar{width:32px;height:32px;flex-basis:32px;font-size:13px}
+  .gh-col{min-width:96px;padding:4px 8px}
+  .gh-col b{font-size:12px}
+  .gh-spoiler-name .badge{font-size:11px;padding:3px 8px}
+}
