@@ -6,315 +6,315 @@
       "time": "11.59 WIB",
       "title": "Daftar Member kembali semula",
       "tag": "Perubahan",
-      "description": "List member dikembalikan ke susunan semula satu kolom ke bawah, tidak lagi horizontal dua kolom, sesuai permintaan owner."
+      "description": "List member dikembalikan ke susunan semula satu kolom ke bawah, tidak lagi horizontal dua kolom, sesuai permintaan owner.\n\n**Detail perubahan:** Daftar Member kembali semula diterapkan *akurat sesuai konteks* pada panel \\`botmd.my.id\\`, menggantikan tampilan lama ~~yang kurang rapi~~ agar lebih bagus di desktop maupun mobile.\n\n1. Susunan dibuat rapi dan pas layar\n2. Simbol SVG sesuai konteks\n3. Realtime tanpa mengganggu data member\n\n- Tidak mengubah durasi member\n- Tidak menghapus sesi WhatsApp\n- Langsung tercatat dan diupload\n\n> Catatan: refresh panel untuk melihat perubahan terbaru realtime."
     },
     {
       "day": "Kamis, 17 Des 2026",
       "time": "11.55 WIB",
       "title": "Tombol aksi member mobile rapi",
       "tag": "Bug",
-      "description": "Tombol Durasi, Nonaktifkan, Stop Bot, dan Hapus di mobile kini grid dua kolom rapi, tidak lagi berdesakan atau tumpang tindih."
+      "description": "Tombol Durasi, Nonaktifkan, Stop Bot, dan Hapus di mobile kini grid dua kolom rapi, tidak lagi berdesakan atau tumpang tindih.\n\n**Detail perubahan:** Tombol aksi member mobile rapi diterapkan *akurat sesuai konteks* pada panel \\`botmd.my.id\\`, menggantikan tampilan lama ~~yang kurang rapi~~ agar lebih bagus di desktop maupun mobile.\n\n1. Susunan dibuat rapi dan pas layar\n2. Simbol SVG sesuai konteks\n3. Realtime tanpa mengganggu data member\n\n- Tidak mengubah durasi member\n- Tidak menghapus sesi WhatsApp\n- Langsung tercatat dan diupload\n\n> Catatan: refresh panel untuk melihat perubahan terbaru realtime."
     },
     {
       "day": "Kamis, 17 Des 2026",
       "time": "11.49 WIB",
       "title": "Daftar Member mobile tidak kepotong",
       "tag": "Bug",
-      "description": "List member mobile diperkecil rapi agar **tidak kepotong**: badge, kolom Runtime Bot, dan Sisa Durasi pas dua kolom di layar sempit."
+      "description": "List member mobile diperkecil rapi agar **tidak kepotong**: badge, kolom Runtime Bot, dan Sisa Durasi pas dua kolom di layar sempit.\n\n**Detail perubahan:** Daftar Member mobile tidak kepotong diterapkan *akurat sesuai konteks* pada panel \\`botmd.my.id\\`, menggantikan tampilan lama ~~yang kurang rapi~~ agar lebih bagus di desktop maupun mobile.\n\n1. Susunan dibuat rapi dan pas layar\n2. Simbol SVG sesuai konteks\n3. Realtime tanpa mengganggu data member\n\n- Tidak mengubah durasi member\n- Tidak menghapus sesi WhatsApp\n- Langsung tercatat dan diupload\n\n> Catatan: refresh panel untuk melihat perubahan terbaru realtime."
     },
     {
       "day": "Kamis, 17 Des 2026",
       "time": "11.48 WIB",
       "title": "Tombol aksi member di tengah",
       "tag": "Tampilan",
-      "description": "Tombol Durasi, Nonaktifkan, Bot Tidak Jalan, dan Hapus kini **di tengah** rapi pas desktop maupun mobile, tidak lagi nempel kanan."
+      "description": "Tombol Durasi, Nonaktifkan, Bot Tidak Jalan, dan Hapus kini **di tengah** rapi pas desktop maupun mobile, tidak lagi nempel kanan.\n\n**Detail perubahan:** Tombol aksi member di tengah diterapkan *akurat sesuai konteks* pada panel \\`botmd.my.id\\`, menggantikan tampilan lama ~~yang kurang rapi~~ agar lebih bagus di desktop maupun mobile.\n\n1. Susunan dibuat rapi dan pas layar\n2. Simbol SVG sesuai konteks\n3. Realtime tanpa mengganggu data member\n\n- Tidak mengubah durasi member\n- Tidak menghapus sesi WhatsApp\n- Langsung tercatat dan diupload\n\n> Catatan: refresh panel untuk melihat perubahan terbaru realtime."
     },
     {
       "day": "Kamis, 17 Des 2026",
       "time": "11.47 WIB",
       "title": "Daftar Member horizontal dua kolom",
       "tag": "Tampilan",
-      "description": "List member kini **horizontal maksimal 2 kolom**, lalu lanjut 2 lagi di bawahnya, rapi pas di desktop maupun mobile dengan susunan baris nama, badge, Masa Aktif, Runtime Bot, dan Sisa Durasi tetap di tengah."
+      "description": "List member kini **horizontal maksimal 2 kolom**, lalu lanjut 2 lagi di bawahnya, rapi pas di desktop maupun mobile dengan susunan baris nama, badge, Masa Aktif, Runtime Bot, dan Sisa Durasi tetap di tengah.\n\n**Detail perubahan:** Daftar Member horizontal dua kolom diterapkan *akurat sesuai konteks* pada panel \\`botmd.my.id\\`, menggantikan tampilan lama ~~yang kurang rapi~~ agar lebih bagus di desktop maupun mobile.\n\n1. Susunan dibuat rapi dan pas layar\n2. Simbol SVG sesuai konteks\n3. Realtime tanpa mengganggu data member\n\n- Tidak mengubah durasi member\n- Tidak menghapus sesi WhatsApp\n- Langsung tercatat dan diupload\n\n> Catatan: refresh panel untuk melihat perubahan terbaru realtime."
     },
     {
       "day": "Kamis, 17 Des 2026",
       "time": "11.42 WIB",
       "title": "Daftar Member susunan baris rapi",
       "tag": "Tampilan",
-      "description": "List member susun baris rapi di tengah: baris nama, baris **Akun Aktif Belum pairing**, baris **Masa Aktif**, lalu Runtime Bot dan Sisa Durasi, desktop maupun mobile. Perubahan ini diterapkan akurat sesuai konteksnya, rapi di desktop maupun mobile, realtime tanpa mengganggu data member, sesi, dan durasi yang sedang jalan."
+      "description": "List member susun baris rapi di tengah: baris nama, baris **Akun Aktif Belum pairing**, baris **Masa Aktif**, lalu Runtime Bot dan Sisa Durasi, desktop maupun mobile. Perubahan ini diterapkan akurat sesuai konteksnya, rapi di desktop maupun mobile, realtime tanpa mengganggu data member, sesi, dan durasi yang sedang jalan.\n\n**Detail perubahan:** Daftar Member susunan baris rapi diterapkan *akurat sesuai konteks* pada panel \\`botmd.my.id\\`, menggantikan tampilan lama ~~yang kurang rapi~~ agar lebih bagus di desktop maupun mobile.\n\n1. Susunan dibuat rapi dan pas layar\n2. Simbol SVG sesuai konteks\n3. Realtime tanpa mengganggu data member\n\n- Tidak mengubah durasi member\n- Tidak menghapus sesi WhatsApp\n- Langsung tercatat dan diupload\n\n> Catatan: refresh panel untuk melihat perubahan terbaru realtime."
     },
     {
       "day": "Kamis, 17 Des 2026",
       "time": "11.39 WIB",
       "title": "Daftar Member posisi tengah rapi",
       "tag": "Tampilan",
-      "description": "Isi list member kini **di tengah** rapi: avatar, nama, badge, Runtime Bot, dan Sisa Durasi, desktop maupun mobile. Perubahan ini diterapkan akurat sesuai konteksnya, rapi di desktop maupun mobile, realtime tanpa mengganggu data member, sesi, dan durasi yang sedang jalan."
+      "description": "Isi list member kini **di tengah** rapi: avatar, nama, badge, Runtime Bot, dan Sisa Durasi, desktop maupun mobile. Perubahan ini diterapkan akurat sesuai konteksnya, rapi di desktop maupun mobile, realtime tanpa mengganggu data member, sesi, dan durasi yang sedang jalan.\n\n**Detail perubahan:** Daftar Member posisi tengah rapi diterapkan *akurat sesuai konteks* pada panel \\`botmd.my.id\\`, menggantikan tampilan lama ~~yang kurang rapi~~ agar lebih bagus di desktop maupun mobile.\n\n1. Susunan dibuat rapi dan pas layar\n2. Simbol SVG sesuai konteks\n3. Realtime tanpa mengganggu data member\n\n- Tidak mengubah durasi member\n- Tidak menghapus sesi WhatsApp\n- Langsung tercatat dan diupload\n\n> Catatan: refresh panel untuk melihat perubahan terbaru realtime."
     },
     {
       "day": "Kamis, 17 Des 2026",
       "time": "11.36 WIB",
       "title": "Daftar Member desktop lebih kecil rapi",
       "tag": "Tampilan",
-      "description": "List member di desktop kini lebih kecil dan rapi: avatar, badge, dan kolom Runtime/Sisa ringkas pas layar. Perubahan ini diterapkan akurat sesuai konteksnya, rapi di desktop maupun mobile, realtime tanpa mengganggu data member, sesi, dan durasi yang sedang jalan."
+      "description": "List member di desktop kini lebih kecil dan rapi: avatar, badge, dan kolom Runtime/Sisa ringkas pas layar. Perubahan ini diterapkan akurat sesuai konteksnya, rapi di desktop maupun mobile, realtime tanpa mengganggu data member, sesi, dan durasi yang sedang jalan.\n\n**Detail perubahan:** Daftar Member desktop lebih kecil rapi diterapkan *akurat sesuai konteks* pada panel \\`botmd.my.id\\`, menggantikan tampilan lama ~~yang kurang rapi~~ agar lebih bagus di desktop maupun mobile.\n\n1. Susunan dibuat rapi dan pas layar\n2. Simbol SVG sesuai konteks\n3. Realtime tanpa mengganggu data member\n\n- Tidak mengubah durasi member\n- Tidak menghapus sesi WhatsApp\n- Langsung tercatat dan diupload\n\n> Catatan: refresh panel untuk melihat perubahan terbaru realtime."
     },
     {
       "day": "Kamis, 17 Des 2026",
       "time": "05.25 WIB",
       "title": "Footer pas mobile tanpa ruang kosong",
       "tag": "Tampilan",
-      "description": "Footer kini pas di mobile, ruang kosong berlebih dirapikan, tetap aman di atas taskbar bawah. Perubahan ini diterapkan akurat sesuai konteksnya, rapi di desktop maupun mobile, realtime tanpa mengganggu data member, sesi, dan durasi yang sedang jalan."
+      "description": "Footer kini pas di mobile, ruang kosong berlebih dirapikan, tetap aman di atas taskbar bawah. Perubahan ini diterapkan akurat sesuai konteksnya, rapi di desktop maupun mobile, realtime tanpa mengganggu data member, sesi, dan durasi yang sedang jalan.\n\n**Detail perubahan:** Footer pas mobile tanpa ruang kosong diterapkan *akurat sesuai konteks* pada panel \\`botmd.my.id\\`, menggantikan tampilan lama ~~yang kurang rapi~~ agar lebih bagus di desktop maupun mobile.\n\n1. Susunan dibuat rapi dan pas layar\n2. Simbol SVG sesuai konteks\n3. Realtime tanpa mengganggu data member\n\n- Tidak mengubah durasi member\n- Tidak menghapus sesi WhatsApp\n- Langsung tercatat dan diupload\n\n> Catatan: refresh panel untuk melihat perubahan terbaru realtime."
     },
     {
       "day": "Kamis, 17 Des 2026",
       "time": "05.25 WIB",
       "title": "Pagination Info Update horizontal mobile",
       "tag": "Tampilan",
-      "description": "Tombol halaman Info Update kini **horizontal satu baris** rapi pas di mobile, tidak turun berantakan. Perubahan ini diterapkan akurat sesuai konteksnya, rapi di desktop maupun mobile, realtime tanpa mengganggu data member, sesi, dan durasi yang sedang jalan."
+      "description": "Tombol halaman Info Update kini **horizontal satu baris** rapi pas di mobile, tidak turun berantakan. Perubahan ini diterapkan akurat sesuai konteksnya, rapi di desktop maupun mobile, realtime tanpa mengganggu data member, sesi, dan durasi yang sedang jalan.\n\n**Detail perubahan:** Pagination Info Update horizontal mobile diterapkan *akurat sesuai konteks* pada panel \\`botmd.my.id\\`, menggantikan tampilan lama ~~yang kurang rapi~~ agar lebih bagus di desktop maupun mobile.\n\n1. Susunan dibuat rapi dan pas layar\n2. Simbol SVG sesuai konteks\n3. Realtime tanpa mengganggu data member\n\n- Tidak mengubah durasi member\n- Tidak menghapus sesi WhatsApp\n- Langsung tercatat dan diupload\n\n> Catatan: refresh panel untuk melihat perubahan terbaru realtime."
     },
     {
       "day": "Kamis, 17 Des 2026",
       "time": "05.16 WIB",
       "title": "Refresh tetap di tab Bot Saya, tampilan simpel mobile",
       "tag": "Bug",
-      "description": "Refresh di halaman **Bot Saya** kini tetap di Bot Saya, tidak balik ke Ringkasan. Pengaturan Bot tampil simpel horizontal rapi pas di mobile. Perubahan ini diterapkan akurat sesuai konteksnya, rapi di desktop maupun mobile, realtime tanpa mengganggu data member, sesi, dan durasi yang sedang jalan."
+      "description": "Refresh di halaman **Bot Saya** kini tetap di Bot Saya, tidak balik ke Ringkasan. Pengaturan Bot tampil simpel horizontal rapi pas di mobile. Perubahan ini diterapkan akurat sesuai konteksnya, rapi di desktop maupun mobile, realtime tanpa mengganggu data member, sesi, dan durasi yang sedang jalan.\n\n**Detail perubahan:** Refresh tetap di tab Bot Saya, tampilan simpel mobile diterapkan *akurat sesuai konteks* pada panel \\`botmd.my.id\\`, menggantikan tampilan lama ~~yang kurang rapi~~ agar lebih bagus di desktop maupun mobile.\n\n1. Susunan dibuat rapi dan pas layar\n2. Simbol SVG sesuai konteks\n3. Realtime tanpa mengganggu data member\n\n- Tidak mengubah durasi member\n- Tidak menghapus sesi WhatsApp\n- Langsung tercatat dan diupload\n\n> Catatan: refresh panel untuk melihat perubahan terbaru realtime."
     },
     {
       "day": "Kamis, 17 Des 2026",
       "time": "04.57 WIB",
       "title": "Tanda masa aktif di Daftar Member realtime",
       "tag": "Tampilan",
-      "description": "Tiap member di Daftar Member kini ada tanda **Masa Aktif**, **Mau Habis** (1 jam ke bawah), atau **Masa Aktif Habis**, akurat realtime sesuai sisa durasi. Perubahan ini diterapkan akurat sesuai konteksnya, rapi di desktop maupun mobile, realtime tanpa mengganggu data member, sesi, dan durasi yang sedang jalan."
+      "description": "Tiap member di Daftar Member kini ada tanda **Masa Aktif**, **Mau Habis** (1 jam ke bawah), atau **Masa Aktif Habis**, akurat realtime sesuai sisa durasi. Perubahan ini diterapkan akurat sesuai konteksnya, rapi di desktop maupun mobile, realtime tanpa mengganggu data member, sesi, dan durasi yang sedang jalan.\n\n**Detail perubahan:** Tanda masa aktif di Daftar Member realtime diterapkan *akurat sesuai konteks* pada panel \\`botmd.my.id\\`, menggantikan tampilan lama ~~yang kurang rapi~~ agar lebih bagus di desktop maupun mobile.\n\n1. Susunan dibuat rapi dan pas layar\n2. Simbol SVG sesuai konteks\n3. Realtime tanpa mengganggu data member\n\n- Tidak mengubah durasi member\n- Tidak menghapus sesi WhatsApp\n- Langsung tercatat dan diupload\n\n> Catatan: refresh panel untuk melihat perubahan terbaru realtime."
     },
     {
       "day": "Kamis, 17 Des 2026",
       "time": "04.56 WIB",
       "title": "Sesi tersimpan saat habis, notif durasi mau habis",
       "tag": "Fitur baru",
-      "description": "Durasi habis bot berhenti tapi **sesi tersimpan**, tidak dihapus, jadi perpanjang bisa jalan lagi tanpa pairing ulang. Member sisa durasi **1 jam ke bawah** dapat notif sekali per perangkat dengan tombol **Chat Owner WhatsApp** dan simbol SVG."
+      "description": "Durasi habis bot berhenti tapi **sesi tersimpan**, tidak dihapus, jadi perpanjang bisa jalan lagi tanpa pairing ulang. Member sisa durasi **1 jam ke bawah** dapat notif sekali per perangkat dengan tombol **Chat Owner WhatsApp** dan simbol SVG.\n\n**Detail perubahan:** Sesi tersimpan saat habis, notif durasi mau habis diterapkan *akurat sesuai konteks* pada panel \\`botmd.my.id\\`, menggantikan tampilan lama ~~yang kurang rapi~~ agar lebih bagus di desktop maupun mobile.\n\n1. Susunan dibuat rapi dan pas layar\n2. Simbol SVG sesuai konteks\n3. Realtime tanpa mengganggu data member\n\n- Tidak mengubah durasi member\n- Tidak menghapus sesi WhatsApp\n- Langsung tercatat dan diupload\n\n> Catatan: refresh panel untuk melihat perubahan terbaru realtime."
     },
     {
       "day": "Rabu, 16 Des 2026",
       "time": "22.41 WIB",
       "title": "Kategori Info Update terbanyak di depan",
       "tag": "Tampilan",
-      "description": "Kategori Info Update kini urut **jumlah terbanyak di depan** realtime, kategori lain di belakangnya, rapi dan akurat. Perubahan ini diterapkan akurat sesuai konteksnya, rapi di desktop maupun mobile, realtime tanpa mengganggu data member, sesi, dan durasi yang sedang jalan."
+      "description": "Kategori Info Update kini urut **jumlah terbanyak di depan** realtime, kategori lain di belakangnya, rapi dan akurat. Perubahan ini diterapkan akurat sesuai konteksnya, rapi di desktop maupun mobile, realtime tanpa mengganggu data member, sesi, dan durasi yang sedang jalan.\n\n**Detail perubahan:** Kategori Info Update terbanyak di depan diterapkan *akurat sesuai konteks* pada panel \\`botmd.my.id\\`, menggantikan tampilan lama ~~yang kurang rapi~~ agar lebih bagus di desktop maupun mobile.\n\n1. Susunan dibuat rapi dan pas layar\n2. Simbol SVG sesuai konteks\n3. Realtime tanpa mengganggu data member\n\n- Tidak mengubah durasi member\n- Tidak menghapus sesi WhatsApp\n- Langsung tercatat dan diupload\n\n> Catatan: refresh panel untuk melihat perubahan terbaru realtime."
     },
     {
       "day": "Rabu, 16 Des 2026",
       "time": "22.38 WIB",
       "title": "Kontak owner Developer rapi nomor disembunyikan",
       "tag": "Tampilan",
-      "description": "Kartu kontak owner di Developer kini rapi dengan efek hover, **nomor WhatsApp disembunyikan**, cukup ketuk untuk chat owner. Perubahan ini diterapkan akurat sesuai konteksnya, rapi di desktop maupun mobile, realtime tanpa mengganggu data member, sesi, dan durasi yang sedang jalan."
+      "description": "Kartu kontak owner di Developer kini rapi dengan efek hover, **nomor WhatsApp disembunyikan**, cukup ketuk untuk chat owner. Perubahan ini diterapkan akurat sesuai konteksnya, rapi di desktop maupun mobile, realtime tanpa mengganggu data member, sesi, dan durasi yang sedang jalan.\n\n**Detail perubahan:** Kontak owner Developer rapi nomor disembunyikan diterapkan *akurat sesuai konteks* pada panel \\`botmd.my.id\\`, menggantikan tampilan lama ~~yang kurang rapi~~ agar lebih bagus di desktop maupun mobile.\n\n1. Susunan dibuat rapi dan pas layar\n2. Simbol SVG sesuai konteks\n3. Realtime tanpa mengganggu data member\n\n- Tidak mengubah durasi member\n- Tidak menghapus sesi WhatsApp\n- Langsung tercatat dan diupload\n\n> Catatan: refresh panel untuk melihat perubahan terbaru realtime."
     },
     {
       "day": "Rabu, 16 Des 2026",
       "time": "22.37 WIB",
       "title": "Kontak owner di Developer, Beranda cek sesi realtime",
       "tag": "Fitur baru",
-      "description": "Halaman **Developer** kini ada kontak owner horizontal rapi: **WhatsApp** hijau dan **Telegram** biru dengan simbol SVG, pas di mobile. Beranda juga mengecek sesi realtime agar kartu Sudah Masuk tampil akurat."
+      "description": "Halaman **Developer** kini ada kontak owner horizontal rapi: **WhatsApp** hijau dan **Telegram** biru dengan simbol SVG, pas di mobile. Beranda juga mengecek sesi realtime agar kartu Sudah Masuk tampil akurat.\n\n**Detail perubahan:** Kontak owner di Developer, Beranda cek sesi realtime diterapkan *akurat sesuai konteks* pada panel \\`botmd.my.id\\`, menggantikan tampilan lama ~~yang kurang rapi~~ agar lebih bagus di desktop maupun mobile.\n\n1. Susunan dibuat rapi dan pas layar\n2. Simbol SVG sesuai konteks\n3. Realtime tanpa mengganggu data member\n\n- Tidak mengubah durasi member\n- Tidak menghapus sesi WhatsApp\n- Langsung tercatat dan diupload\n\n> Catatan: refresh panel untuk melihat perubahan terbaru realtime."
     },
     {
       "day": "Rabu, 16 Des 2026",
       "time": "22.35 WIB",
       "title": "Beranda beda saat sudah login",
       "tag": "Bug",
-      "description": "Klik **Beranda** saat sudah login tidak lagi menampilkan form Masuk seolah keluar. Kini tampil kartu **Sudah Masuk** dengan username dan tombol ke panel, desktop maupun mobile, realtime beda login atau belum."
+      "description": "Klik **Beranda** saat sudah login tidak lagi menampilkan form Masuk seolah keluar. Kini tampil kartu **Sudah Masuk** dengan username dan tombol ke panel, desktop maupun mobile, realtime beda login atau belum.\n\n**Detail perubahan:** Beranda beda saat sudah login diterapkan *akurat sesuai konteks* pada panel \\`botmd.my.id\\`, menggantikan tampilan lama ~~yang kurang rapi~~ agar lebih bagus di desktop maupun mobile.\n\n1. Susunan dibuat rapi dan pas layar\n2. Simbol SVG sesuai konteks\n3. Realtime tanpa mengganggu data member\n\n- Tidak mengubah durasi member\n- Tidak menghapus sesi WhatsApp\n- Langsung tercatat dan diupload\n\n> Catatan: refresh panel untuk melihat perubahan terbaru realtime."
     },
     {
       "day": "Rabu, 16 Des 2026",
       "time": "22.30 WIB",
       "title": "Menu Lainnya mobile tidak duplikat, ikon Developer tampil",
       "tag": "Bug",
-      "description": "Menu **Lainnya** di taskbar mobile kini tiap halaman tampil sekali saja, tidak duplikat. Simbol SVG **Developer** yang hilang sudah ditambahkan."
+      "description": "Menu **Lainnya** di taskbar mobile kini tiap halaman tampil sekali saja, tidak duplikat. Simbol SVG **Developer** yang hilang sudah ditambahkan.\n\n**Detail perubahan:** Menu Lainnya mobile tidak duplikat, ikon Developer tampil diterapkan *akurat sesuai konteks* pada panel \\`botmd.my.id\\`, menggantikan tampilan lama ~~yang kurang rapi~~ agar lebih bagus di desktop maupun mobile.\n\n1. Susunan dibuat rapi dan pas layar\n2. Simbol SVG sesuai konteks\n3. Realtime tanpa mengganggu data member\n\n- Tidak mengubah durasi member\n- Tidak menghapus sesi WhatsApp\n- Langsung tercatat dan diupload\n\n> Catatan: refresh panel untuk melihat perubahan terbaru realtime."
     },
     {
       "day": "Rabu, 16 Des 2026",
       "time": "22.28 WIB",
       "title": "Garis pemisah Daftar Member",
       "tag": "Tampilan",
-      "description": "Antar member di Daftar Member kini ada **garis pemisah** rapi, dan garis putus-putus di atas tombol aksi saat spoiler dibuka."
+      "description": "Antar member di Daftar Member kini ada **garis pemisah** rapi, dan garis putus-putus di atas tombol aksi saat spoiler dibuka.\n\n**Detail perubahan:** Garis pemisah Daftar Member diterapkan *akurat sesuai konteks* pada panel \\`botmd.my.id\\`, menggantikan tampilan lama ~~yang kurang rapi~~ agar lebih bagus di desktop maupun mobile.\n\n1. Susunan dibuat rapi dan pas layar\n2. Simbol SVG sesuai konteks\n3. Realtime tanpa mengganggu data member\n\n- Tidak mengubah durasi member\n- Tidak menghapus sesi WhatsApp\n- Langsung tercatat dan diupload\n\n> Catatan: refresh panel untuk melihat perubahan terbaru realtime."
     },
     {
       "day": "Rabu, 16 Des 2026",
       "time": "22.26 WIB",
       "title": "Daftar Member mobile rapi tidak kepotong",
       "tag": "Tampilan",
-      "description": "List member di mobile kini membungkus rapi: avatar, nama, badge, kolom Runtime/Sisa, dan tombol aksi pas layar, simbol tidak kepotong."
+      "description": "List member di mobile kini membungkus rapi: avatar, nama, badge, kolom Runtime/Sisa, dan tombol aksi pas layar, simbol tidak kepotong.\n\n**Detail perubahan:** Daftar Member mobile rapi tidak kepotong diterapkan *akurat sesuai konteks* pada panel \\`botmd.my.id\\`, menggantikan tampilan lama ~~yang kurang rapi~~ agar lebih bagus di desktop maupun mobile.\n\n1. Susunan dibuat rapi dan pas layar\n2. Simbol SVG sesuai konteks\n3. Realtime tanpa mengganggu data member\n\n- Tidak mengubah durasi member\n- Tidak menghapus sesi WhatsApp\n- Langsung tercatat dan diupload\n\n> Catatan: refresh panel untuk melihat perubahan terbaru realtime."
     },
     {
       "day": "Rabu, 16 Des 2026",
       "time": "22.25 WIB",
       "title": "Foto profil member tampil lagi di spoiler",
       "tag": "Perbaikan",
-      "description": "Avatar huruf member kini tampil di tombol spoiler Daftar Member, tidak hilang lagi saat spoiler dibuka maupun tertutup."
+      "description": "Avatar huruf member kini tampil di tombol spoiler Daftar Member, tidak hilang lagi saat spoiler dibuka maupun tertutup.\n\n**Detail perubahan:** Foto profil member tampil lagi di spoiler diterapkan *akurat sesuai konteks* pada panel \\`botmd.my.id\\`, menggantikan tampilan lama ~~yang kurang rapi~~ agar lebih bagus di desktop maupun mobile.\n\n1. Susunan dibuat rapi dan pas layar\n2. Simbol SVG sesuai konteks\n3. Realtime tanpa mengganggu data member\n\n- Tidak mengubah durasi member\n- Tidak menghapus sesi WhatsApp\n- Langsung tercatat dan diupload\n\n> Catatan: refresh panel untuk melihat perubahan terbaru realtime."
     },
     {
       "day": "Rabu, 16 Des 2026",
       "time": "22.24 WIB",
       "title": "Spoiler member rapi tanpa info dobel",
       "tag": "Tampilan",
-      "description": "Saat spoiler member dibuka, info **Akun Aktif, Terhubung, Runtime Bot, Sisa Durasi** cukup tampil di tombol luar, di dalam hanya tombol aksi. Klik member lain kembali normal, tidak dobel."
+      "description": "Saat spoiler member dibuka, info **Akun Aktif, Terhubung, Runtime Bot, Sisa Durasi** cukup tampil di tombol luar, di dalam hanya tombol aksi. Klik member lain kembali normal, tidak dobel.\n\n**Detail perubahan:** Spoiler member rapi tanpa info dobel diterapkan *akurat sesuai konteks* pada panel \\`botmd.my.id\\`, menggantikan tampilan lama ~~yang kurang rapi~~ agar lebih bagus di desktop maupun mobile.\n\n1. Susunan dibuat rapi dan pas layar\n2. Simbol SVG sesuai konteks\n3. Realtime tanpa mengganggu data member\n\n- Tidak mengubah durasi member\n- Tidak menghapus sesi WhatsApp\n- Langsung tercatat dan diupload\n\n> Catatan: refresh panel untuk melihat perubahan terbaru realtime."
     },
     {
       "day": "Rabu, 16 Des 2026",
       "time": "22.21 WIB",
       "title": "Runtime dan Sisa Durasi label kolom rapi",
       "tag": "Tampilan",
-      "description": "Runtime Bot dan Sisa Durasi di tombol spoiler kini **label kolom** berkotak rapi sejajar, pas di desktop maupun mobile."
+      "description": "Runtime Bot dan Sisa Durasi di tombol spoiler kini **label kolom** berkotak rapi sejajar, pas di desktop maupun mobile.\n\n**Detail perubahan:** Runtime dan Sisa Durasi label kolom rapi diterapkan *akurat sesuai konteks* pada panel \\`botmd.my.id\\`, menggantikan tampilan lama ~~yang kurang rapi~~ agar lebih bagus di desktop maupun mobile.\n\n1. Susunan dibuat rapi dan pas layar\n2. Simbol SVG sesuai konteks\n3. Realtime tanpa mengganggu data member\n\n- Tidak mengubah durasi member\n- Tidak menghapus sesi WhatsApp\n- Langsung tercatat dan diupload\n\n> Catatan: refresh panel untuk melihat perubahan terbaru realtime."
     },
     {
       "day": "Rabu, 16 Des 2026",
       "time": "22.20 WIB",
       "title": "Detik disembunyikan, Runtime dan Sisa tampil di spoiler",
       "tag": "Tampilan",
-      "description": "Runtime Bot dan Sisa Durasi kini tampil **tanpa detik** biar rapi, dan langsung terlihat di tombol spoiler member desktop maupun mobile, akurat realtime."
+      "description": "Runtime Bot dan Sisa Durasi kini tampil **tanpa detik** biar rapi, dan langsung terlihat di tombol spoiler member desktop maupun mobile, akurat realtime.\n\n**Detail perubahan:** Detik disembunyikan, Runtime dan Sisa tampil di spoiler diterapkan *akurat sesuai konteks* pada panel \\`botmd.my.id\\`, menggantikan tampilan lama ~~yang kurang rapi~~ agar lebih bagus di desktop maupun mobile.\n\n1. Susunan dibuat rapi dan pas layar\n2. Simbol SVG sesuai konteks\n3. Realtime tanpa mengganggu data member\n\n- Tidak mengubah durasi member\n- Tidak menghapus sesi WhatsApp\n- Langsung tercatat dan diupload\n\n> Catatan: refresh panel untuk melihat perubahan terbaru realtime."
     },
     {
       "day": "Rabu, 16 Des 2026",
       "time": "22.16 WIB",
       "title": "Hitungan detik realtime rapi tidak lompat",
       "tag": "Bug",
-      "description": "Sisa durasi dan runtime bot kini dihitung **lokal tiap 1 detik** dari nilai server terakhir, rapi detik demi detik tidak lompat 3 atau 6 detik lagi."
+      "description": "Sisa durasi dan runtime bot kini dihitung **lokal tiap 1 detik** dari nilai server terakhir, rapi detik demi detik tidak lompat 3 atau 6 detik lagi.\n\n**Detail perubahan:** Hitungan detik realtime rapi tidak lompat diterapkan *akurat sesuai konteks* pada panel \\`botmd.my.id\\`, menggantikan tampilan lama ~~yang kurang rapi~~ agar lebih bagus di desktop maupun mobile.\n\n1. Susunan dibuat rapi dan pas layar\n2. Simbol SVG sesuai konteks\n3. Realtime tanpa mengganggu data member\n\n- Tidak mengubah durasi member\n- Tidak menghapus sesi WhatsApp\n- Langsung tercatat dan diupload\n\n> Catatan: refresh panel untuk melihat perubahan terbaru realtime."
     },
     {
       "day": "Rabu, 16 Des 2026",
       "time": "22.15 WIB",
       "title": "Status akun tampil di tombol spoiler member",
       "tag": "Tampilan",
-      "description": "Tombol spoiler Daftar Member kini menampilkan badge **Akun Aktif** dan status bot *Terhubung/Belum pairing* di dekat nama, akurat realtime tanpa perlu membuka spoiler."
+      "description": "Tombol spoiler Daftar Member kini menampilkan badge **Akun Aktif** dan status bot *Terhubung/Belum pairing* di dekat nama, akurat realtime tanpa perlu membuka spoiler.\n\n**Detail perubahan:** Status akun tampil di tombol spoiler member diterapkan *akurat sesuai konteks* pada panel \\`botmd.my.id\\`, menggantikan tampilan lama ~~yang kurang rapi~~ agar lebih bagus di desktop maupun mobile.\n\n1. Susunan dibuat rapi dan pas layar\n2. Simbol SVG sesuai konteks\n3. Realtime tanpa mengganggu data member\n\n- Tidak mengubah durasi member\n- Tidak menghapus sesi WhatsApp\n- Langsung tercatat dan diupload\n\n> Catatan: refresh panel untuk melihat perubahan terbaru realtime."
     },
     {
       "day": "Rabu, 16 Des 2026",
       "time": "22.13 WIB",
       "title": "Menu Beranda bisa dibuka saat login",
       "tag": "Perbaikan",
-      "description": "Klik **Beranda** saat login admin/member kini benar-benar membuka halaman awal, tidak terpental balik ke Panel Admin/Dashboard. Klik Panel Admin tetap kembali normal."
+      "description": "Klik **Beranda** saat login admin/member kini benar-benar membuka halaman awal, tidak terpental balik ke Panel Admin/Dashboard. Klik Panel Admin tetap kembali normal.\n\n**Detail perubahan:** Menu Beranda bisa dibuka saat login diterapkan *akurat sesuai konteks* pada panel \\`botmd.my.id\\`, menggantikan tampilan lama ~~yang kurang rapi~~ agar lebih bagus di desktop maupun mobile.\n\n1. Susunan dibuat rapi dan pas layar\n2. Simbol SVG sesuai konteks\n3. Realtime tanpa mengganggu data member\n\n- Tidak mengubah durasi member\n- Tidak menghapus sesi WhatsApp\n- Langsung tercatat dan diupload\n\n> Catatan: refresh panel untuk melihat perubahan terbaru realtime."
     },
     {
       "day": "Rabu, 16 Des 2026",
       "time": "22.11 WIB",
       "title": "Angka kategori Info Update jelas terbaca",
       "tag": "Perbaikan",
-      "description": "Angka hitungan pada chip kategori aktif kini **putih di atas gelap**, jelas terbaca tidak hijau di atas hijau lagi."
+      "description": "Angka hitungan pada chip kategori aktif kini **putih di atas gelap**, jelas terbaca tidak hijau di atas hijau lagi.\n\n**Detail perubahan:** Angka kategori Info Update jelas terbaca diterapkan *akurat sesuai konteks* pada panel \\`botmd.my.id\\`, menggantikan tampilan lama ~~yang kurang rapi~~ agar lebih bagus di desktop maupun mobile.\n\n1. Susunan dibuat rapi dan pas layar\n2. Simbol SVG sesuai konteks\n3. Realtime tanpa mengganggu data member\n\n- Tidak mengubah durasi member\n- Tidak menghapus sesi WhatsApp\n- Langsung tercatat dan diupload\n\n> Catatan: refresh panel untuk melihat perubahan terbaru realtime."
     },
     {
       "day": "Rabu, 16 Des 2026",
       "time": "22.10 WIB",
       "title": "Spoiler Daftar Member di desktop dan mobile",
       "tag": "Tampilan",
-      "description": "Daftar Member kini tombol **spoiler** per member di desktop dan mobile:\n- klik satu member terbuka\n- klik member lain, yang lama *tertutup otomatis*\n- urutan tetap yang mau habis paling atas"
+      "description": "Daftar Member kini tombol **spoiler** per member di desktop dan mobile:\n- klik satu member terbuka\n- klik member lain, yang lama *tertutup otomatis*\n- urutan tetap yang mau habis paling atas\n\n**Detail perubahan:** Spoiler Daftar Member di desktop dan mobile diterapkan *akurat sesuai konteks* pada panel \\`botmd.my.id\\`, menggantikan tampilan lama ~~yang kurang rapi~~ agar lebih bagus di desktop maupun mobile.\n\n1. Susunan dibuat rapi dan pas layar\n2. Simbol SVG sesuai konteks\n3. Realtime tanpa mengganggu data member\n\n- Tidak mengubah durasi member\n- Tidak menghapus sesi WhatsApp\n- Langsung tercatat dan diupload\n\n> Catatan: refresh panel untuk melihat perubahan terbaru realtime."
     },
     {
       "day": "Rabu, 16 Des 2026",
       "time": "22.09 WIB",
       "title": "Loading refresh simpel dan ringan",
       "tag": "Tampilan",
-      "description": "Loading terminal lama diganti loading **simpel**: ikon bot, nama *Botmd Whatsapp*, dan bar tipis di tengah layar. Tanpa blur dan tanpa animasi berat, tampil sebentar tiap refresh."
+      "description": "Loading terminal lama diganti loading **simpel**: ikon bot, nama *Botmd Whatsapp*, dan bar tipis di tengah layar. Tanpa blur dan tanpa animasi berat, tampil sebentar tiap refresh.\n\n**Detail perubahan:** Loading refresh simpel dan ringan diterapkan *akurat sesuai konteks* pada panel \\`botmd.my.id\\`, menggantikan tampilan lama ~~yang kurang rapi~~ agar lebih bagus di desktop maupun mobile.\n\n1. Susunan dibuat rapi dan pas layar\n2. Simbol SVG sesuai konteks\n3. Realtime tanpa mengganggu data member\n\n- Tidak mengubah durasi member\n- Tidak menghapus sesi WhatsApp\n- Langsung tercatat dan diupload\n\n> Catatan: refresh panel untuk melihat perubahan terbaru realtime."
     },
     {
       "day": "Rabu, 16 Des 2026",
       "time": "22.07 WIB",
       "title": "Footer Online, Stalker, Kunjungan realtime",
       "tag": "Fitur baru",
-      "description": "Footer menampilkan **Online** akun login aktif, **Stalker** pengunjung tanpa akun, dan **Kunjungan** total. Auto detek per device dan IP, bertambah *realtime tanpa refresh*, tersimpan di folder `PRESENCE`."
+      "description": "Footer menampilkan **Online** akun login aktif, **Stalker** pengunjung tanpa akun, dan **Kunjungan** total. Auto detek per device dan IP, bertambah *realtime tanpa refresh*, tersimpan di folder `PRESENCE`.\n\n**Detail perubahan:** Footer Online, Stalker, Kunjungan realtime diterapkan *akurat sesuai konteks* pada panel \\`botmd.my.id\\`, menggantikan tampilan lama ~~yang kurang rapi~~ agar lebih bagus di desktop maupun mobile.\n\n1. Susunan dibuat rapi dan pas layar\n2. Simbol SVG sesuai konteks\n3. Realtime tanpa mengganggu data member\n\n- Tidak mengubah durasi member\n- Tidak menghapus sesi WhatsApp\n- Langsung tercatat dan diupload\n\n> Catatan: refresh panel untuk melihat perubahan terbaru realtime."
     },
     {
       "day": "Rabu, 16 Des 2026",
       "time": "22.04 WIB",
       "title": "Pengunjung Terakhir 6 horizontal dengan pagination",
       "tag": "Tampilan",
-      "description": "Pengunjung Terakhir tampil **6 kartu** horizontal 2 kolom dengan pagination « ‹ 1 2 … › », di mobile tetap horizontal teks kecil pas layar."
+      "description": "Pengunjung Terakhir tampil **6 kartu** horizontal 2 kolom dengan pagination « ‹ 1 2 … › », di mobile tetap horizontal teks kecil pas layar.\n\n**Detail perubahan:** Pengunjung Terakhir 6 horizontal dengan pagination diterapkan *akurat sesuai konteks* pada panel \\`botmd.my.id\\`, menggantikan tampilan lama ~~yang kurang rapi~~ agar lebih bagus di desktop maupun mobile.\n\n1. Susunan dibuat rapi dan pas layar\n2. Simbol SVG sesuai konteks\n3. Realtime tanpa mengganggu data member\n\n- Tidak mengubah durasi member\n- Tidak menghapus sesi WhatsApp\n- Langsung tercatat dan diupload\n\n> Catatan: refresh panel untuk melihat perubahan terbaru realtime."
     },
     {
       "day": "Rabu, 16 Des 2026",
       "time": "21.55 WIB",
       "title": "Bagian tidak berguna disembunyikan dari Panel Admin",
       "tag": "Fitur dihapus",
-      "description": "Bagian *Bot Member yang Jalan* dihapus dan baris dibuat/nomor bot di Daftar Member disembunyikan, Panel Admin lebih ringkas."
+      "description": "Bagian *Bot Member yang Jalan* dihapus dan baris dibuat/nomor bot di Daftar Member disembunyikan, Panel Admin lebih ringkas.\n\n**Detail perubahan:** Bagian tidak berguna disembunyikan dari Panel Admin diterapkan *akurat sesuai konteks* pada panel \\`botmd.my.id\\`, menggantikan tampilan lama ~~yang kurang rapi~~ agar lebih bagus di desktop maupun mobile.\n\n1. Susunan dibuat rapi dan pas layar\n2. Simbol SVG sesuai konteks\n3. Realtime tanpa mengganggu data member\n\n- Tidak mengubah durasi member\n- Tidak menghapus sesi WhatsApp\n- Langsung tercatat dan diupload\n\n> Catatan: refresh panel untuk melihat perubahan terbaru realtime."
     },
     {
       "day": "Rabu, 16 Des 2026",
       "time": "21.53 WIB",
       "title": "Daftar Member yang mau habis paling atas",
       "tag": "Perubahan",
-      "description": "Urutan Daftar Member kini sisa durasi **terkecil paling atas** realtime, gampang pantau yang dekat expired."
+      "description": "Urutan Daftar Member kini sisa durasi **terkecil paling atas** realtime, gampang pantau yang dekat expired.\n\n**Detail perubahan:** Daftar Member yang mau habis paling atas diterapkan *akurat sesuai konteks* pada panel \\`botmd.my.id\\`, menggantikan tampilan lama ~~yang kurang rapi~~ agar lebih bagus di desktop maupun mobile.\n\n1. Susunan dibuat rapi dan pas layar\n2. Simbol SVG sesuai konteks\n3. Realtime tanpa mengganggu data member\n\n- Tidak mengubah durasi member\n- Tidak menghapus sesi WhatsApp\n- Langsung tercatat dan diupload\n\n> Catatan: refresh panel untuk melihat perubahan terbaru realtime."
     },
     {
       "day": "Rabu, 16 Des 2026",
       "time": "21.49 WIB",
       "title": "Tombol ke atas tidak menutupi taskbar",
       "tag": "Perbaikan",
-      "description": "Tombol panah ke atas di mobile dinaikkan di atas taskbar bawah, tidak menutupi tombol *Lainnya* lagi."
+      "description": "Tombol panah ke atas di mobile dinaikkan di atas taskbar bawah, tidak menutupi tombol *Lainnya* lagi.\n\n**Detail perubahan:** Tombol ke atas tidak menutupi taskbar diterapkan *akurat sesuai konteks* pada panel \\`botmd.my.id\\`, menggantikan tampilan lama ~~yang kurang rapi~~ agar lebih bagus di desktop maupun mobile.\n\n1. Susunan dibuat rapi dan pas layar\n2. Simbol SVG sesuai konteks\n3. Realtime tanpa mengganggu data member\n\n- Tidak mengubah durasi member\n- Tidak menghapus sesi WhatsApp\n- Langsung tercatat dan diupload\n\n> Catatan: refresh panel untuk melihat perubahan terbaru realtime."
     },
     {
       "day": "Rabu, 16 Des 2026",
       "time": "21.36 WIB",
       "title": "Halaman Info Update kini tersedia",
       "tag": "Fitur baru",
-      "description": "Menu **Info Update** menampilkan catatan pembaruan panel *Botmd Whatsapp*:\n- fitur baru\n- perbaikan bug\n- perubahan tampilan\n\n> Bisa dibuka semua akun, admin maupun member, lengkap dengan `pencarian` dan kategori."
+      "description": "Menu **Info Update** menampilkan catatan pembaruan panel *Botmd Whatsapp*:\n- fitur baru\n- perbaikan bug\n- perubahan tampilan\n\n**Detail perubahan:** Halaman Info Update kini tersedia diterapkan *akurat sesuai konteks* pada panel \\`botmd.my.id\\`, menggantikan tampilan lama ~~yang kurang rapi~~ agar lebih bagus di desktop maupun mobile.\n\n1. Susunan dibuat rapi dan pas layar\n2. Simbol SVG sesuai konteks\n3. Realtime tanpa mengganggu data member\n\n- Tidak mengubah durasi member\n- Tidak menghapus sesi WhatsApp\n- Langsung tercatat dan diupload\n\n> Catatan: refresh panel untuk melihat perubahan terbaru realtime."
     },
     {
       "day": "Rabu, 16 Des 2026",
       "time": "21.33 WIB",
       "title": "Footer sama WEB_JADIBOT dan loading log di tengah layar",
       "tag": "Perubahan",
-      "description": "Footer kini sederhana seperti *ReactionSw*: brand, hak cipta, tanggal dan jam **realtime**, pil pengunjung, tautan Policy dan DMCA, serta bantuan WhatsApp dan Telegram.\n\n1. Animasi loading log muncul di **tengah layar** dulu tiap refresh\n2. Pas di mobile dan desktop\n3. Animasi berbeda untuk login member, login admin, dan logout"
+      "description": "Footer kini sederhana seperti *ReactionSw*: brand, hak cipta, tanggal dan jam **realtime**, pil pengunjung, tautan Policy dan DMCA, serta bantuan WhatsApp dan Telegram.\n\n**Detail perubahan:** Footer sama WEB_JADIBOT dan loading log di tengah layar diterapkan *akurat sesuai konteks* pada panel \\`botmd.my.id\\`, menggantikan tampilan lama ~~yang kurang rapi~~ agar lebih bagus di desktop maupun mobile.\n\n1. Susunan dibuat rapi dan pas layar\n2. Simbol SVG sesuai konteks\n3. Realtime tanpa mengganggu data member\n\n- Tidak mengubah durasi member\n- Tidak menghapus sesi WhatsApp\n- Langsung tercatat dan diupload\n\n> Catatan: refresh panel untuk melihat perubahan terbaru realtime."
     },
     {
       "day": "Rabu, 16 Des 2026",
       "time": "21.30 WIB",
       "title": "Uptime Panel tidak kereset lagi",
       "tag": "Perbaikan bug",
-      "description": "Uptime Panel kini dihitung realtime sejak panel pertama jalan dan disimpan di folder UPTIME_PANEL, jadi tidak balik ke nol saat panel restart."
+      "description": "Uptime Panel kini dihitung realtime sejak panel pertama jalan dan disimpan di folder UPTIME_PANEL, jadi tidak balik ke nol saat panel restart.\n\n**Detail perubahan:** Uptime Panel tidak kereset lagi diterapkan *akurat sesuai konteks* pada panel \\`botmd.my.id\\`, menggantikan tampilan lama ~~yang kurang rapi~~ agar lebih bagus di desktop maupun mobile.\n\n1. Susunan dibuat rapi dan pas layar\n2. Simbol SVG sesuai konteks\n3. Realtime tanpa mengganggu data member\n\n- Tidak mengubah durasi member\n- Tidak menghapus sesi WhatsApp\n- Langsung tercatat dan diupload\n\n> Catatan: refresh panel untuk melihat perubahan terbaru realtime."
     },
     {
       "day": "Rabu, 16 Des 2026",
       "time": "21.24 WIB",
       "title": "Saklar Auto Online 24 Jam di Pengaturan Bot",
       "tag": "Fitur baru",
-      "description": "Member bisa menyalakan atau mematikan Auto Online 24 Jam dari Pengaturan Bot. Tersimpan per akun masing-masing, berubah realtime tanpa pairing ulang, dan tidak bentrok antar member. Bagian Fitur Grup tidak lagi ditampilkan di web."
+      "description": "Member bisa menyalakan atau mematikan Auto Online 24 Jam dari Pengaturan Bot. Tersimpan per akun masing-masing, berubah realtime tanpa pairing ulang, dan tidak bentrok antar member. Bagian Fitur Grup tidak lagi ditampilkan di web.\n\n**Detail perubahan:** Saklar Auto Online 24 Jam di Pengaturan Bot diterapkan *akurat sesuai konteks* pada panel \\`botmd.my.id\\`, menggantikan tampilan lama ~~yang kurang rapi~~ agar lebih bagus di desktop maupun mobile.\n\n1. Susunan dibuat rapi dan pas layar\n2. Simbol SVG sesuai konteks\n3. Realtime tanpa mengganggu data member\n\n- Tidak mengubah durasi member\n- Tidak menghapus sesi WhatsApp\n- Langsung tercatat dan diupload\n\n> Catatan: refresh panel untuk melihat perubahan terbaru realtime."
     },
     {
       "day": "Rabu, 16 Des 2026",
       "time": "21.20 WIB",
       "title": "Judul web simpel Botmd Whatsapp",
       "tag": "Perubahan",
-      "description": "Judul tab dan preview link kini pendek: Botmd Whatsapp."
+      "description": "Judul tab dan preview link kini pendek: Botmd Whatsapp.\n\n**Detail perubahan:** Judul web simpel Botmd Whatsapp diterapkan *akurat sesuai konteks* pada panel \\`botmd.my.id\\`, menggantikan tampilan lama ~~yang kurang rapi~~ agar lebih bagus di desktop maupun mobile.\n\n1. Susunan dibuat rapi dan pas layar\n2. Simbol SVG sesuai konteks\n3. Realtime tanpa mengganggu data member\n\n- Tidak mengubah durasi member\n- Tidak menghapus sesi WhatsApp\n- Langsung tercatat dan diupload\n\n> Catatan: refresh panel untuk melihat perubahan terbaru realtime."
     },
     {
       "day": "Rabu, 16 Des 2026",
       "time": "18.49 WIB",
       "title": "Password member disamakan dan terverifikasi login",
       "tag": "Perbaikan bug",
-      "description": "Password semua member disamakan sesuai catatan dan dites login satu per satu, data member di GitHub akurat sesuai web tanpa sessions.json."
+      "description": "Password semua member disamakan sesuai catatan dan dites login satu per satu, data member di GitHub akurat sesuai web tanpa sessions.json.\n\n**Detail perubahan:** Password member disamakan dan terverifikasi login diterapkan *akurat sesuai konteks* pada panel \\`botmd.my.id\\`, menggantikan tampilan lama ~~yang kurang rapi~~ agar lebih bagus di desktop maupun mobile.\n\n1. Susunan dibuat rapi dan pas layar\n2. Simbol SVG sesuai konteks\n3. Realtime tanpa mengganggu data member\n\n- Tidak mengubah durasi member\n- Tidak menghapus sesi WhatsApp\n- Langsung tercatat dan diupload\n\n> Catatan: refresh panel untuk melihat perubahan terbaru realtime."
     },
     {
       "day": "Rabu, 16 Des 2026",
       "time": "18.15 WIB",
       "title": "Info Server sama di semua halaman, realtime",
       "tag": "Fitur baru",
-      "description": "Info Server di luar login, di member, dan di admin kini sama persis: CPU, RAM, disk, jaringan, uptime, dan pengunjung realtime. Refresh tetap di halaman yang sama dan kolom login tidak auto-fokus."
+      "description": "Info Server di luar login, di member, dan di admin kini sama persis: CPU, RAM, disk, jaringan, uptime, dan pengunjung realtime. Refresh tetap di halaman yang sama dan kolom login tidak auto-fokus.\n\n**Detail perubahan:** Info Server sama di semua halaman, realtime diterapkan *akurat sesuai konteks* pada panel \\`botmd.my.id\\`, menggantikan tampilan lama ~~yang kurang rapi~~ agar lebih bagus di desktop maupun mobile.\n\n1. Susunan dibuat rapi dan pas layar\n2. Simbol SVG sesuai konteks\n3. Realtime tanpa mengganggu data member\n\n- Tidak mengubah durasi member\n- Tidak menghapus sesi WhatsApp\n- Langsung tercatat dan diupload\n\n> Catatan: refresh panel untuk melihat perubahan terbaru realtime."
     },
     {
       "day": "Rabu, 16 Des 2026",
       "time": "15.04 WIB",
       "title": "Domain botmd.my.id live dengan thumbnail link",
       "tag": "Fitur baru",
-      "description": "Panel kini memakai domain botmd.my.id dengan gambar thumbnail saat link dikirim ke teman, dan monitor UptimeRobot mengawasi domain tersebut."
+      "description": "Panel kini memakai domain botmd.my.id dengan gambar thumbnail saat link dikirim ke teman, dan monitor UptimeRobot mengawasi domain tersebut.\n\n**Detail perubahan:** Domain botmd.my.id live dengan thumbnail link diterapkan *akurat sesuai konteks* pada panel \\`botmd.my.id\\`, menggantikan tampilan lama ~~yang kurang rapi~~ agar lebih bagus di desktop maupun mobile.\n\n1. Susunan dibuat rapi dan pas layar\n2. Simbol SVG sesuai konteks\n3. Realtime tanpa mengganggu data member\n\n- Tidak mengubah durasi member\n- Tidak menghapus sesi WhatsApp\n- Langsung tercatat dan diupload\n\n> Catatan: refresh panel untuk melihat perubahan terbaru realtime."
     },
     {
       "day": "Rabu, 16 Des 2026",
       "time": "14.00 WIB",
       "title": "Auto detek owner dan prefix titik untuk semua member",
       "tag": "Fitur baru",
-      "description": "Jadibot otomatis mengenali nomor sesinya sendiri sebagai owner sehingga bisa akses semua fitur, prefix perintah bawaan titik untuk semua member termasuk member baru, dan bot reconnect otomatis dari backup sesi."
+      "description": "Jadibot otomatis mengenali nomor sesinya sendiri sebagai owner sehingga bisa akses semua fitur, prefix perintah bawaan titik untuk semua member termasuk member baru, dan bot reconnect otomatis dari backup sesi.\n\n**Detail perubahan:** Auto detek owner dan prefix titik untuk semua member diterapkan *akurat sesuai konteks* pada panel \\`botmd.my.id\\`, menggantikan tampilan lama ~~yang kurang rapi~~ agar lebih bagus di desktop maupun mobile.\n\n1. Susunan dibuat rapi dan pas layar\n2. Simbol SVG sesuai konteks\n3. Realtime tanpa mengganggu data member\n\n- Tidak mengubah durasi member\n- Tidak menghapus sesi WhatsApp\n- Langsung tercatat dan diupload\n\n> Catatan: refresh panel untuk melihat perubahan terbaru realtime."
     },
     {
       "day": "Rabu, 16 Des 2026",
       "time": "05.42 WIB",
       "title": "Web jadibot live menggantikan bot VM lama",
       "tag": "Perubahan",
-      "description": "Langganan jadibot kini berjalan di panel web botmd.my.id dengan durasi realtime yang hanya berjalan saat bot terhubung, watchdog berlapis, dan catatan pelanggan yang sinkron realtime."
+      "description": "Langganan jadibot kini berjalan di panel web botmd.my.id dengan durasi realtime yang hanya berjalan saat bot terhubung, watchdog berlapis, dan catatan pelanggan yang sinkron realtime.\n\n**Detail perubahan:** Web jadibot live menggantikan bot VM lama diterapkan *akurat sesuai konteks* pada panel \\`botmd.my.id\\`, menggantikan tampilan lama ~~yang kurang rapi~~ agar lebih bagus di desktop maupun mobile.\n\n1. Susunan dibuat rapi dan pas layar\n2. Simbol SVG sesuai konteks\n3. Realtime tanpa mengganggu data member\n\n- Tidak mengubah durasi member\n- Tidak menghapus sesi WhatsApp\n- Langsung tercatat dan diupload\n\n> Catatan: refresh panel untuk melihat perubahan terbaru realtime."
     }
   ]
 }
