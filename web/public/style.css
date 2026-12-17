@@ -1244,3 +1244,6 @@ table.members .m-sub{white-space:normal}
 .gh-spoiler-name{flex-wrap:wrap;justify-content:center}
 .gh-spoiler-cols{order:3}
 .spoiler-chev{order:4}
+
+.gh-spoiler-name{display:flex;flex-direction:column;align-items:center;gap:6px}
+.gh-row-line{display:inline-flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
