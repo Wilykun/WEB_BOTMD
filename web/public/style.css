@@ -1310,3 +1310,117 @@ table.members .m-sub{white-space:normal}
 .dev-grid .dev-card{padding:16px}
 @media (max-width:900px){.dev-layout{grid-template-columns:1fr}.dev-side .dev-contact{grid-template-columns:repeat(3,1fr)}}
 @media (max-width:760px){.dev-grid{grid-template-columns:1fr 1fr;gap:10px}.dev-grid .dev-card{padding:13px 12px}.dev-side .dev-contact{grid-template-columns:repeat(3,1fr);gap:8px}.dev-side .dev-link{padding:12px 10px}.dev-side .dev-link .s-label{font-size:10px;letter-spacing:.02em;flex-wrap:wrap}.dev-side .dev-link .s-note{font-size:11px}}
+
+/* Developer v3: profil premium + logo kontak asli; khusus halaman ini,
+   layout tetap dua bagian berdampingan (bukan full kolom). */
+.dev-head{margin-bottom:18px}
+.dev-head h1{display:flex;align-items:center;gap:9px}
+.dev-head h1 .ic{color:var(--green2);width:24px;height:24px}
+.dev-owner-chip{color:#fde68a;border-color:rgba(251,191,36,.45);background:rgba(251,191,36,.1);letter-spacing:.08em}
+.dev-owner-chip .ic{color:var(--amber)}
+.dev-layout{gap:16px}
+.dev-side{gap:14px}
+.dev-main{min-width:0}
+.dev-section-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:2px 2px 10px}
+.dev-section-head span{font-size:11px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.dev-section-head small{font-size:11.5px;color:var(--faint);white-space:nowrap}
+.dev-profile{position:relative;overflow:hidden;margin:0;padding:20px!important;border-color:rgba(74,222,128,.5);
+  background:radial-gradient(320px 180px at 100% 0,rgba(34,211,238,.22),transparent 65%),
+  radial-gradient(280px 200px at 0 100%,rgba(34,197,94,.2),transparent 65%),
+  linear-gradient(145deg,rgba(20,42,66,.92),rgba(10,24,42,.92))}
+.dev-profile::after{content:"";position:absolute;right:-46px;bottom:-62px;width:150px;height:150px;border-radius:50%;
+  border:1px solid rgba(74,222,128,.22);box-shadow:0 0 0 22px rgba(74,222,128,.05),0 0 0 46px rgba(34,211,238,.04);pointer-events:none}
+.dev-profile-top{display:flex;align-items:center;gap:14px;position:relative;z-index:1}
+.dev-avatar{width:58px;height:58px;flex:0 0 58px;border-radius:19px;display:grid;place-items:center;color:#04140a;
+  background:linear-gradient(145deg,#4ade80,#22d3ee);box-shadow:0 14px 32px rgba(34,197,94,.38)}
+.dev-avatar .ic{width:34px;height:34px}
+.dev-profile-title{min-width:0}
+.dev-eyebrow{display:block;font-size:10px;font-weight:900;letter-spacing:.16em;text-transform:uppercase;color:var(--green2);margin-bottom:3px}
+.dev-profile h2{margin:0;font-size:27px;line-height:1;letter-spacing:-.4px}
+.dev-profile h2 span{color:var(--green2)}
+.dev-live{margin-left:auto;display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border-radius:999px;
+  border:1px solid rgba(74,222,128,.45);background:rgba(34,197,94,.12);color:#bbf7d0;font-size:11.5px;font-weight:900}
+.dev-live i{width:8px;height:8px;border-radius:50%;background:var(--green2);box-shadow:0 0 10px var(--green2)}
+.dev-profile>p{position:relative;z-index:1;margin:16px 0 0;color:var(--muted);font-size:13.5px;line-height:1.65}
+.dev-pills{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:7px;margin-top:16px}
+.dev-pills span{display:inline-flex;align-items:center;gap:6px;padding:7px 11px;border-radius:999px;
+  border:1px solid rgba(148,184,255,.24);background:rgba(4,10,20,.42);color:var(--text);font-size:11.5px;font-weight:800}
+.dev-pills .ic{width:14px;height:14px;color:var(--green2)}
+.dev-contact{gap:10px}
+.dev-contact-card{display:flex;align-items:center;gap:12px;padding:14px 15px;text-decoration:none;min-width:0;
+  border-color:color-mix(in srgb,var(--dev-accent) 38%,transparent);
+  background:linear-gradient(120deg,color-mix(in srgb,var(--dev-accent) 15%,transparent),rgba(13,25,45,.72) 62%);
+  transition:transform .16s,border-color .16s,box-shadow .16s}
+.dev-contact-card:hover{transform:translateY(-3px);border-color:var(--dev-accent);
+  box-shadow:0 16px 34px rgba(0,0,0,.34),0 0 0 1px color-mix(in srgb,var(--dev-accent) 35%,transparent)}
+.dev-contact-ic{width:44px;height:44px;flex:0 0 44px;border-radius:14px;display:grid;place-items:center;color:var(--dev-accent);
+  background:color-mix(in srgb,var(--dev-accent) 17%,transparent);
+  border:1px solid color-mix(in srgb,var(--dev-accent) 42%,transparent)}
+.dev-contact-ic .ic{width:24px;height:24px}
+.dev-contact-text{display:flex;flex-direction:column;gap:2px;min-width:0}
+.dev-contact-text strong{font-size:14.5px;line-height:1.2}
+.dev-contact-text small{font-size:12px;color:var(--muted);line-height:1.35}
+.dev-contact-arrow{margin-left:auto;color:var(--dev-accent);display:grid;place-items:center;transition:transform .16s}
+.dev-contact-card:hover .dev-contact-arrow{transform:translate(2px,-2px)}
+.dev-request{display:flex;align-items:center;gap:12px;margin:0;padding:16px!important;
+  border-color:rgba(34,211,238,.34);background:linear-gradient(120deg,rgba(34,211,238,.1),rgba(13,25,45,.72) 65%)}
+.dev-request-ic{width:42px;height:42px;flex:0 0 42px;border-radius:13px;display:grid;place-items:center;color:var(--cyan);
+  background:rgba(34,211,238,.13);border:1px solid rgba(34,211,238,.36)}
+.dev-request-ic .ic{width:22px;height:22px}
+.dev-request p{flex:1;min-width:0;margin:0;display:flex;flex-direction:column;gap:2px}
+.dev-request p strong{font-size:14.5px}
+.dev-request p small{font-size:12px;color:var(--muted);line-height:1.4}
+.dev-layout .dev-request .btn{width:auto;flex:0 0 auto}
+.dev-grid{gap:12px}
+.dev-feature{position:relative;overflow:hidden;padding:18px;min-width:0;transition:transform .16s,border-color .16s}
+.dev-feature::before{content:"";position:absolute;inset:0 0 auto;height:3px;
+  background:linear-gradient(90deg,var(--dev-accent),transparent 78%)}
+.dev-feature:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--dev-accent) 55%,transparent)}
+.dev-feature-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.dev-feature-ic{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;color:var(--dev-accent);
+  background:color-mix(in srgb,var(--dev-accent) 15%,transparent);
+  border:1px solid color-mix(in srgb,var(--dev-accent) 40%,transparent)}
+.dev-feature-ic .ic{width:24px;height:24px}
+.dev-feature-num{font-size:12px;font-weight:900;letter-spacing:.14em;color:var(--faint)}
+.dev-feature h3{margin:0 0 7px;font-size:15.5px;line-height:1.25}
+.dev-feature p{margin:0;color:var(--muted);font-size:13px;line-height:1.6}
+@media (max-width:900px){
+  .dev-side .dev-contact{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .dev-contact-card{padding:13px 12px;gap:10px}
+  .dev-contact-ic{width:40px;height:40px;flex-basis:40px}
+  .dev-contact-arrow{display:none}
+}
+@media (max-width:760px){
+  .dev-head{margin-bottom:14px}
+  .dev-layout{gap:14px}
+  .dev-profile{padding:17px!important}
+  .dev-avatar{width:52px;height:52px;flex-basis:52px;border-radius:17px}
+  .dev-avatar .ic{width:30px;height:30px}
+  .dev-profile h2{font-size:24px}
+  .dev-live{padding:5px 9px;font-size:10.5px}
+  .dev-profile>p{font-size:13px;margin-top:14px}
+  .dev-pills{gap:6px;margin-top:14px}
+  .dev-pills span{padding:6px 9px;font-size:10.5px}
+  .dev-section-head small{display:none}
+  .dev-side .dev-contact{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .dev-contact-card{flex-direction:column;align-items:center;text-align:center;gap:8px;padding:13px 6px 12px;border-radius:16px}
+  .dev-contact-ic{width:42px;height:42px;flex-basis:42px}
+  .dev-contact-text{align-items:center;gap:3px}
+  .dev-contact-text strong{font-size:12px}
+  .dev-contact-text small{font-size:10.5px;line-height:1.35}
+  .dev-request{flex-wrap:wrap;padding:15px!important}
+  .dev-layout .dev-request .btn{width:100%}
+  .dev-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .dev-feature{padding:15px 13px;border-radius:16px}
+  .dev-feature-top{margin-bottom:11px}
+  .dev-feature-ic{width:40px;height:40px;border-radius:13px}
+  .dev-feature-ic .ic{width:21px;height:21px}
+  .dev-feature h3{font-size:13.5px}
+  .dev-feature p{font-size:12px;line-height:1.55}
+}
+@media (max-width:380px){
+  .dev-eyebrow{font-size:9px;letter-spacing:.12em}
+  .dev-profile h2{font-size:22px}
+  .dev-live{display:none}
+  .dev-contact-text strong{font-size:11.5px}
+}

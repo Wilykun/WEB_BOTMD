@@ -1,6 +1,13 @@
 {
-  "updatedAt": "2026-12-17T14:20:00+07:00",
+  "updatedAt": "2026-12-17T14:38:22+07:00",
   "updates": [
+    {
+          "day": "Kamis, 17 Des 2026",
+          "time": "14.38 WIB",
+          "title": "Desain Developer premium, logo kontak asli",
+          "tag": "Tampilan",
+          "description": "Halaman Developer di `botmd.my.id` diperbagus lagi jadi **profil owner premium**: kartu Bot MD kini punya *avatar gradien hijau-biru, label Owner & Developer, pil Online, dan tiga pil keunggulan* yang langsung terbaca, menggantikan kartu polos ~~ikon kecil tanpa penanda online~~ sebelumnya. Kontak owner juga naik kelas karena WhatsApp tidak lagi memakai ikon ponsel umum dan Telegram tidak lagi memakai ikon surat; sekarang masing-masing memakai **logo SVG sesuai layanannya** dengan warna khasnya, lengkap dengan panah buka tautan, sementara Facebook tetap biru dengan logo resminya. Enam kartu keunggulan di sisi kanan diberi nomor urut, garis aksen warna di tepi atas, ikon dalam kotak berwarna sesuai konteks, dan efek naik halus saat disentuh atau diarahkan kursor, jadi Cepat, Aman, Online 24/7, Multi Fitur, Durasi Realtime, dan Multi Member terasa satu paket desain yang rapi.\n\n1. Desktop tetap dua bagian berdampingan: profil dan kontak di kiri, enam fitur dua kolom di kanan\n2. Mobile kontak WhatsApp, Telegram, dan Facebook tetap tiga kartu sejajar ringkas dengan logo di tengah\n3. Mobile fitur tetap dua kolom, tidak melebar full kolom dan tidak menyisakan slot kosong\n4. Tombol Minta Akses dibuat jelas di bawah kontak, lebar penuh di mobile supaya mudah diketuk\n\n- Logo WhatsApp hijau, Telegram biru muda, Facebook biru, semuanya SVG bukan emoji\n- Nomor WhatsApp owner tetap tersembunyi, kartu cukup diketuk untuk chat\n- Perubahan hanya menyentuh halaman Developer, halaman lain tidak ikut berubah\n- Judul bagian Hubungi Owner dan Kenapa Bot MD membuat isi halaman lebih cepat dipindai\n\n> Developer sekarang terasa seperti kartu profil owner beneran: ringkas, berwarna sesuai konteks, dan tetap pas di mobile maupun desktop."
+    },
     {
       "day": "Kamis, 17 Des 2026",
       "time": "14.26 WIB",

@@ -2085,40 +2085,60 @@ function renderServerPublic() {
   refresh(); pollTimer = setInterval(refresh, 3000);
 }
 function renderDeveloper() {
-  const card = (ic,color,t,d) => `<article class="card stat dev-card">
-    <div class="s-label"><span class="server-ic" style="color:${color};background:${color}22">${icon(ic,'ic sm')}</span>${t}</div>
-    <p class="s-note">${d}</p></article>`;
+  const card = (ic, color, t, d, n) => `<article class="card dev-feature" style="--dev-accent:${color}">
+    <div class="dev-feature-top"><span class="dev-feature-ic">${icon(ic)}</span><span class="dev-feature-num">${n}</span></div>
+    <h3>${t}</h3><p>${d}</p></article>`;
+  const contact = (href, ic, color, name, note) => `<a class="card dev-contact-card" style="--dev-accent:${color}" href="${href}" target="_blank" rel="noopener" aria-label="${name} owner">
+    <span class="dev-contact-ic">${icon(ic)}</span>
+    <span class="dev-contact-text"><strong>${name}</strong><small>${note}</small></span>
+    <span class="dev-contact-arrow">${icon('arrow-up-right', 'ic sm')}</span></a>`;
   app.innerHTML = `
-  <div class="dash-head">
-    <div><h1>${icon('code','ic sm')} Developer</h1><p>Di balik panel Bot MD — jadibot WhatsApp cepat, aman, online 24/7.</p></div>
-    <span class="user-chip">${icon('crown','ic sm')}WILYKUN</span>
+  <div class="dash-head dev-head">
+    <div><h1>${icon('code', 'ic sm')} Developer</h1><p>Di balik panel Bot MD — jadibot WhatsApp cepat, aman, online 24/7.</p></div>
+    <span class="user-chip dev-owner-chip">${icon('crown', 'ic sm')}WILYKUN</span>
   </div>
   <div class="dev-layout">
   <div class="dev-side">
-  <section class="card panel dev-hero">
-    <span class="legal-ic" style="color:#4ade80;background:#4ade8022">${icon('bot','ic lg')}</span>
-    <div><h2>Bot MD</h2><p>Panel jadibot WhatsApp: pairing cepat dari web, durasi realtime
-    (pause saat bot mati), multi-fitur, dan watchdog yang menjaga panel tetap online.</p></div>
+  <section class="card panel dev-hero dev-profile">
+    <div class="dev-profile-top">
+      <span class="dev-avatar">${icon('bot')}</span>
+      <div class="dev-profile-title"><span class="dev-eyebrow">Owner &amp; Developer</span><h2>Bot <span>MD</span></h2></div>
+      <span class="dev-live"><i></i>Online</span>
+    </div>
+    <p>Panel jadibot WhatsApp: pairing cepat dari web, durasi realtime
+    (pause saat bot mati), multi-fitur, dan watchdog yang menjaga panel tetap online.</p>
+    <div class="dev-pills">
+      <span>${icon('clock', 'ic sm')}Online 24/7</span>
+      <span>${icon('qr', 'ic sm')}Pairing Cepat</span>
+      <span>${icon('gauge', 'ic sm')}Durasi Realtime</span>
+    </div>
   </section>
 
-  <section class="dev-contact">
-    <a class="card stat dev-card dev-link" href="https://wa.me/6289688206739" target="_blank" rel="noopener"><div class="s-label"><span class="server-ic" style="color:#4ade80;background:#4ade8022">${icon('phone','ic sm')}</span>Owner WhatsApp</div><p class="s-note">Chat owner langsung · Comperid Bang Wily</p></a>
-    <a class="card stat dev-card dev-link" href="https://t.me/Wilykun1994" target="_blank" rel="noopener"><div class="s-label"><span class="server-ic" style="color:#38bdf8;background:#38bdf822">${icon('mail','ic sm')}</span>Owner Telegram</div><p class="s-note">Chat owner di Telegram</p></a>
-  <a class="card stat dev-card dev-link" href="https://www.facebook.com/wily.kun.1" target="_blank" rel="noopener"><div class="s-label"><span class="server-ic" style="color:#60a5fa;background:#60a5fa22">${icon('facebook','ic sm')}</span>Owner Facebook</div><p class="s-note">Ikuti owner di Facebook</p></a>
-  </section>
-  <section class="card panel dev-note">${icon('mail','ic sm')}
-    <p>Mau jadibot atau tanya-tanya? Minta akses ke owner lewat tombol di bawah.</p>
-    <button type="button" class="btn primary small" data-go-request>${icon('mail','ic sm')}Minta Akses</button>
+  <div class="dev-contact-wrap">
+    <div class="dev-section-head"><span>Hubungi Owner</span><small>Ketuk untuk membuka</small></div>
+    <section class="dev-contact">
+      ${contact('https://wa.me/6289688206739', 'whatsapp', '#25d366', 'WhatsApp', 'Chat langsung')}
+      ${contact('https://t.me/Wilykun1994', 'telegram', '#38bdf8', 'Telegram', 'Chat owner')}
+      ${contact('https://www.facebook.com/wily.kun.1', 'facebook', '#60a5fa', 'Facebook', 'Ikuti owner')}
+    </section>
+  </div>
+  <section class="card panel dev-note dev-request">
+    <span class="dev-request-ic">${icon('mail')}</span>
+    <p><strong>Mau jadibot?</strong><small>Minta akses langsung ke owner.</small></p>
+    <button type="button" class="btn primary small" data-go-request>${icon('mail', 'ic sm')}Minta Akses</button>
   </section>
   </div>
-  <section class="dev-grid">
-    ${card('bolt','#fbbf24','Cepat','Pairing kode langsung dari panel, bot jalan dalam hitungan detik.')}
-    ${card('shield','#4ade80','Aman','Sesi tiap member terpisah, owner terdetek otomatis per nomor.')}
-    ${card('clock','#22d3ee','Online 24/7','Watchdog realtime memantau panel dan menyalakan lagi bila mati.')}
-    ${card('spark','#c4b5fd','Multi Fitur','Ratusan perintah: stiker, unduhan, grup, dan banyak lagi.')}
-    ${card('gauge','#f472b6','Durasi Realtime','Sisa durasi berjalan hanya saat bot online, adil dan akurat.')}
-    ${card('users','#4ade80','Multi Member','Tiap member punya akun, sesi, dan pengaturan sendiri.')}
-  </section>
+  <div class="dev-main">
+    <div class="dev-section-head"><span>Kenapa Bot MD?</span><small>6 keunggulan panel</small></div>
+    <section class="dev-grid">
+      ${card('bolt', '#fbbf24', 'Cepat', 'Pairing kode langsung dari panel, bot jalan dalam hitungan detik.', '01')}
+      ${card('shield', '#4ade80', 'Aman', 'Sesi tiap member terpisah, owner terdetek otomatis per nomor.', '02')}
+      ${card('clock', '#22d3ee', 'Online 24/7', 'Watchdog realtime memantau panel dan menyalakan lagi bila mati.', '03')}
+      ${card('spark', '#c4b5fd', 'Multi Fitur', 'Ratusan perintah: stiker, unduhan, grup, dan banyak lagi.', '04')}
+      ${card('gauge', '#f472b6', 'Durasi Realtime', 'Sisa durasi berjalan hanya saat bot online, adil dan akurat.', '05')}
+      ${card('users', '#4ade80', 'Multi Member', 'Tiap member punya akun, sesi, dan pengaturan sendiri.', '06')}
+    </section>
+  </div>
   </div>`;
   app.querySelector('[data-go-request]').onclick = () => go('request');
   window.scrollTo({ top: 0, behavior: 'instant' });
