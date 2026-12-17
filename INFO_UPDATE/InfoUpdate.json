@@ -3,6 +3,13 @@
   "updates": [
     {
       "day": "Kamis, 17 Des 2026",
+      "time": "14.05 WIB",
+      "title": "Desain Developer ala kartu profil GitHub",
+      "tag": "Tampilan",
+      "description": "Halaman Developer diperbagus ala **kartu profil developer GitHub**: *hero gradien hijau-biru* di \\`botmd.my.id\\`, kontak sosial media tiga kolom, tampilan lama ~~datar biasa~~ diganti.\n\n1. Hero Bot MD gradien\n2. WhatsApp Telegram Facebook sejajar\n3. Hover kartu naik halus\n\n- Ikon SVG tiap sosial media\n- Nomor owner tetap tersembunyi\n- Mobile tetap satu kolom rapi\n\n> Developer sekarang seperti kartu profil modern."
+    },
+    {
+      "day": "Kamis, 17 Des 2026",
       "time": "14.04 WIB",
       "title": "Developer tambah Facebook owner",
       "tag": "Fitur baru",

@@ -1293,3 +1293,8 @@ table.members .m-sub{white-space:normal}
   .gh-list-head{grid-column:1/-1}
   .gh-row{border:1px solid var(--line);border-radius:12px}
 }
+.dev-hero{border:1px solid rgba(74,222,128,.45);background:linear-gradient(135deg,rgba(74,222,128,.12),rgba(56,189,248,.08))}
+.dev-contact{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media (max-width:760px){.dev-contact{grid-template-columns:1fr}}
+.dev-link{transition:transform .15s}
+.dev-link:hover{transform:translateY(-3px)}
