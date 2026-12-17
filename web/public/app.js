@@ -1364,7 +1364,7 @@ function renderAdmin() {
     </div>
     <section class="card panel" data-atab="member">
       <h2>${icon('users')}Daftar Member</h2>
-      <p class="sub">Sisa durasi berhitung mundur realtime. Edit durasi, nonaktifkan, atau hapus dari sini.</p>
+      <p class="sub">Sisa durasi berhitung mundur realtime. Edit durasi, nonaktifkan, atau hapus dari sini.</p><button type="button" class="btn primary" data-atab-go="buat">Buat Akun Member</button>
       <div class="member-tools">
         <div class="member-search">
           ${icon('search', 'ic sm')}

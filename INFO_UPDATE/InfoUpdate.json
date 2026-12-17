@@ -3,6 +3,13 @@
   "updates": [
     {
       "day": "Kamis, 17 Des 2026",
+      "time": "13.33 WIB",
+      "title": "Tombol Buat Akun di Daftar Member",
+      "tag": "Fitur baru",
+      "description": "Di halaman Daftar Member kini ada tombol **Buat Akun Member** mengarah langsung ke formulir buat akun."
+    },
+    {
+      "day": "Kamis, 17 Des 2026",
       "time": "13.30 WIB",
       "title": "Tombol pintas admin sesuai konteks",
       "tag": "Fitur baru",
