@@ -3,6 +3,13 @@
   "updates": [
     {
       "day": "Kamis, 17 Des 2026",
+      "time": "11.59 WIB",
+      "title": "Daftar Member kembali semula",
+      "tag": "Perubahan",
+      "description": "List member dikembalikan ke susunan semula satu kolom ke bawah, tidak lagi horizontal dua kolom, sesuai permintaan owner."
+    },
+    {
+      "day": "Kamis, 17 Des 2026",
       "time": "11.55 WIB",
       "title": "Tombol aksi member mobile rapi",
       "tag": "Bug",

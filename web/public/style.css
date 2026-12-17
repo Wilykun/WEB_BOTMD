@@ -1263,3 +1263,5 @@ table.members .m-sub{white-space:normal}
   .gh-actions{display:grid!important;grid-template-columns:1fr 1fr;gap:8px;width:100%}
   .gh-actions button{width:100%;min-width:0;padding:8px 4px;font-size:12px;white-space:normal}
 }
+.gh-list{display:block;padding:0}
+.gh-row{border:none;border-bottom:1px solid var(--line);border-radius:0}
