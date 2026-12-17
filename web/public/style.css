@@ -1265,3 +1265,15 @@ table.members .m-sub{white-space:normal}
 }
 .gh-list{display:block;padding:0}
 .gh-row{border:none;border-bottom:1px solid var(--line);border-radius:0}
+
+.admin-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.admin-tab{padding:9px 14px;border-radius:999px}
+.admin-view [data-atab]{display:none}
+.admin-view[data-atab="ringkasan"] [data-atab="ringkasan"],
+.admin-view[data-atab="bot"] [data-atab="bot"],
+.admin-view[data-atab="member"] [data-atab="member"],
+.admin-view[data-atab="buat"] [data-atab="buat"],
+.admin-view[data-atab="pengunjung"] [data-atab="pengunjung"],
+.admin-view[data-atab="akses"] [data-atab="akses"]{display:block}
+.admin-view[data-atab="ringkasan"] .admin-stats{display:grid}
+@media (max-width:760px){.admin-tabs{display:none}}

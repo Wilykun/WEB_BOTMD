@@ -3,6 +3,13 @@
   "updates": [
     {
       "day": "Kamis, 17 Des 2026",
+      "time": "13.27 WIB",
+      "title": "Taskbar desktop admin per kategori",
+      "tag": "Tampilan",
+      "description": "Di desktop taskbar atas admin kini per kategori halaman masing-masing: **Ringkasan, Pengaturan Bot, Daftar Member, Buat Akun Member, Pengunjung Terakhir, Akses**, rapi realtime tanpa bug."
+    },
+    {
+      "day": "Kamis, 17 Des 2026",
       "time": "11.59 WIB",
       "title": "Daftar Member kembali semula",
       "tag": "Perubahan",
