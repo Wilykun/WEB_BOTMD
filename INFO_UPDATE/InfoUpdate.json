@@ -3,6 +3,13 @@
   "updates": [
     {
       "day": "Kamis, 17 Des 2026",
+      "time": "14.26 WIB",
+      "title": "Peringatan habis 3 2 1 hari berbeda",
+      "tag": "Fitur Bot",
+      "description": "Peringatan masa aktif kini **kata-katanya berbeda tiap tahap**: *3 hari, 2 hari, 1 hari, dan habis* di \\`botmd.my.id\\`, bukan teks sama ~~diulang-ulang~~, dikirim sekali per tahap ke nomor member.\n\n1. Sisa 3 hari: perpanjang biar tidak berhenti\n2. Sisa 2 hari: segera perpanjang\n3. Sisa 1 hari: hari terakhir\n4. Habis: sesi tersimpan tanpa pairing ulang\n\n- Sekali per tahap, tidak spam\n- Akurat dari sisa durasi panel\n- Realtime saat bot jalan\n\n> Tiap tahap pesannya beda sesuai sisa harinya."
+    },
+    {
+      "day": "Kamis, 17 Des 2026",
       "time": "14.22 WIB",
       "title": "Notif jadibot tidak spam reconnect",
       "tag": "Bug",

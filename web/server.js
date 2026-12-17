@@ -460,6 +460,18 @@ setInterval(() => {
     } else if (m.runtimeState === 'jalan') {
       m.runtimeState = 'pause'; m.lastStoppedAt = now; dirty = true;
     }
+    const _days = Math.ceil((m.remainingMs || 0) / 86400000);
+    const _warnKey = (m.remainingMs || 0) <= 0 ? 'habis' : (_days <= 3 ? String(_days) : null);
+    if (_warnKey && m.expiryWarned !== _warnKey && m.botNumber) {
+      m.expiryWarned = _warnKey; dirty = true;
+      const _texts = {
+        '3': 'Sisa masa aktif jadibot kamu 3 hari lagi. Perpanjang sekarang biar bot tidak berhenti.',
+        '2': 'Sisa masa aktif jadibot kamu 2 hari lagi. Segera perpanjang ya.',
+        '1': 'Sisa masa aktif jadibot kamu 1 hari lagi. Hari terakhir sebelum bot berhenti.',
+        'habis': 'Masa aktif jadibot kamu sudah habis dan bot berhenti. Sesi tersimpan, perpanjang untuk jalan lagi tanpa pairing ulang.'
+      };
+      botSend({ cmd: 'notify', username: m.username, number: m.botNumber, text: _texts[_warnKey] });
+    }
     if (m.disabled && botStates.get(m.username)?.status === 'terhubung')
       botSend({ cmd: 'stop', username: m.username });
   }
