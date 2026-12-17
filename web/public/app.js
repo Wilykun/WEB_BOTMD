@@ -2093,19 +2093,14 @@ function renderDeveloper() {
     <div><h1>${icon('code','ic sm')} Developer</h1><p>Di balik panel Bot MD — jadibot WhatsApp cepat, aman, online 24/7.</p></div>
     <span class="user-chip">${icon('crown','ic sm')}WILYKUN</span>
   </div>
+  <div class="dev-layout">
+  <div class="dev-side">
   <section class="card panel dev-hero">
     <span class="legal-ic" style="color:#4ade80;background:#4ade8022">${icon('bot','ic lg')}</span>
     <div><h2>Bot MD</h2><p>Panel jadibot WhatsApp: pairing cepat dari web, durasi realtime
     (pause saat bot mati), multi-fitur, dan watchdog yang menjaga panel tetap online.</p></div>
   </section>
-  <section class="stat-grid server-grid">
-    ${card('bolt','#fbbf24','Cepat','Pairing kode langsung dari panel, bot jalan dalam hitungan detik.')}
-    ${card('shield','#4ade80','Aman','Sesi tiap member terpisah, owner terdetek otomatis per nomor.')}
-    ${card('clock','#22d3ee','Online 24/7','Watchdog realtime memantau panel dan menyalakan lagi bila mati.')}
-    ${card('spark','#c4b5fd','Multi Fitur','Ratusan perintah: stiker, unduhan, grup, dan banyak lagi.')}
-    ${card('gauge','#f472b6','Durasi Realtime','Sisa durasi berjalan hanya saat bot online, adil dan akurat.')}
-    ${card('users','#4ade80','Multi Member','Tiap member punya akun, sesi, dan pengaturan sendiri.')}
-  </section>
+
   <section class="dev-contact">
     <a class="card stat dev-card dev-link" href="https://wa.me/6289688206739" target="_blank" rel="noopener"><div class="s-label"><span class="server-ic" style="color:#4ade80;background:#4ade8022">${icon('phone','ic sm')}</span>Owner WhatsApp</div><p class="s-note">Chat owner langsung · Comperid Bang Wily</p></a>
     <a class="card stat dev-card dev-link" href="https://t.me/Wilykun1994" target="_blank" rel="noopener"><div class="s-label"><span class="server-ic" style="color:#38bdf8;background:#38bdf822">${icon('mail','ic sm')}</span>Owner Telegram</div><p class="s-note">Chat owner di Telegram</p></a>
@@ -2114,7 +2109,17 @@ function renderDeveloper() {
   <section class="card panel dev-note">${icon('mail','ic sm')}
     <p>Mau jadibot atau tanya-tanya? Minta akses ke owner lewat tombol di bawah.</p>
     <button type="button" class="btn primary small" data-go-request>${icon('mail','ic sm')}Minta Akses</button>
-  </section>`;
+  </section>
+  </div>
+  <section class="dev-grid">
+    ${card('bolt','#fbbf24','Cepat','Pairing kode langsung dari panel, bot jalan dalam hitungan detik.')}
+    ${card('shield','#4ade80','Aman','Sesi tiap member terpisah, owner terdetek otomatis per nomor.')}
+    ${card('clock','#22d3ee','Online 24/7','Watchdog realtime memantau panel dan menyalakan lagi bila mati.')}
+    ${card('spark','#c4b5fd','Multi Fitur','Ratusan perintah: stiker, unduhan, grup, dan banyak lagi.')}
+    ${card('gauge','#f472b6','Durasi Realtime','Sisa durasi berjalan hanya saat bot online, adil dan akurat.')}
+    ${card('users','#4ade80','Multi Member','Tiap member punya akun, sesi, dan pengaturan sendiri.')}
+  </section>
+  </div>`;
   app.querySelector('[data-go-request]').onclick = () => go('request');
   window.scrollTo({ top: 0, behavior: 'instant' });
 }

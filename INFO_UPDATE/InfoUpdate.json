@@ -1,6 +1,13 @@
 {
-  "updatedAt": "2026-12-17T14:03:00+07:00",
+  "updatedAt": "2026-12-17T14:20:00+07:00",
   "updates": [
+    {
+      "day": "Kamis, 17 Des 2026",
+      "time": "14.20 WIB",
+      "title": "Developer dua bagian berdampingan, Info Server dipulihkan",
+      "tag": "Perbaikan",
+      "description": "Layout halaman Developer diperbaiki beneran **tidak full kolom**: sekarang *dua bagian berdampingan* di `botmd.my.id`, sebelah kiri kartu Bot MD plus kontak owner, sebelah kanan enam kartu fitur dua kolom tiga baris penuh tanpa slot kosong, menggantikan susunan ~~empat kolom yang menyisakan dua slot kosong~~ dan ~~tiga kolom lebar penuh~~ sebelumnya. Perbaikan ini juga mengembalikan grid Info Server ke aturan aslinya karena perubahan sebelumnya sempat memakai class bersama, jadi halaman lain tidak ikut berubah dan tidak salah sasaran.\n\n1. Desktop: sisi kiri Bot MD, WhatsApp, Telegram, Facebook, dan Minta Akses\n2. Desktop: sisi kanan Cepat, Aman, Online 24/7, Multi Fitur, Durasi Realtime, Multi Member\n3. Mobile: fitur tetap dua kolom dan kontak owner tiga kartu sejajar ringkas\n4. Info Server kembali empat kolom desktop, tiga kolom tablet, dua kolom mobile\n\n- Simbol SVG berwarna tetap sesuai konteks tiap kartu\n- Nomor owner tetap tersembunyi, kontak tetap bisa diketuk\n- Class layout khusus Developer, tidak mengganggu halaman lain\n\n> Developer sekarang berdampingan ringkas, bukan full kolom, dan Info Server tidak ikut berubah."
+    },
     {
       "day": "Kamis, 17 Des 2026",
       "time": "14.11 WIB",

@@ -1298,8 +1298,15 @@ table.members .m-sub{white-space:normal}
 @media (max-width:760px){.dev-contact{grid-template-columns:1fr}}
 .dev-link{transition:transform .15s}
 .dev-link:hover{transform:translateY(-3px)}
-.server-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-@media (max-width:760px){.server-grid{grid-template-columns:1fr 1fr}}
 .dev-card .server-ic{width:34px;height:34px}
-.server-grid{grid-template-columns:repeat(4,1fr)}
-@media (max-width:760px){.server-grid{grid-template-columns:1fr 1fr}}
+/* Developer: dua bagian berdampingan, bukan full kolom; khusus halaman ini */
+.dev-layout{display:grid;grid-template-columns:minmax(280px,360px) 1fr;gap:14px;align-items:start}
+.dev-side{display:grid;gap:12px;min-width:0}
+.dev-side .dev-contact{grid-template-columns:1fr;margin:0}
+.dev-side .dev-note{margin:0}
+.dev-side .dev-hero{padding:16px}
+.dev-side .dev-link{padding:14px 16px}
+.dev-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;min-width:0}
+.dev-grid .dev-card{padding:16px}
+@media (max-width:900px){.dev-layout{grid-template-columns:1fr}.dev-side .dev-contact{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:760px){.dev-grid{grid-template-columns:1fr 1fr;gap:10px}.dev-grid .dev-card{padding:13px 12px}.dev-side .dev-contact{grid-template-columns:repeat(3,1fr);gap:8px}.dev-side .dev-link{padding:12px 10px}.dev-side .dev-link .s-label{font-size:10px;letter-spacing:.02em;flex-wrap:wrap}.dev-side .dev-link .s-note{font-size:11px}}
