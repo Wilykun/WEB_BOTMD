@@ -3,6 +3,13 @@
   "updates": [
     {
       "day": "Kamis, 17 Des 2026",
+      "time": "11.39 WIB",
+      "title": "Daftar Member posisi tengah rapi",
+      "tag": "Tampilan",
+      "description": "Isi list member kini **di tengah** rapi: avatar, nama, badge, Runtime Bot, dan Sisa Durasi, desktop maupun mobile."
+    },
+    {
+      "day": "Kamis, 17 Des 2026",
       "time": "11.36 WIB",
       "title": "Daftar Member desktop lebih kecil rapi",
       "tag": "Tampilan",

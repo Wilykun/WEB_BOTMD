@@ -1236,3 +1236,7 @@ table.members .m-sub{white-space:normal}
   .gh-col b{font-size:12px}
   .gh-spoiler-name .badge{font-size:11px;padding:3px 8px}
 }
+.gh-spoiler{justify-content:center;text-align:center}
+.gh-spoiler-name{justify-content:center}
+.gh-spoiler-cols{margin-left:0;justify-content:center}
+.spoiler-chev{margin-left:0}
