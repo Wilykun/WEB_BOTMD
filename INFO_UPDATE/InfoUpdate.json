@@ -3,6 +3,13 @@
   "updates": [
     {
       "day": "Kamis, 17 Des 2026",
+      "time": "11.47 WIB",
+      "title": "Daftar Member horizontal dua kolom",
+      "tag": "Tampilan",
+      "description": "List member kini **horizontal maksimal 2 kolom**, lalu lanjut 2 lagi di bawahnya, rapi pas di desktop maupun mobile dengan susunan baris nama, badge, Masa Aktif, Runtime Bot, dan Sisa Durasi tetap di tengah."
+    },
+    {
+      "day": "Kamis, 17 Des 2026",
       "time": "11.42 WIB",
       "title": "Daftar Member susunan baris rapi",
       "tag": "Tampilan",

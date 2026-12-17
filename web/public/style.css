@@ -1247,3 +1247,7 @@ table.members .m-sub{white-space:normal}
 
 .gh-spoiler-name{display:flex;flex-direction:column;align-items:center;gap:6px}
 .gh-row-line{display:inline-flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.gh-list{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px}
+.gh-list-head{grid-column:1/-1}
+.gh-row{border:1px solid var(--line);border-radius:12px}
+@media (max-width:760px){.gh-list{grid-template-columns:1fr 1fr;gap:8px;padding:8px}}
