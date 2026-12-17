@@ -1462,3 +1462,6 @@ table.members .m-sub{white-space:normal}
   .dev-layout{grid-template-columns:330px minmax(0,1fr);gap:16px}
   .dev-feature{padding:19px}
 }
+
+/* Fix: kartu profil Developer bukan flex baris; teks + pil di bawah judul. */
+.dev-layout .dev-profile{display:block}

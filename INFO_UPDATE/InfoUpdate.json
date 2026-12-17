@@ -1,6 +1,13 @@
 {
-  "updatedAt": "2026-12-17T14:39:54+07:00",
+  "updatedAt": "2026-12-17T14:42:11+07:00",
   "updates": [
+    {
+          "day": "Kamis, 17 Des 2026",
+          "time": "14.42 WIB",
+          "title": "Fix teks profil Developer desktop terjepit",
+          "tag": "Bug",
+          "description": "Saat mode desktop halaman Developer di `botmd.my.id` dicek langsung di layar lebar, ketahuan teks deskripsi kartu profil Bot MD **terjepit jadi kolom sempit di tepi kanan kartu** dan terpotong, sementara pil *Online 24/7, Pairing Cepat, dan Durasi Realtime* tidak terlihat, padahal di mobile tampilannya sudah benar. Penyebabnya aturan lama kartu hero yang menyusun isi sebaris, sehingga judul, paragraf, dan pil berebut tempat dalam satu baris di desktop; sekarang kartu profil ditegaskan menyusun isi **ke bawah secara normal**: baris avatar dan judul di atas, paragraf deskripsi melebar penuh di tengah, lalu tiga pil keunggulan di bawahnya, menggantikan susunan ~~sebaris yang menjepit teks~~.\n\n1. Desktop: avatar, label Owner & Developer, judul Bot MD, dan pil Online tetap sebaris di atas\n2. Paragraf deskripsi kini melebar penuh, tidak terpotong di batas kartu\n3. Pil Online 24/7, Pairing Cepat, dan Durasi Realtime tampil lagi di bawah paragraf\n4. Mobile tetap seperti sebelumnya, kontak tiga sejajar dan fitur dua kolom\n\n- Fix hanya menyentuh kartu profil halaman Developer, tidak salah sasaran\n- Layout desktop tetap dua bagian sama tinggi tanpa slot kosong\n- Logo WhatsApp, Telegram, dan Facebook tetap berwarna sesuai layanan\n- Dicek ulang di viewport desktop lebar sesudah perbaikan\n\n> Teks profil Developer di desktop sekarang utuh dan terbaca, tidak terjepit lagi."
+    },
     {
           "day": "Kamis, 17 Des 2026",
           "time": "14.39 WIB",
