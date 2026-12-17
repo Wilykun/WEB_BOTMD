@@ -801,7 +801,7 @@ function botCardHtml(bot, isAdmin) {
       'terputus': bot?.sessionSaved ? 'Bot nomor +' + number + ' sedang terputus, sesi tersimpan. Tekan START atau tunggu reconnect otomatis.' : 'Bot nomor +' + number + ' sedang terputus. Pairing lagi untuk menyambungkan ulang.',
       'memulai': 'Bot +' + number + ' sedang dimulai dari sesi tersimpan…',
       'pairing-kedaluwarsa': 'Kode pairing untuk +' + number + ' sudah kedaluwarsa. Minta kode baru di bawah ini.',
-      'kedaluwarsa': 'Durasi akun habis, bot +' + number + ' sudah berhenti. Minta perpanjangan ke owner, lalu pairing lagi.',
+      'kedaluwarsa': 'Durasi akun habis, bot +' + number + ' sudah berhenti. Sesi tersimpan aman, minta perpanjangan ke owner lalu tekan START tanpa pairing ulang.',
       'berhenti': bot?.sessionSaved ? 'Bot +' + number + ' berhenti, sesi tetap tersimpan. Tekan START untuk jalan lagi tanpa pairing ulang.' : 'Bot +' + number + ' berhenti dan belum ada sesi tersimpan. Pairing lagi kalau mau menjalankan.',
       'gagal': bot?.error || 'Pairing gagal. Pastikan nomor terdaftar di WhatsApp, lalu coba lagi.',
       'sesi-keluar': 'Sesi bot +' + number + ' sudah keluar (perangkat tertaut dihapus). Pairing lagi untuk menyambungkan ulang.',

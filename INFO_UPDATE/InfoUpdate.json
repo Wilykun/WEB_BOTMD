@@ -1,6 +1,13 @@
 {
-  "updatedAt": "2026-12-17T14:42:11+07:00",
+  "updatedAt": "2026-12-17T15:08:18+07:00",
   "updates": [
+    {
+          "day": "Kamis, 17 Des 2026",
+          "time": "15.08 WIB",
+          "title": "Notif masa aktif 3 2 1 hari dan habis beneran terkirim",
+          "tag": "Fitur Bot",
+          "description": "Notifikasi masa aktif jadibot di `botmd.my.id` diperbaiki **sampai beneran terkirim ke nomor WhatsApp member itu sendiri**, bukan cuma tercatat di panel: sebelumnya panel mengirim perintah peringatan ke worker, tetapi worker *belum punya pengirimnya*, jadi pesan 3 hari, 2 hari, 1 hari, dan habis tidak pernah sampai, sementara panel sudah menandainya seolah terkirim, dan tanda itu juga tidak pernah dibersihkan sesudah perpanjang. Sekarang worker mengirim pesan lewat socket jadibot member yang bersangkutan lalu **mengonfirmasi balik ke panel**, dan panel hanya menandai tahap itu terkirim sesudah konfirmasi berhasil; kalau gagal, dicoba lagi sekitar semenit kemudian, bukan tiap detik dan bukan menunggu lama, jadi realtime tanpa spam. Kata-katanya dibuat **berbeda dan sesuai konteks tiap tahap**: sisa kurang dari 3 hari nadanya pengingat santai, kurang dari 2 hari lebih mendesak, kurang dari 1 hari ditandai hari terakhir, dan habis menjelaskan bot berhenti tetapi sesi tersimpan aman, semuanya menampilkan akun, sisa tepatnya dalam hari jam menit, harga perpanjang Rp10.000 per 30 hari, dan tautan owner, menggantikan teks pendek ~~sama rata tanpa sisa tepatnya~~ sebelumnya.\n\n1. Sisa kurang dari 3 hari: pengingat perpanjang biar bot tidak berhenti di tengah jalan\n2. Sisa kurang dari 2 hari: peringatan lebih mendesak supaya tidak telat perpanjang\n3. Sisa kurang dari 1 hari: hari terakhir, bot berhenti otomatis kalau tidak diperpanjang\n4. Sisa habis: bot berhenti, sesi tersimpan, perpanjang bisa jalan lagi tanpa pairing ulang\n\n- Tiap tahap hanya terkirim sekali per siklus, reconnect dan restart panel tidak mengulanginya\n- Bot yang pause atau belum pairing tidak diperingatkan dan tidak ditandai, durasi beku tetap adil\n- Perpanjang mengaktifkan lagi peringatan siklus berikutnya, termasuk perpanjang dari habis\n- Welcome hanya sekali saat pertama pairing kode atau QR, reconnect berikutnya diam tidak spam\n- Saat habis bot di-pause tanpa menghapus sesi, timer lama tidak menghapus sesi diam-diam\n\n> Member sekarang diperingatkan tepat waktu di nomornya sendiri: 3 hari, 2 hari, 1 hari, lalu habis, sekali tiap tahap dan kata-katanya sesuai sisa waktunya."
+    },
     {
           "day": "Kamis, 17 Des 2026",
           "time": "14.42 WIB",

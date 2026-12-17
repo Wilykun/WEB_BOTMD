@@ -46,6 +46,9 @@ try {
 }
 
 const PAIRING_TTL_MS = 3 * 60 * 1000 // sama dengan PAIRING_TIMEOUT_MS jadibot
+// Mode panel web: durasi diatur panel (pause-clock). Timer expiry
+// internal jadibot tidak boleh menghapus sesi / kirim notif dobel.
+global.__panelJadibotMode = true
 
 // username -> { username, number, status, pairingCode, pairingExpiresAt,
 //               connectedAt, expiresAt, error }
@@ -284,6 +287,39 @@ async function pairBot({ username, number, expiresAt, settings, method, customCo
   }
 }
 
+// Peringatan masa aktif (3/2/1 hari/habis) dari panel: kirim lewat
+// socket jadibot member itu sendiri ke nomornya, lalu konfirmasi ke
+// panel. Panel hanya menandai terkirim kalau konfirmasi ok=true.
+async function notifyBot({ username, number, key, text }) {
+  number = String(number || '').replace(/[^0-9]/g, '')
+  const owner = bots.get(username)
+  const sock = number && owner?.number === number ? jadibotMap.get(number) : null
+  if (!sock || !text) {
+    emit({ type: 'notify-result', username, key, ok: false })
+    return
+  }
+  try {
+    await sock.sendMessage(`${number}@s.whatsapp.net`, { text })
+    const b = bots.get(username)
+    if (b) botLog(b, `[OK] peringatan masa aktif (${key}) terkirim ke nomor member.`, 'ok')
+    emit({ type: 'notify-result', username, key, ok: true })
+  } catch (e) {
+    console.error(`[worker:${username}] peringatan masa aktif gagal:`, e?.message || e)
+    emit({ type: 'notify-result', username, key, ok: false })
+  }
+}
+
+// Durasi habis dari panel: berhenti tanpa menghapus sesi, supaya
+// perpanjang bisa jalan lagi tanpa pairing ulang.
+async function pauseBot({ username }) {
+  const b = bots.get(username)
+  if (!b || !b.number) return
+  try { await pauseJadibot(b.number) } catch {}
+  Object.assign(b, { pairingCode: null, pairingExpiresAt: null, qrDataUrl: null, qrExpiresAt: null, connectedAt: null })
+  botLog(b, '[!!] durasi habis, bot berhenti. Sesi tersimpan, perpanjang untuk jalan lagi tanpa pairing ulang.', 'err', 'restart')
+  setStatus(b, 'kedaluwarsa')
+}
+
 async function stopBot({ username }) {
   const b = bots.get(username)
   if (!b || !b.number) {
@@ -460,6 +496,8 @@ rl.on('line', async (line) => {
   try {
     if (cmd.cmd === 'pair') await pairBot(cmd)
     else if (cmd.cmd === 'stop') await stopBot(cmd)
+    else if (cmd.cmd === 'pause') await pauseBot(cmd)
+    else if (cmd.cmd === 'notify') await notifyBot(cmd)
     else if (cmd.cmd === 'control') await controlBot(cmd)
     else if (cmd.cmd === 'set-expiry') setExpiry(cmd)
     else if (cmd.cmd === 'settings') applySettings(cmd)

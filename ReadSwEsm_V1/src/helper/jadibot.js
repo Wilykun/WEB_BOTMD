@@ -1087,6 +1087,14 @@ function msgOwnerExpired(number) {
 
 async function expireJadibot(number, sendReply = null) {
   number = String(number || '').replace(/[^0-9]/g, '')
+  // Panel web: panel yang mengatur durasi + notif habis ke member.
+  // Di sini cukup berhenti tanpa menghapus sesi dan tanpa notif dobel,
+  // supaya perpanjang tidak perlu pairing ulang (aturan Wily).
+  if (global.__panelJadibotMode) {
+    await pauseJadibot(number)
+    console.log(`[JADIBOT] ⏰ ${number} durasi habis (panel) → bot berhenti, sesi tersimpan`)
+    return
+  }
 
   // Guard: cegah double-expiry untuk nomor yang sama (race condition)
   if (expiringJadibot.has(number)) return
@@ -3482,6 +3490,7 @@ async function startJadibotQR(number, sendReply, sendImage, mainBotNumber, durat
     /* ===== CONNECTED ===== */
     if (connection === 'open') {
       panelSession(number, 'valid', 'ok', '[OK] sesi valid — WhatsApp terhubung, bot aktif.')
+      const _qrFirstOpen = !hasConnected
       hasConnected = true
       const _connectTs = Date.now()
       jadibotMap.set(number, sock)
@@ -3543,6 +3552,9 @@ async function startJadibotQR(number, sendReply, sendImage, mainBotNumber, durat
         console.log(`${_LC2}│${_LR2} ${_exIcon} ${_exLabel}`)
         console.log(`${_LC2}╰${_line2}╯${_LR2}`)
       }
+      // Welcome hanya sekali saat pertama terhubung dari pairing QR.
+      // Reconnect berikutnya diam, tidak spam ke nomor member (Wily).
+      if (!hasRequestedDuration || !_qrFirstOpen) return
       try { if (reactFn) await reactFn('✅') } catch {}
 
       // Cek mode pairing — v2 = kirim welcome ke nomor tujuan, v1 = tidak
@@ -3989,6 +4001,10 @@ async function stopJadibot(number, sendReply) {
    file sesi + expiry tetap — START lagi menyambung tanpa pairing ulang. */
 async function pauseJadibot(number) {
   number = String(number || '').replace(/[^0-9]/g, '')
+  // Timer expiry internal ikut berhenti saat pause: durasi pause-clock
+  // diatur panel, timer lama tidak boleh menembak saat bot berhenti.
+  if (expiryTimers.has(number)) { clearTimeout(expiryTimers.get(number)); expiryTimers.delete(number) }
+  clearJadibotExpiryWarningTimers(number)
   const sock = jadibotMap.get(number) || startingSocketMap.get(number)
   stoppingJadibot.add(number)
   try { sock?.ev?.removeAllListeners(); if (sock?.ws) sock.ws.close() } catch {}

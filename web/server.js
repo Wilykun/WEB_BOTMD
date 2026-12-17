@@ -253,6 +253,8 @@ if (!store.admin.botNumber) store.admin.botNumber = null;
 // ---------- bot worker (jadibot ReadSwEsm_V1) ----------
 const BOT_DIR = path.join(ROOT, 'ReadSwEsm_V1');
 const botStates = new Map(); // username -> status bot dari worker
+const expiryWarnAttempts = new Map(); // username -> {key, at} percobaan peringatan terakhir
+const expiryStopPending = new Map(); // username -> waktu durasi habis, stop menunggu notif habis terkirim
 let botWorker = null;
 let botWorkerReady = false;
 let botWorkerRestarts = 0;
@@ -356,6 +358,20 @@ function startBotWorker() {
           botWorkerReady = true;
           botWorkerRestarts = 0;
           botSend({ cmd: 'restore', bots: restoreList() });
+        } else if (msg.type === 'notify-result' && msg.username && msg.key) {
+          // Peringatan masa aktif hanya ditandai terkirim sesudah worker
+          // mengonfirmasi pesan WhatsApp benar-benar terkirim.
+          if (msg.ok) {
+            const m = store.members.find(x => x.username === msg.username);
+            if (m && m.expiryWarned !== msg.key) {
+              m.expiryWarned = msg.key; m.expiryWarnedV2 = true; saveStore(store);
+            }
+          } else {
+            // Gagal terkirim: coba lagi sekitar 60 detik lagi (bukan
+            // tiap detik, bukan menunggu 5 menit) — realtime tanpa spam.
+            const att = expiryWarnAttempts.get(msg.username);
+            if (att && att.key === msg.key) att.at = Date.now() - 4 * 60 * 1000;
+          }
         } else if (msg.type === 'bot' && msg.bot?.username) {
           msg.bot.log = mergeBotLog(msg.bot.username, msg.bot.log);
           botStates.set(msg.bot.username, msg.bot);
@@ -455,22 +471,87 @@ setInterval(() => {
         m.remainingMs = 0; m.runtimeState = 'pause'; m.lastStoppedAt = now;
         m.runtimeTotalMs = 0; m.runtimeResetAt = now; m.runtimeResetReason = 'durasi-habis';
         m.lastRunStartedAt = null;
-        botSend({ cmd: 'stop', username: m.username });
+        // Stop ditunda sebentar supaya notif 'habis' sempat terkirim
+        // lewat socket yang masih terhubung (maks 20 detik, lihat bawah).
+        expiryStopPending.set(m.username, now);
       }
     } else if (m.runtimeState === 'jalan') {
       m.runtimeState = 'pause'; m.lastStoppedAt = now; dirty = true;
     }
+    // Tanda lama (sebelum ada handler notify di worker) bukan bukti
+    // terkirim: bersihkan sekali supaya tahapnya bisa dikirim beneran.
+    if (m.expiryWarned && !m.expiryWarnedV2) { delete m.expiryWarned; dirty = true; }
+    // Perpanjang sampai di atas 3 hari = peringatan siklus berikutnya aktif lagi.
+    if ((m.remainingMs || 0) > 3 * 86400000 && (m.expiryWarned || m.expiryWarnedV2)) {
+      delete m.expiryWarned; delete m.expiryWarnedV2; dirty = true;
+    }
+    // Sudah diperpanjang dari habis (sisa > 0): tanda 'habis' lama
+    // dibersihkan supaya tahap 3/2/1/habis berikutnya tetap terkirim.
+    if ((m.remainingMs || 0) > 0 && m.expiryWarned === 'habis') {
+      delete m.expiryWarned; delete m.expiryWarnedV2; dirty = true;
+    }
     const _days = Math.ceil((m.remainingMs || 0) / 86400000);
     const _warnKey = (m.remainingMs || 0) <= 0 ? 'habis' : (_days <= 3 ? String(_days) : null);
-    if (_warnKey && m.expiryWarned !== _warnKey && m.botNumber) {
-      m.expiryWarned = _warnKey; dirty = true;
-      const _texts = {
-        '3': 'Sisa masa aktif jadibot kamu 3 hari lagi. Perpanjang sekarang biar bot tidak berhenti.',
-        '2': 'Sisa masa aktif jadibot kamu 2 hari lagi. Segera perpanjang ya.',
-        '1': 'Sisa masa aktif jadibot kamu 1 hari lagi. Hari terakhir sebelum bot berhenti.',
-        'habis': 'Masa aktif jadibot kamu sudah habis dan bot berhenti. Sesi tersimpan, perpanjang untuk jalan lagi tanpa pairing ulang.'
-      };
-      botSend({ cmd: 'notify', username: m.username, number: m.botNumber, text: _texts[_warnKey] });
+    // 3/2/1 hari hanya saat bot benar-benar jalan (durasi pause/belum
+    // pairing tidak diperingatkan dan tidak ditandai). 'habis' dicoba
+    // juga sesudah berhenti, tapi hanya ditandai sesudah worker konfirmasi.
+    if (_warnKey && m.expiryWarned !== _warnKey && m.botNumber && !m.disabled
+        && (running || _warnKey === 'habis')) {
+      const _att = expiryWarnAttempts.get(m.username);
+      if (!_att || _att.key !== _warnKey || now - _att.at >= 5 * 60 * 1000) {
+        const _sisaMs = Math.max(0, m.remainingMs || 0);
+        const _sd = Math.floor(_sisaMs / 86400000);
+        const _sh = Math.floor(_sisaMs % 86400000 / 3600000);
+        const _sm = Math.floor(_sisaMs % 3600000 / 60000);
+        const _sisa = [_sd ? _sd + ' hari' : '', _sh ? _sh + ' jam' : '', _sm + ' menit']
+          .filter(Boolean).join(' ');
+        const _owner = 'https://wa.me/6289688206739';
+        const _texts = {
+          '3': '⏳ *PENGINGAT MASA AKTIF*\n\n'
+            + 'Halo, masa aktif jadibot kamu *kurang dari 3 hari* lagi.\n\n'
+            + '👤 Akun: `' + m.username + '`\n'
+            + '⏰ Sisa tepatnya: *' + _sisa + '*\n\n'
+            + 'Perpanjang dari sekarang biar bot tidak berhenti di tengah jalan. '
+            + 'Perpanjang *Rp10.000 / 30 hari*, sesi tetap sama tanpa pairing ulang.\n\n'
+            + '📞 Hubungi owner: ' + _owner + '\n'
+            + '> _Sisa durasi hanya berkurang saat bot jalan._',
+          '2': '⚠️ *MASA AKTIF TINGGAL 2 HARI*\n\n'
+            + 'Masa aktif jadibot kamu *kurang dari 2 hari* lagi, jangan sampai telat ya.\n\n'
+            + '👤 Akun: `' + m.username + '`\n'
+            + '⏰ Sisa tepatnya: *' + _sisa + '*\n\n'
+            + 'Segera perpanjang *Rp10.000 / 30 hari* supaya semua fitur lanjut berjalan '
+            + 'tanpa putus dan tanpa pairing ulang.\n\n'
+            + '📞 Hubungi owner: ' + _owner + '\n'
+            + '> _Sisa durasi hanya berkurang saat bot jalan._',
+          '1': '🚨 *HARI TERAKHIR MASA AKTIF*\n\n'
+            + 'Masa aktif jadibot kamu *kurang dari 1 hari* lagi. '
+            + 'Kalau tidak diperpanjang, bot akan berhenti otomatis saat durasi habis.\n\n'
+            + '👤 Akun: `' + m.username + '`\n'
+            + '⏰ Sisa tepatnya: *' + _sisa + '*\n\n'
+            + 'Perpanjang sekarang *Rp10.000 / 30 hari*, sesi tersimpan aman '
+            + 'dan bot lanjut tanpa pairing ulang.\n\n'
+            + '📞 Hubungi owner: ' + _owner + '\n'
+            + '> _Ini pengingat terakhir sebelum masa aktif habis._',
+          'habis': '⛔ *MASA AKTIF HABIS*\n\n'
+            + 'Masa aktif jadibot kamu sudah habis, jadi bot berhenti otomatis.\n\n'
+            + '👤 Akun: `' + m.username + '`\n'
+            + '⏰ Sisa durasi: *0 menit*\n\n'
+            + 'Tenang, *sesi kamu tersimpan aman*. Perpanjang *Rp10.000 / 30 hari* '
+            + 'dan bot bisa jalan lagi tanpa pairing ulang.\n\n'
+            + '📞 Hubungi owner: ' + _owner + '\n'
+            + '> _Terima kasih sudah memakai jadibot Bot MD._'
+        };
+        if (botSend({ cmd: 'notify', username: m.username, number: m.botNumber, key: _warnKey, text: _texts[_warnKey] }))
+          expiryWarnAttempts.set(m.username, { key: _warnKey, at: now });
+      }
+    }
+    if (expiryStopPending.has(m.username)
+        && (m.expiryWarned === 'habis' || m.disabled || !m.botNumber
+            || now - expiryStopPending.get(m.username) >= 20000)) {
+      expiryStopPending.delete(m.username);
+      // Pause, bukan stop: sesi member tersimpan supaya perpanjang
+      // tidak perlu pairing ulang (aturan Wily).
+      botSend({ cmd: 'pause', username: m.username });
     }
     if (m.disabled && botStates.get(m.username)?.status === 'terhubung')
       botSend({ cmd: 'stop', username: m.username });
