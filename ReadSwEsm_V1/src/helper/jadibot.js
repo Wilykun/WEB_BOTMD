@@ -2839,7 +2839,7 @@ async function startJadibot(number, sendReply, mainBotNumber, editMsg = null, se
 
       // ── Notif reconnect ke USER JADIBOT — persistent flag, sekali seumur sesi ─
       // Tidak dikirim ulang meski bot restart berkali-kali. Di-reset hanya saat fresh pairing.
-      if (!isFreshPairing && !isJadibotUserReconnectNotified(number)) {
+      if (false && !isFreshPairing && !isJadibotUserReconnectNotified(number)) { // Wily: notif hanya pertama pairing, reconnect jangan spam
         // Claim persistent dulu sebelum await
         markJadibotUserReconnectNotified(number)
         try {

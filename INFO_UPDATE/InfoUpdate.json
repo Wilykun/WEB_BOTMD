@@ -3,6 +3,13 @@
   "updates": [
     {
       "day": "Kamis, 17 Des 2026",
+      "time": "14.22 WIB",
+      "title": "Notif jadibot tidak spam reconnect",
+      "tag": "Bug",
+      "description": "Notif **JADIBOT ONLINE** ke nomor member kini hanya muncul *sekali saat pertama pairing atau QR code* di \\`botmd.my.id\\`, reconnect berikutnya ~~tidak dikirim lagi~~ supaya tidak spam.\n\n1. Pairing pertama notif welcome sekali\n2. Reconnect otomatis tanpa notif\n3. Restart panel tanpa notif dobel\n\n- Member tidak terganggu\n- Sisa masa aktif tetap di panel\n- Peringatan habis tetap terpisah\n\n> Bot kembali online diam-diam, tidak spam nomor sendiri."
+    },
+    {
+      "day": "Kamis, 17 Des 2026",
       "time": "14.20 WIB",
       "title": "Developer dua bagian berdampingan, Info Server dipulihkan",
       "tag": "Perbaikan",
