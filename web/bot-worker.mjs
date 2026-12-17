@@ -501,6 +501,10 @@ rl.on('line', async (line) => {
     else if (cmd.cmd === 'control') await controlBot(cmd)
     else if (cmd.cmd === 'set-expiry') setExpiry(cmd)
     else if (cmd.cmd === 'settings') applySettings(cmd)
+    else if (cmd.cmd === 'clear-log') {
+      const b = bots.get(cmd.username)
+      if (b) { b.log = []; emitBot(b) }
+    }
     else if (cmd.cmd === 'restore') await restoreBots(cmd.bots)
     else if (cmd.cmd === 'status') { for (const b of bots.values()) emitBot(b) }
     else if (cmd.cmd === 'shutdown') process.exit(0)

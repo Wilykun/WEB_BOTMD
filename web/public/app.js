@@ -624,7 +624,6 @@ function pairTutorialHtml(method, number) {
 
 // Console bot gaya terminal modern: header, status live, level berwarna,
 // timestamp, auto-scroll (pause saat user membaca ke atas), salin + bersihkan.
-let botLogClearedAt = 0;
 let botLogPaused = false;
 let botLogFilter = 'semua';
 function logLevel(kind, text) {
@@ -660,7 +659,7 @@ function logTime(t) {
   return [d.getHours(), d.getMinutes(), d.getSeconds()].map(n => String(n).padStart(2, '0')).join('.');
 }
 function visibleBotLog(bot) {
-  return (Array.isArray(bot?.log) ? bot.log : []).filter(l => (l.t || 0) > botLogClearedAt);
+  return Array.isArray(bot?.log) ? bot.log : [];
 }
 function botLogHtml(bot) {
   // Console hanya tampil saat bot terhubung atau sedang menyambung dari
@@ -669,7 +668,6 @@ function botLogHtml(bot) {
   if (!['terhubung', 'memulai', 'restarting'].includes(bot?.status)) return '';
   const log = visibleBotLog(bot);
   const all = Array.isArray(bot?.log) ? bot.log : [];
-  if (!all.length) return '';
   const waiting = bot.status === 'menunggu-pairing';
   const counts = { semua: log.length, cmd: 0, readsw: 0, sistem: 0, restart: 0, error: 0 };
   for (const l of log) counts[logCategory(l)]++;
@@ -683,7 +681,7 @@ function botLogHtml(bot) {
       ${waiting ? '<span class="pair-spinner" aria-label="Memproses"></span>' : ''}
       <span class="pair-log-tools">
         <button type="button" class="pair-log-btn" id="bot-log-copy" title="Salin log">${icon('copy', 'ic sm')}<span>Salin</span></button>
-        <button type="button" class="pair-log-btn" id="bot-log-clear" title="Bersihkan tampilan log">${icon('trash', 'ic sm')}<span>Bersihkan</span></button>
+        <button type="button" class="pair-log-btn" id="bot-log-clear" title="Hapus log bot">${icon('trash', 'ic sm')}<span>Bersihkan</span></button>
       </span></div>
     <div class="pair-log-cats" role="tablist" aria-label="Kategori log">${LOG_CATEGORIES.map(([key, ic, label]) =>
       `<button type="button" role="tab" aria-selected="${botLogFilter === key}" data-log-cat="${key}" class="pair-log-cat cat-${key} ${botLogFilter === key ? 'active' : ''}">${icon(ic, 'ic sm')}${label}<span class="cat-count">${counts[key]}</span></button>`).join('')}
@@ -692,7 +690,7 @@ function botLogHtml(bot) {
       const [tag, cls] = logLevel(l.kind, l.text);
       const cat = logCategory(l);
       return `<div class="pair-log-line ${cls}"><span class="log-time">${logTime(l.t)}</span><span class="log-tag ${cls}">${tag}</span><span class="log-cat cat-${cat}">${LOG_CAT_LABELS[cat]}</span><span class="log-text">${esc(l.text)}</span></div>`;
-    }).join('') : '<div class="pair-log-line dim"><span class="log-text">Log dibersihkan — kejadian baru akan tampil di sini.</span></div>'}
+    }).join('') : '<div class="pair-log-line dim"><span class="log-text">' + (botLogFilter === 'semua' ? 'Log kosong — kejadian baru akan tampil di sini.' : 'Tidak ada log kategori ini.') + '</span></div>'}
       ${waiting ? '<div class="pair-log-line dim"><span class="log-time">' + logTime(Date.now()) + '</span><span class="log-tag info">INFO</span><span class="log-text">menunggu WhatsApp<span class="intro-cursor"></span></span></div>' : ''}
     </div>
     ${botLogPaused ? '<button type="button" class="pair-log-resume" id="bot-log-resume">Scroll dijeda — ketuk untuk lanjut ke log terbaru</button>' : ''}
@@ -861,7 +859,7 @@ function paintBotCard(elId, bot, isAdmin, force = false) {
   if (!el || !bot) return;
   botState = bot;
   const sig = [bot.status, bot.number, bot.method, bot.pairingCode, bot.qrDataUrl, bot.error,
-    (bot.log || []).length, (bot.log || []).at(-1)?.t || 0, botLogClearedAt, botLogPaused, botLogFilter, bot.sessionSaved, showPairForm, pairMethod, pairStep, pairNumberDraft, pairCodeMode].join('|');
+    (bot.log || []).length, (bot.log || []).at(-1)?.t || 0, botLogPaused, botLogFilter, bot.sessionSaved, showPairForm, pairMethod, pairStep, pairNumberDraft, pairCodeMode].join('|');
   if (sig === botCardSig && el.innerHTML) { tickPairCountdown(); return; }
   const typing = ['bot-number', 'bot-custom-code'].includes(document.activeElement?.id);
   if (!force && typing && bot.status !== 'menunggu-pairing' && bot.status !== 'terhubung') return;
@@ -894,12 +892,18 @@ function paintBotCard(elId, bot, isAdmin, force = false) {
     catch { toast('Gagal menyalin log otomatis.', true); }
   };
   const logClear = el.querySelector('#bot-log-clear');
-  if (logClear) logClear.onclick = () => {
-    botLogClearedAt = Date.now();
-    botLogPaused = false;
-    botCardSig = '';
-    paintBotCard(elId, botState, isAdmin, true);
-    toast('Tampilan log dibersihkan.');
+  if (logClear) logClear.onclick = async () => {
+    logClear.disabled = true;
+    try {
+      const data = await api('/api/bot/log/clear', { method: 'POST' });
+      botLogPaused = false;
+      botCardSig = '';
+      paintBotCard(elId, data.bot, isAdmin, true);
+      toast('Log dibersihkan.');
+    } catch (ex) {
+      logClear.disabled = false;
+      toast(ex.message, true);
+    }
   };
   const logResume = el.querySelector('#bot-log-resume');
   if (logResume) logResume.onclick = () => {

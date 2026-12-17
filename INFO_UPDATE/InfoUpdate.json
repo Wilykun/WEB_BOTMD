@@ -1,6 +1,13 @@
 {
-  "updatedAt": "2026-12-17T15:41:08+07:00",
+  "updatedAt": "2026-12-17T15:42:35+07:00",
   "updates": [
+    {
+          "day": "Kamis, 17 Des 2026",
+          "time": "15.42 WIB",
+          "title": "Bersihkan log beneran terhapus, refresh tidak balik lagi",
+          "tag": "Bug",
+          "description": "Tombol **Bersihkan** di console `botmd@panel: ~/console` diperbaiki di `botmd.my.id`: sebelumnya tombol itu hanya menyembunyikan log di *tampilan browser saat itu saja*, jadi sesudah halaman di-refresh log lama yang sama muncul lagi seperti semula, seolah-olah tidak pernah dihapus. Penyebabnya penanda log dibersihkan hanya disimpan di ingatan halaman dan hilang setiap refresh, sementara log aslinya di server dan mesin bot tidak pernah disentuh. Sekarang menekan Bersihkan **menghapus log akun itu di server dan di mesin bot sekaligus**, khusus log bot milik akun yang sedang login, jadi refresh, tutup-buka halaman, atau pindah perangkat tidak memunculkan log lama lagi; yang tampil sesudahnya hanya kejadian baru yang benar-benar terjadi setelah log dibersihkan, menggantikan perilaku ~~dibersihkan di layar lalu balik lagi sesudah refresh~~ sebelumnya.\n\n1. Bot terhubung, tekan Bersihkan di console\n2. Log lama terhapus di server dan mesin bot, bukan cuma di layar\n3. Refresh halaman: log lama tidak kembali\n4. Kejadian baru sesudah itu tetap tercatat realtime seperti biasa\n\n- Console tetap tampil saat bot terhubung, dengan tulisan log kosong\n- Jumlah kategori log ikut kembali nol sesudah dibersihkan\n- Log member lain tidak ikut terhapus, hanya log akun sendiri\n- Sesi, durasi, dan pengaturan bot tidak berubah sama sekali\n\n> Sekali dibersihkan log lama hilang beneran, refresh tidak mengembalikannya lagi."
+    },
     {
           "day": "Kamis, 17 Des 2026",
           "time": "15.41 WIB",

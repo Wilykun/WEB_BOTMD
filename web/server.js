@@ -1313,6 +1313,16 @@ async function handleApi(req, res, url) {
     botSend({ cmd: 'stop', username: u.username });
     return sendJson(res, 202, { serverTime: now, bot: ownBot(u) });
   }
+  if (p === '/api/bot/log/clear' && req.method === 'POST') {
+    const u = currentUser(req);
+    if (!u) return sendJson(res, 401, { error: 'Belum login.' });
+    // Hapus di server DAN worker, bukan cuma tampilan browser, supaya
+    // refresh / ganti perangkat tidak memunculkan log lama lagi.
+    const cur = botStates.get(u.username);
+    if (cur) cur.log = [];
+    botSend({ cmd: 'clear-log', username: u.username });
+    return sendJson(res, 200, { serverTime: now, bot: ownBot(u) });
+  }
   // Pengaturan bot sendiri: simbol prefix, nomor owner, sticker package.
   if (p === '/api/bot/settings' && req.method === 'GET') {
     const u = currentUser(req);
