@@ -3,6 +3,13 @@
   "updates": [
     {
       "day": "Kamis, 17 Des 2026",
+      "time": "14.10 WIB",
+      "title": "Developer full kolom simbol warna",
+      "tag": "Tampilan",
+      "description": "Isi halaman Developer kini **full kolom rapi** dengan *simbol SVG berwarna sesuai konteks* di \\`botmd.my.id\\`, menggantikan susunan lama ~~tidak penuh kolom~~.\n\n1. Cepat Aman Online 24/7 sejajar\n2. Multi Fitur Durasi Multi Member sejajar\n3. WhatsApp Telegram Facebook sejajar\n\n- Petir kuning untuk Cepat\n- Perisai hijau untuk Aman\n- Facebook biru untuk owner\n\n> Developer penuh kolom, simbol dan warna sesuai isinya."
+    },
+    {
+      "day": "Kamis, 17 Des 2026",
       "time": "14.05 WIB",
       "title": "Desain Developer ala kartu profil GitHub",
       "tag": "Tampilan",

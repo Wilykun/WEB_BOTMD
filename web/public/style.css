@@ -1298,3 +1298,6 @@ table.members .m-sub{white-space:normal}
 @media (max-width:760px){.dev-contact{grid-template-columns:1fr}}
 .dev-link{transition:transform .15s}
 .dev-link:hover{transform:translateY(-3px)}
+.server-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media (max-width:760px){.server-grid{grid-template-columns:1fr 1fr}}
+.dev-card .server-ic{width:34px;height:34px}
