@@ -3,6 +3,13 @@
   "updates": [
     {
       "day": "Kamis, 17 Des 2026",
+      "time": "14.11 WIB",
+      "title": "Developer tidak full kolom",
+      "tag": "Perubahan",
+      "description": "Halaman Developer dikembalikan **tidak full kolom**, *kartu lebih ringkas empat kolom* di \\`botmd.my.id\\`, susunan ~~tiga kolom penuh~~ dibatalkan sesuai owner.\n\n1. Cepat Aman Online Multi Fitur sejajar\n2. Durasi dan Multi Member di bawah\n3. Kontak owner tetap tiga kartu\n\n- Simbol warna tetap sesuai konteks\n- Facebook owner tetap ada\n- Mobile tetap rapi\n\n> Developer ringkas, bukan full kolom."
+    },
+    {
+      "day": "Kamis, 17 Des 2026",
       "time": "14.10 WIB",
       "title": "Developer full kolom simbol warna",
       "tag": "Tampilan",

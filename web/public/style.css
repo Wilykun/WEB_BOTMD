@@ -1301,3 +1301,5 @@ table.members .m-sub{white-space:normal}
 .server-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 @media (max-width:760px){.server-grid{grid-template-columns:1fr 1fr}}
 .dev-card .server-ic{width:34px;height:34px}
+.server-grid{grid-template-columns:repeat(4,1fr)}
+@media (max-width:760px){.server-grid{grid-template-columns:1fr 1fr}}
