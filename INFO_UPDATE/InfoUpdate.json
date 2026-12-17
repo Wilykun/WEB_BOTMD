@@ -1,6 +1,13 @@
 {
-  "updatedAt": "2026-12-17T15:08:18+07:00",
+  "updatedAt": "2026-12-17T15:41:08+07:00",
   "updates": [
+    {
+          "day": "Kamis, 17 Des 2026",
+          "time": "15.41 WIB",
+          "title": "Fix console duplikat sebelum bot terhubung",
+          "tag": "Bug",
+          "description": "Bug tampilan dashboard member di `botmd.my.id` diperbaiki: pada akun yang **belum ada sesi tersimpan**, console `botmd@panel: ~/console` tampil **dua kali**, satu di atas form nomor WhatsApp dan satu lagi di bawahnya, lengkap dengan tombol START, RESTART, dan STOP yang semuanya mati, padahal bot *belum tersambung sama sekali* dan yang dibutuhkan member hanyalah memasukkan nomor lalu lanjut memilih metode pairing. Penyebabnya console memang dipanggil dua kali di langkah pertama pairing untuk member yang nomornya sudah tercatat tetapi sesinya belum ada, jadi log lama yang sama dirender dobel dan menggeser fokus dari form pairing. Sekarang console **hanya tampil saat bot benar-benar terhubung** atau sedang menyambung lagi dari sesi tersimpan; sebelum pairing, saat menunggu kode pairing atau QR, dan saat bot berhenti, console tidak ditampilkan, sehingga kode pairing dan tutorialnya tampil jelas tanpa tertutup log, menggantikan tampilan ~~console dobel sebelum bot jalan~~ sebelumnya.\n\n1. Belum ada sesi: dashboard hanya menampilkan keterangan dan form nomor WhatsApp\n2. Pilih metode: Pairing Code dan QR Code tampil tanpa console di bawahnya\n3. Menunggu pairing: kode pairing atau QR plus tutorial tampil jelas, tidak hilang tertutup log\n4. Bot terhubung: console realtime tampil sekali saja seperti sebelumnya\n\n- Tidak ada lagi console duplikat di dashboard member maupun admin\n- Tombol kontrol yang mati tidak ditampilkan sebelum ada sesi tersimpan\n- Log bot tidak dihapus, hanya tidak ditampilkan sebelum bot terhubung\n- Perubahan khusus tampilan kartu bot, tidak mengubah durasi atau sesi member\n\n> Sebelum bot terhubung tampilannya bersih untuk pairing, sesudah terhubung console realtime muncul sekali saja."
+    },
     {
           "day": "Kamis, 17 Des 2026",
           "time": "15.08 WIB",

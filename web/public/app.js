@@ -663,6 +663,10 @@ function visibleBotLog(bot) {
   return (Array.isArray(bot?.log) ? bot.log : []).filter(l => (l.t || 0) > botLogClearedAt);
 }
 function botLogHtml(bot) {
+  // Console hanya tampil saat bot terhubung atau sedang menyambung dari
+  // sesi tersimpan. Belum pairing / menunggu pairing / berhenti: tidak
+  // ditampilkan, supaya kode pairing jelas dan console tidak duplikat.
+  if (!['terhubung', 'memulai', 'restarting'].includes(bot?.status)) return '';
   const log = visibleBotLog(bot);
   const all = Array.isArray(bot?.log) ? bot.log : [];
   if (!all.length) return '';
@@ -820,7 +824,7 @@ function botCardHtml(bot, isAdmin) {
       </div>`;
     } else body = pairStep === 1 ? `
       <p class="bot-meta">${esc(notes[st] || notes.belum)}</p>
-      ${number ? botControlHtml(bot) + botLogHtml(bot) + botControlNoteHtml(bot) : ''}
+      ${number && bot?.sessionSaved ? botControlHtml(bot) + botControlNoteHtml(bot) : ''}
       <form id="bot-number-form" style="margin-top:15px">
         <div class="pair-form">
           <div class="field"><label for="bot-number">Nomor WhatsApp</label>
@@ -829,7 +833,6 @@ function botCardHtml(bot, isAdmin) {
           <button class="btn primary" type="submit" id="bot-number-btn">${icon('check')}Lanjut Pilih Metode</button>
         </div>
       </form>
-      ${number && !bot?.sessionSaved ? botLogHtml(bot) : ''}
       <div class="form-error" id="bot-error" style="margin-top:12px"></div>`
     : `
       <p class="bot-meta">Nomor bot: <b>+${esc(draft)}</b> — sekarang pilih metode pairing-nya.</p>
