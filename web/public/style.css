@@ -1252,3 +1252,10 @@ table.members .m-sub{white-space:normal}
 .gh-row{border:1px solid var(--line);border-radius:12px}
 @media (max-width:760px){.gh-list{grid-template-columns:1fr 1fr;gap:8px;padding:8px}}
 .gh-actions{justify-content:center!important;justify-items:center}
+@media (max-width:760px){
+  .gh-list{grid-template-columns:1fr 1fr}
+  .gh-spoiler{padding:8px 6px}
+  .gh-col{min-width:0;padding:4px 6px}
+  .gh-col b{font-size:11px;white-space:normal}
+  .gh-row-line .badge{font-size:10px;padding:3px 6px}
+}

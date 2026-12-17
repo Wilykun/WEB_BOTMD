@@ -3,6 +3,13 @@
   "updates": [
     {
       "day": "Kamis, 17 Des 2026",
+      "time": "11.49 WIB",
+      "title": "Daftar Member mobile tidak kepotong",
+      "tag": "Bug",
+      "description": "List member mobile diperkecil rapi agar **tidak kepotong**: badge, kolom Runtime Bot, dan Sisa Durasi pas dua kolom di layar sempit."
+    },
+    {
+      "day": "Kamis, 17 Des 2026",
       "time": "11.48 WIB",
       "title": "Tombol aksi member di tengah",
       "tag": "Tampilan",
