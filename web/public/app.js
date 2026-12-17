@@ -1305,10 +1305,10 @@ function renderAdmin() {
   </div>
   <nav class="admin-tabs" id="admin-tabs" aria-label="Menu admin">
     <button type="button" class="admin-tab active" data-atab-btn="ringkasan">${icon('home','ic sm')}Ringkasan</button>
-    <button type="button" class="admin-tab" data-atab-btn="bot">${icon('bot','ic sm')}Bot Saya</button>
-    <button type="button" class="admin-tab" data-atab-btn="member">${icon('users','ic sm')}Member</button>
-    <button type="button" class="admin-tab" data-atab-btn="buat">${icon('plus','ic sm')}Buat Akun</button>
-    <button type="button" class="admin-tab" data-atab-btn="pengunjung">${icon('eye','ic sm')}Pengunjung</button>
+    <button type="button" class="admin-tab" data-atab-btn="bot">${icon('bot','ic sm')}Pengaturan Bot</button>
+    <button type="button" class="admin-tab" data-atab-btn="member">${icon('users','ic sm')}Daftar Member</button>
+    <button type="button" class="admin-tab" data-atab-btn="buat">${icon('plus','ic sm')}Buat Akun Member</button>
+    <button type="button" class="admin-tab" data-atab-btn="pengunjung">${icon('eye','ic sm')}Pengunjung Terakhir</button>
     <button type="button" class="admin-tab" data-atab-btn="akses">${icon('inbox','ic sm')}Akses</button>
   </nav>
   <section class="stat-grid admin-stats" id="admin-stats" data-atab="ringkasan"></section>
