@@ -6,21 +6,21 @@
       "time": "11.59 WIB",
       "title": "Daftar Member kembali semula",
       "tag": "Perubahan",
-      "description": "List member dikembalikan ke susunan semula satu kolom ke bawah, tidak lagi horizontal dua kolom, sesuai permintaan owner.\n\n**Fokus Daftar Member kembali semula:** perubahan ini khusus untuk *daftar member kembali semula*, bukan teks umum, pada \\`botmd.my.id\\` dan menggantikan keadaan lama ~~sebelum daftar member kembali semula~~.\n\n1. Bagian yang diubah: Daftar Member kembali semula\n2. Hasil yang terlihat: List member dikembalikan ke susunan semula satu kolom ke bawah, tidak lagi horizontal dua kolom, sesuai permintaan owner.\n3. Kategori tercatat: Perubahan\n\n- Dicek sesuai konteks Daftar Member kembali semula\n- Pas desktop dan mobile\n- Data member tetap aman\n\n> Daftar Member kembali semula — Kamis, 17 Des 2026 11.59 WIB, refresh untuk melihat hasil realtime."
+      "description": "List member kembali **satu kolom ke bawah** seperti semula, *bukan dua kolom horizontal* yang bikin sempit, di \\`botmd.my.id\\`; tampilan ~~dua kolom~~ dihapus.\n\n1. Ganz paling atas, lalu yaeeeeee\n2. Munawir2 dan userzpa di bawahnya\n3. Urutan tetap yang mau habis duluan\n\n- Nama di baris pertama\n- Badge Akun Aktif dan pairing\n- Runtime Bot dan Sisa Durasi di tengah\n\n> Satu kolom lebih lega dibaca di HP maupun desktop."
     },
     {
       "day": "Kamis, 17 Des 2026",
       "time": "11.55 WIB",
       "title": "Tombol aksi member mobile rapi",
       "tag": "Bug",
-      "description": "Tombol Durasi, Nonaktifkan, Stop Bot, dan Hapus di mobile kini grid dua kolom rapi, tidak lagi berdesakan atau tumpang tindih.\n\n**Fokus Tombol aksi member mobile rapi:** perubahan ini khusus untuk *tombol aksi member mobile rapi*, bukan teks umum, pada \\`botmd.my.id\\` dan menggantikan keadaan lama ~~sebelum tombol aksi member mobile rapi~~.\n\n1. Bagian yang diubah: Tombol aksi member mobile rapi\n2. Hasil yang terlihat: Tombol Durasi, Nonaktifkan, Stop Bot, dan Hapus di mobile kini grid dua kolom rapi, tidak lagi berdesakan atau tumpang tindih.\n3. Kategori tercatat: Bug\n\n- Dicek sesuai konteks Tombol aksi member mobile rapi\n- Pas desktop dan mobile\n- Data member tetap aman\n\n> Tombol aksi member mobile rapi — Kamis, 17 Des 2026 11.55 WIB, refresh untuk melihat hasil realtime."
+      "description": "Di HP tombol **Durasi, Nonaktifkan, Stop Bot, Hapus** tadinya *berdesakan tumpang tindih*, sekarang grid rapi di \\`botmd.my.id\\`; susunan ~~nempel dan kepotong~~ sudah dibuang.\n\n1. Durasi dan Nonaktifkan sebaris\n2. Stop Bot dan Hapus di bawahnya\n3. Semua teks tombol terlihat utuh\n\n- Tidak kepotong tepi layar\n- Jarak antar tombol jelas\n- Gampang diketuk jempol\n\n> Buka satu member di HP, tombol aksinya sekarang rapi."
     },
     {
       "day": "Kamis, 17 Des 2026",
       "time": "11.49 WIB",
       "title": "Daftar Member mobile tidak kepotong",
       "tag": "Bug",
-      "description": "List member mobile diperkecil rapi agar **tidak kepotong**: badge, kolom Runtime Bot, dan Sisa Durasi pas dua kolom di layar sempit.\n\n**Fokus Daftar Member mobile tidak kepotong:** perubahan ini khusus untuk *daftar member mobile tidak kepotong*, bukan teks umum, pada \\`botmd.my.id\\` dan menggantikan keadaan lama ~~sebelum daftar member mobile tidak kepotong~~.\n\n1. Bagian yang diubah: Daftar Member mobile tidak kepotong\n2. Hasil yang terlihat: List member mobile diperkecil rapi agar **tidak kepotong**: badge, kolom Runtime Bot, dan Sisa Durasi pas dua kolom di layar sempit.\n3. Kategori tercatat: Bug\n\n- Dicek sesuai konteks Daftar Member mobile tidak kepotong\n- Pas desktop dan mobile\n- Data member tetap aman\n\n> Daftar Member mobile tidak kepotong — Kamis, 17 Des 2026 11.49 WIB, refresh untuk melihat hasil realtime."
+      "description": "Badge dan kolom **Runtime Bot serta Sisa Durasi** di HP diperkecil supaya *tidak kepotong* di \\`botmd.my.id\\`; ukuran lama ~~terlalu besar untuk layar sempit~~ diganti.\n\n1. Badge Akun Aktif lebih ringkas\n2. Kolom durasi pas lebar kartu\n3. Teks jam dan hari tetap terbaca\n\n- Masa Aktif tetap di tengah\n- Avatar dan nama tidak bergeser\n- Taskbar bawah tidak tertutup\n\n> List member di HP sekarang pas satu layar lebarnya."
     },
     {
       "day": "Kamis, 17 Des 2026",
