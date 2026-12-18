@@ -1,6 +1,13 @@
 {
-  "updatedAt": "2026-12-18T17:13:10+07:00",
+  "updatedAt": "2026-12-18T20:39:47+07:00",
   "updates": [
+    {
+          "day": "Jumat, 18 Des 2026",
+          "time": "20.39 WIB",
+          "title": "Tombol Buat Akun Member berpindah halaman tab",
+          "tag": "Bug",
+          "description": "Tombol **Buat Akun Member** di halaman Daftar Member Panel Admin `botmd.my.id` sekarang benar-benar berpindah ke halaman tab Buat Akun Member saat diklik: tab aktif di taskbar admin ikut menyala hijau pada Buat Akun Member, halaman naik ke atas, dan kursor langsung siap di kolom Username member, menggantikan keadaan bug sebelumnya yang ~~tombolnya diklik tetapi halaman tidak berpindah~~. Pilihan tab terakhir juga tetap tersimpan akurat sesudah refresh, dan semua tab admin lain tetap bekerja seperti biasa di desktop maupun mobile.\n\n1. Klik Buat Akun Member langsung berpindah tab\n2. Tab aktif menyala hijau sesuai halaman\n3. Kursor siap di kolom Username member\n4. Tab terakhir tersimpan sesudah refresh\n\n- Berlaku desktop dan mobile\n- Daftar Member tidak berubah isinya\n- Form buat member tetap sama\n- Badge Info Update tetap realtime\n\n> Klik tombolnya, langsung sampai ke halaman buat member."
+    },
     {
           "day": "Jumat, 18 Des 2026",
           "time": "17.13 WIB",

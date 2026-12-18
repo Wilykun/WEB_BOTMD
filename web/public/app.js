@@ -184,7 +184,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu();
 // perangkat/IP dari server, dicek realtime tiap 2 detik tanpa
 // refresh; hilang
 // sesudah halaman Info Update dibuka (klik menu-nya).
-const APP_VERSION = '20261218-durasi33';
+const APP_VERSION = '20261218-buatbtn34';
 let updUnread = 0;
 const updBadgeHtml = cls => updUnread > 0
   ? `<span class="${cls}" aria-label="${updUnread} pembaruan belum dibuka">${updUnread > 99 ? '99+' : updUnread}</span>` : '';
@@ -1659,6 +1659,19 @@ function renderAdmin() {
   // halaman tidak panjang. Desktop tetap semua tampil (CSS yang mengatur).
   app.classList.add('admin-view');
   app.dataset.atab = localStorage.getItem('botmd-atab') || 'ringkasan'; renderNav();
+  const syncAdminTab = () => document.querySelectorAll('.admin-tab').forEach(t =>
+    t.classList.toggle('active', t.dataset.atabBtn === app.dataset.atab));
+  syncAdminTab();
+  // Tombol pintas antar-tab admin (mis. Buat Akun Member di Daftar
+  // Member) wajib benar-benar berpindah halaman tab-nya.
+  app.querySelectorAll('[data-atab-go]').forEach(b => b.onclick = () => {
+    app.dataset.atab = b.dataset.atabGo;
+    localStorage.setItem('botmd-atab', app.dataset.atab);
+    syncAdminTab();
+    renderNav();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (app.dataset.atab === 'buat') setTimeout(() => document.getElementById('cm-username')?.focus(), 250);
+  });
   document.getElementById('admin-tabs')?.addEventListener('click', (e) => {
     const b = e.target.closest('[data-atab-btn]');
     if (!b) return;
