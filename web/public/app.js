@@ -1212,7 +1212,7 @@ async function renderInfoUpdate() {
     <div class="chip-row" id="upd-cats"></div>
     <div id="upd-list"><p class="sub">Memuat pembaruan…</p></div>
   </section>`;
-  let updates = [], cat = 'Semua', page = 1; const PER = 5;
+  let updates = [], cat = 'Semua', page = 1; const PER = 9;
   const draw = () => {
     const q = (document.getElementById('upd-search')?.value || '').toLowerCase();
     const CAT = [['Semua','menu'],['Fitur baru','plus'],['Fitur Bot','bot'],['Perubahan','refresh'],['Perbaikan','check'],['Bug','shield'],['Fitur Error','eye'],['Fitur dihapus','trash'],['Tampilan','monitor']];
@@ -1250,16 +1250,36 @@ async function renderInfoUpdate() {
       ${nums.map(n => n === '…' ? '<span>…</span>' : `<button type="button" class="${n === page ? 'active' : ''}" data-upd-page="${n}">${n}</button>`).join('')}
       <button type="button" data-upd-page="${page + 1}" ${page === pages ? 'disabled' : ''}>›</button>
       <button type="button" data-upd-page="${pages}" ${page === pages ? 'disabled' : ''}>»</button></nav>` : '';
-    document.getElementById('upd-list').innerHTML = (slice.length ? slice.map(u => {
+    document.getElementById('upd-list').innerHTML =
+      `<div class="upd-showing">${icon('menu', 'ic sm')}Menampilkan <b>${slice.length}</b> dari <b>${list.length}</b> pembaruan${cat !== 'Semua' ? ' kategori ' + esc(cat) : ''}</div>`
+      + (slice.length ? '<div class="upd-grid">' + slice.map(u => {
       const [ic, col] = TILE[u.tag] || ['note', '#94a3b8'];
       return `
-      <article class="upd-item">
-        <div class="upd-tile" style="background:linear-gradient(160deg,${col},${col}99)">${icon(ic)}</div>
-        <div class="upd-body">
-        <div class="upd-head"><span class="upd-tag" style="color:${col};border-color:${col}66">${esc(u.tag || 'Pembaruan')}</span><span class="upd-when">${icon('calendar', 'ic sm')}${esc(u.day || '')} · ${esc(u.time || '')}</span></div>
-        <h3>${esc(u.title)}</h3><div class="upd-desc">${rich(u.description)}</div>
+      <article class="upd-item" style="--upd-col:${col}">
+        <h3>${esc(u.title)}</h3>
+        <div class="upd-meta"><span class="upd-tag" style="color:${col};border-color:${col}66">${icon(ic, 'ic sm')}${esc(u.tag || 'Pembaruan')}</span><span class="upd-when">${icon('calendar', 'ic sm')}${esc(u.day || '')} · ${esc(u.time || '')}</span></div>
+        <div class="upd-main">
+          <div class="upd-tile" data-tag="${esc(u.tag || 'Pembaruan')}" style="background:linear-gradient(165deg,${col},${col}88 55%,rgba(13,25,45,.92))">${icon(ic)}</div>
+          <div class="upd-desc" tabindex="0" aria-label="Isi pembaruan, bisa digeser">${rich(u.description)}</div>
         </div>
-      </article>`; }).join('') : '<p class="sub">Tidak ada pembaruan yang cocok.</p>') + pager;
+        <div class="upd-foot">${icon(ic, 'ic sm')}<span>${esc(u.tag || 'Pembaruan')}</span><span class="upd-foot-time">${esc(u.time || '')}</span></div>
+      </article>`; }).join('') + '</div>' : '<p class="sub">Tidak ada pembaruan yang cocok.</p>') + pager;
+    // Auto-scroll teks isi kartu saat kursor di atasnya (desktop):
+    // jalan pelan ke bawah, berhenti saat kursor pergi atau mentok,
+    // tidak mengganggu geser manual dan hormat reduced-motion.
+    if (matchMedia('(hover:hover) and (prefers-reduced-motion: no-preference)').matches) {
+      document.querySelectorAll('.upd-desc').forEach(el => {
+        let raf = null;
+        const step = () => {
+          if (el.scrollTop + el.clientHeight >= el.scrollHeight - 1) { raf = null; return; }
+          el.scrollTop += 0.45;
+          raf = requestAnimationFrame(step);
+        };
+        el.addEventListener('mouseenter', () => { if (!raf && el.scrollHeight > el.clientHeight + 4) raf = requestAnimationFrame(step); });
+        el.addEventListener('mouseleave', () => { if (raf) cancelAnimationFrame(raf); raf = null; });
+        el.addEventListener('wheel', () => { if (raf) cancelAnimationFrame(raf); raf = null; }, { passive: true });
+      });
+    }
     document.querySelectorAll('[data-upd-page]').forEach(b => b.onclick = () => { page = Number(b.dataset.updPage); draw(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
   };
   document.getElementById('upd-search').oninput = () => { page = 1; draw(); };

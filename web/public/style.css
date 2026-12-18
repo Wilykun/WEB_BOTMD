@@ -1554,3 +1554,52 @@ table.members .m-sub{white-space:normal}
   .home-info-box strong{font-size:14.5px;margin-top:7px}
   .home-info-box small{font-size:10.5px}
 }
+
+/* Info Update ala katalog musim: grid kartu poster + teks auto-scroll. */
+.upd-showing{display:flex;align-items:center;gap:7px;justify-content:flex-end;
+  margin:14px 2px 10px;font-size:12.5px;color:var(--muted)}
+.upd-showing .ic{color:var(--cyan)}
+.upd-showing b{color:var(--green2)}
+.upd-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.upd-grid .upd-item{display:flex;flex-direction:column;gap:0;margin-top:0;padding:0;overflow:hidden;
+  border-radius:16px;background:linear-gradient(170deg,rgba(20,36,62,.92),rgba(10,20,38,.94));
+  border:1px solid color-mix(in srgb,var(--upd-col,#94a3b8) 34%,transparent);
+  transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+.upd-grid .upd-item:hover{transform:translateY(-3px);
+  border-color:color-mix(in srgb,var(--upd-col,#94a3b8) 65%,transparent);
+  box-shadow:0 14px 34px rgba(0,0,0,.38),0 0 0 1px color-mix(in srgb,var(--upd-col,#94a3b8) 22%,transparent)}
+.upd-grid .upd-item h3{margin:0;padding:13px 14px 9px;font-size:15px;line-height:1.35;text-align:center;
+  min-height:52px;display:flex;align-items:center;justify-content:center}
+.upd-meta{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;
+  padding:0 12px 11px;border-bottom:1px solid rgba(148,163,184,.16)}
+.upd-meta .upd-tag{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;font-size:11px}
+.upd-meta .upd-tag .ic{width:12px;height:12px}
+.upd-meta .upd-when{font-size:11px}
+.upd-main{display:flex;gap:0;align-items:stretch}
+.upd-grid .upd-tile{flex:0 0 92px;height:auto;min-height:196px;border-radius:0;align-self:stretch;
+  flex-direction:column;gap:10px;padding:14px 8px;text-align:center}
+.upd-grid .upd-tile .ic{width:38px;height:38px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.4))}
+.upd-grid .upd-tile::after{content:attr(data-tag);font-size:10px;font-weight:900;letter-spacing:.06em;
+  text-transform:uppercase;color:rgba(255,255,255,.92);line-height:1.35;overflow-wrap:anywhere}
+.upd-grid .upd-desc{flex:1;min-width:0;height:196px;overflow-y:auto;overscroll-behavior:contain;
+  padding:12px 13px;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--upd-col,#94a3b8) 70%,transparent) transparent}
+.upd-grid .upd-desc::-webkit-scrollbar{width:5px}
+.upd-grid .upd-desc::-webkit-scrollbar-thumb{border-radius:99px;background:color-mix(in srgb,var(--upd-col,#94a3b8) 70%,transparent)}
+.upd-grid .upd-desc p,.upd-grid .upd-ul,.upd-grid .upd-ol,.upd-grid .upd-quote{font-size:12.5px;line-height:1.55}
+.upd-foot{display:flex;align-items:center;justify-content:center;gap:7px;margin-top:auto;
+  padding:10px 12px;font-size:12px;font-weight:800;color:#fff;
+  background:linear-gradient(90deg,color-mix(in srgb,var(--upd-col,#94a3b8) 78%,#0ea5e9),color-mix(in srgb,var(--upd-col,#94a3b8) 55%,#22d3ee))}
+.upd-foot .ic{width:14px;height:14px}
+.upd-foot-time{opacity:.85;font-weight:700}
+@media (max-width:1100px){.upd-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:760px){
+  .upd-grid{grid-template-columns:1fr;gap:12px}
+  .upd-showing{justify-content:center;font-size:11.5px}
+  .upd-grid .upd-item h3{font-size:14px;min-height:0;padding:11px 12px 8px}
+  .upd-grid .upd-tile{flex-basis:68px;min-height:158px;padding:11px 6px}
+  .upd-grid .upd-tile .ic{width:28px;height:28px}
+  .upd-grid .upd-tile::after{font-size:8.5px}
+  .upd-grid .upd-desc{height:158px;padding:10px 11px}
+  .upd-grid .upd-desc p,.upd-grid .upd-ul,.upd-grid .upd-ol,.upd-grid .upd-quote{font-size:12px}
+  .upd-foot{padding:9px 10px;font-size:11.5px}
+}

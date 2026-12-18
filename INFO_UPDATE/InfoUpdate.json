@@ -1,6 +1,13 @@
 {
-  "updatedAt": "2026-12-18T15:35:13+07:00",
+  "updatedAt": "2026-12-18T15:37:52+07:00",
   "updates": [
+    {
+          "day": "Jumat, 18 Des 2026",
+          "time": "15.37 WIB",
+          "title": "Info Update desain katalog kartu auto-scroll",
+          "tag": "Tampilan",
+          "description": "Halaman **Info Update** `botmd.my.id` didesain ulang besar-besaran mengikuti gaya katalog musim seperti contoh yang diberikan owner: pembaruan sekarang tampil sebagai *grid kartu* tiga kolom di desktop, dua kolom di layar sedang, dan satu kolom rapi di mobile, menggantikan daftar kartu ~~memanjang satu kolom ke bawah~~ sebelumnya. Tiap kartu berisi judul di tengah, label kategori dan tanggal-jam sesuai konteks, poster berwarna dengan simbol SVG kategori di kiri, isi pembaruan di kanan dalam area **auto-scroll** yang berjalan pelan saat kursor di atasnya di desktop dan bisa digeser manual di mobile, lalu strip kategori berwarna di bawah kartu. Pencarian, chip kategori terurut jumlah terbanyak di depan dengan angka sesudah nama, keterangan Menampilkan sekian dari sekian pembaruan, dan pagination tetap akurat realtime seperti sebelumnya, kini sembilan kartu per halaman.\n\n1. Desktop tiga kolom, layar sedang dua kolom, mobile satu kolom\n2. Poster simbol SVG dan warna mengikuti kategori tiap pembaruan\n3. Teks isi kartu auto-scroll pelan saat kursor di atasnya\n4. Sembilan kartu per halaman dengan pagination tetap rapi\n\n- Pencarian dan filter kategori tetap jalan akurat\n- Chip kategori tetap terurut jumlah terbanyak di depan\n- Isi lengkap tiap pembaruan tetap ada, tinggal digeser di kartu\n- Refresh halaman tetap di Info Update, tidak terpental\n\n> Info Update sekarang enak dilihat seperti katalog, rapi di desktop dan mobile."
+    },
     {
           "day": "Jumat, 18 Des 2026",
           "time": "15.35 WIB",
