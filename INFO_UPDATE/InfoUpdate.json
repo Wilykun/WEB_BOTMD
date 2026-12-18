@@ -1,6 +1,13 @@
 {
-  "updatedAt": "2026-12-18T20:40:22+07:00",
+  "updatedAt": "2026-12-18T20:52:55+07:00",
   "updates": [
+    {
+          "day": "Jumat, 18 Des 2026",
+          "time": "20.52 WIB",
+          "title": "Catatan member tampil di Daftar Member admin",
+          "tag": "Fitur baru",
+          "description": "Catatan yang ditulis saat membuat akun member di panel `botmd.my.id` sekarang tampil di **Daftar Member** admin: membuka spoiler member yang punya catatan akan menampilkan kotak *Catatan Admin* berikon ungu berisi catatan itu, misalnya paket dan cara bayarnya, menggantikan keadaan sebelumnya yang ~~catatannya tersimpan tetapi tidak terlihat di mana pun~~. Catatan tetap internal khusus admin, tidak tampil di dashboard member dan tidak terkirim ke WhatsApp, member tanpa catatan tidak menampilkan kotak kosong, dan tampilannya rapi di desktop maupun mobile.\n\n1. Buka spoiler member di Daftar Member\n2. Kotak Catatan Admin tampil bila ada catatan\n3. Member tanpa catatan tidak ada kotak kosong\n4. Catatan tetap internal khusus admin\n\n- Ikon catatan ungu sesuai konteks\n- Tidak tampil ke member atau WhatsApp\n- Rapi di desktop dan mobile\n- Data member lain tidak berubah\n\n> Catatan admin sekarang kepakai, kelihatan di daftar member."
+    },
     {
           "day": "Jumat, 18 Des 2026",
           "time": "20.40 WIB",

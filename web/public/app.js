@@ -184,7 +184,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu();
 // perangkat/IP dari server, dicek realtime tiap 2 detik tanpa
 // refresh; hilang
 // sesudah halaman Info Update dibuka (klik menu-nya).
-const APP_VERSION = '20261218-buatbtn35';
+const APP_VERSION = '20261218-catatan36';
 let updUnread = 0;
 const updBadgeHtml = cls => updUnread > 0
   ? `<span class="${cls}" aria-label="${updUnread} pembaruan belum dibuka">${updUnread > 99 ? '99+' : updUnread}</span>` : '';
@@ -1913,6 +1913,7 @@ function paintMembers() {
             <span class="gh-stat-value ${habis ? 'habis' : ''}" data-live-remaining="${m.remainingMs || 0}" data-live-at="${serverNow()}" data-live-on="${m.runtimeState === 'jalan' ? 1 : 0}">${fmtDur(m.remainingMs || 0)}</span>
             <span class="gh-stat-sub ${m.runtimeState === 'jalan' ? 'on' : ''}">${habis ? 'Bot habis' : (m.runtimeState === 'jalan' ? 'Berkurang realtime' : 'Pause, tidak berkurang')}</span></div>
         </div>
+        ${m.note ? `<div class="gh-note">${icon('note', 'ic sm')}<span><b>Catatan Admin</b><small>${esc(m.note)}</small></span></div>` : ''}
         <div class="gh-actions">
           <button class="gh-btn" data-edit="${esc(m.username)}">${icon('clock', 'ic sm')}Durasi</button>
           ${habis ? `<button class="gh-btn ok" data-extend="${esc(m.username)}">${icon('plus', 'ic sm')}Perpanjang</button>` : ''}
@@ -2011,7 +2012,7 @@ function paintAdmin() {
   const stats = document.getElementById('admin-stats');
   if (!stats) return;
   const sig = JSON.stringify([
-    adminData.members.map(m => [m.username, m.status, Math.floor((m.remainingMs||0)/1000), Math.floor((m.runtimeTotalMs||0)/1000), m.runtimeState, m.disabled, m.botNumber, m.botStatus]),
+    adminData.members.map(m => [m.username, m.status, Math.floor((m.remainingMs||0)/1000), Math.floor((m.runtimeTotalMs||0)/1000), m.runtimeState, m.disabled, m.botNumber, m.botStatus, m.note]),
     adminData.requests.map(r => [r.id, r.status, r.memberUsername]),
     (adminData.bots || []).map(b => [b.username, b.number, b.status]),
     adminData.bot?.status, adminData.bot?.pairingCode, adminData.bot?.method,
