@@ -1,6 +1,13 @@
 {
-  "updatedAt": "2026-12-18T16:25:06+07:00",
+  "updatedAt": "2026-12-18T17:11:46+07:00",
   "updates": [
+    {
+          "day": "Jumat, 18 Des 2026",
+          "time": "17.11 WIB",
+          "title": "Tombol Pilih durasi simbol dan warna sesuai konteks",
+          "tag": "Tampilan",
+          "description": "Tombol spoiler **Pilih durasi** di form Buat Akun Member panel `botmd.my.id` sekarang diperbagus dengan simbol dan warna sesuai konteks: ikon jam SVG tampil dalam kotak biru sian, teks Pilih durasi putih jelas, durasi terpilih tampil sebagai label hijau mencolok, dan tanda buka-tutupnya dalam lingkaran kuning yang berubah merah saat spoiler terbuka, dengan garis tepi dan latar gradasi halus biru ke hijau, menggantikan tombol lama yang ~~polos redup tanpa warna konteks~~. Grid pilihan 1 sampai 30 hari plus menit dan jam tetap akurat, pilihan aktif tetap menyala, pratinjau berakhir tetap *realtime*, dan tampilannya rapi di desktop maupun mobile.\n\n1. Ikon jam biru sian dalam kotak berwarna\n2. Durasi terpilih label hijau mencolok\n3. Tanda buka kuning, berubah merah saat terbuka\n4. Grid durasi tetap akurat realtime\n\n- Warna sesuai konteks tombol durasi\n- Rapi di desktop dan mobile\n- Form lain tetap seperti semula\n- Cara buat member tidak berubah\n\n> Tombol durasinya sekarang berwarna, jelas, dan rapi."
+    },
     {
           "day": "Jumat, 18 Des 2026",
           "time": "16.25 WIB",
