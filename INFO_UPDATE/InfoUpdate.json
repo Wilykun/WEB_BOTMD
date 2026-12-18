@@ -1,6 +1,13 @@
 {
-  "updatedAt": "2026-12-18T16:24:03+07:00",
+  "updatedAt": "2026-12-18T16:25:06+07:00",
   "updates": [
+    {
+          "day": "Jumat, 18 Des 2026",
+          "time": "16.25 WIB",
+          "title": "Form Buat Akun Member kembali seperti semula",
+          "tag": "Perubahan",
+          "description": "Form **Buat Akun Member** di Panel Admin `botmd.my.id` dikembalikan seperti semula sesuai permintaan owner: judul, keterangan, label, dan isi kolom kembali rata kiri seperti tampilan awal, label kembali polos tanpa simbol berwarna tambahan, dan tombol spoiler durasi kembali menyebar normal, menggantikan percobaan tampilan rata tengah yang ~~sempat diterapkan sebentar~~. Spoiler **Durasi cepat** pilihan 1 sampai 30 hari plus menit dan jam tetap dipertahankan dan bekerja *realtime*, pratinjau tanggal berakhir tetap akurat, dan cara membuat member tidak berubah sama sekali di desktop maupun mobile.\n\n1. Form kembali rata kiri seperti semula\n2. Label kembali polos tanpa simbol tambahan\n3. Spoiler durasi 1 sampai 30 hari tetap ada\n4. Pratinjau berakhir tetap realtime akurat\n\n- Sesuai permintaan owner, akurat\n- Desktop dan mobile kembali normal\n- Pilihan menit dan jam tetap tersedia\n- Data member tidak terpengaruh\n\n> Kembali ke semula, yang penting nyaman dipakai owner."
+    },
     {
           "day": "Jumat, 18 Des 2026",
           "time": "16.24 WIB",

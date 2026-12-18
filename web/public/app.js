@@ -184,7 +184,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu();
 // perangkat/IP dari server, dicek realtime tiap 2 detik tanpa
 // refresh; hilang
 // sesudah halaman Info Update dibuka (klik menu-nya).
-const APP_VERSION = '20261218-buat28';
+const APP_VERSION = '20261218-buat29';
 let updUnread = 0;
 const updBadgeHtml = cls => updUnread > 0
   ? `<span class="${cls}" aria-label="${updUnread} pembaruan belum dibuka">${updUnread > 99 ? '99+' : updUnread}</span>` : '';
@@ -1584,14 +1584,14 @@ function renderAdmin() {
   </section>
   <div class="admin-grid">
     <div>
-      <form class="card panel create-member" id="create-member-form" novalidate data-atab="buat">
+      <form class="card panel" id="create-member-form" novalidate data-atab="buat">
         <h2>${icon('plus')}Buat Akun Member</h2>
         <p class="sub">Member langsung bisa login di tab MEMBER dan pairing bot dari dashboard-nya. Durasi hanya berkurang saat bot member jalan; bot mati = pause.</p>
         <div class="form-error" id="create-error"></div>
-        <div class="field"><label for="cm-username"><span class="cm-label-ic tone-user">${icon('user', 'ic sm')}</span>Username member</label>
+        <div class="field"><label for="cm-username">Username member</label>
           <input id="cm-username" placeholder="Contoh: budi01" required maxlength="32" autocomplete="off">
           <span class="hint" id="cm-username-hint">3-32 karakter: huruf, angka, titik, strip, underscore.</span></div>
-        <div class="field"><label for="cm-password"><span class="cm-label-ic tone-key">${icon('key', 'ic sm')}</span>Password member</label>
+        <div class="field"><label for="cm-password">Password member</label>
           <div class="pw-wrap">
             <span class="pw-wrap"><input id="cm-password" type="password" placeholder="Minimal 4 karakter" required autocomplete="new-password"><button type="button" class="pw-eye" data-eye="cm-password" aria-label="Lihat password" title="Lihat password">${icon('eye', 'ic sm')}</button></span>
             <div class="pw-tools">
@@ -1599,7 +1599,7 @@ function renderAdmin() {
             </div>
           </div>
           <span class="hint">Tombol mata untuk lihat password, tombol putar untuk buat password acak.</span></div>
-        <div class="field"><label><span class="cm-label-ic tone-clock">${icon('clock', 'ic sm')}</span>Durasi cepat</label>
+        <div class="field"><label>Durasi cepat</label>
           <button type="button" class="preset-toggle" id="cm-presets-toggle" aria-expanded="false" aria-controls="cm-presets">
             <span>${icon('clock', 'ic sm')} Pilih durasi</span>
             <strong id="cm-preset-label">30 hari</strong>
@@ -1628,7 +1628,7 @@ function renderAdmin() {
           <div><b id="cm-expiry-title">Berakhir —</b>
           <p id="cm-expiry-note">Sisa durasi ini pause sampai bot member jalan.</p></div>
         </div>
-        <div class="field"><label for="cm-note"><span class="cm-label-ic tone-note">${icon('note', 'ic sm')}</span>Catatan untuk member (boleh kosong)</label>
+        <div class="field"><label for="cm-note">${icon('note', 'ic sm')} Catatan untuk member (boleh kosong)</label>
           <textarea id="cm-note" placeholder="Misal: paket 30 hari, bayar via DANA" maxlength="300"></textarea></div>
         <button class="btn primary" type="submit" id="cm-submit">${icon('user')}Buat Member Sekarang</button>
       </form>
