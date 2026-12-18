@@ -1,6 +1,13 @@
 {
-  "updatedAt": "2026-12-18T16:11:53+07:00",
+  "updatedAt": "2026-12-18T16:16:55+07:00",
   "updates": [
+    {
+          "day": "Jumat, 18 Des 2026",
+          "time": "16.16 WIB",
+          "title": "Auto Online ada petunjuk perintah WhatsApp",
+          "tag": "Tampilan",
+          "description": "Kotak **Auto Online 24 Jam** di Pengaturan Bot panel `botmd.my.id` sekarang memberi tahu cara mengaturnya langsung dari WhatsApp dengan petunjuk simple dan akurat: ketik `.online on` untuk menyalakan dan `.online off` untuk mematikan, tampil sebagai label kode rapi di bawah keterangan switch dan pas di desktop maupun mobile, menggantikan keterangan lama yang ~~hanya menyebut switch web tanpa perintah WhatsApp-nya~~. Simbol di petunjuk mengikuti prefix yang sedang dipakai akun itu secara *realtime*, dan switch web dengan perintah WhatsApp tetap sinkron dua arah seperti sebelumnya.\n\n1. Petunjuk perintah tampil di kotak Auto Online\n2. `.online on` menyalakan dari WhatsApp\n3. `.online off` mematikan dari WhatsApp\n4. Simbol mengikuti prefix akun realtime\n\n- Simple, satu baris petunjuk saja\n- Rapi di desktop dan mobile\n- Switch web tetap sinkron dua arah\n- Pengaturan lain tidak diubah\n\n> Atur Auto Online bisa dari web, bisa juga dari WhatsApp."
+    },
     {
           "day": "Jumat, 18 Des 2026",
           "time": "16.11 WIB",

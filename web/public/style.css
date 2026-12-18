@@ -1651,3 +1651,6 @@ table.members .m-sub{white-space:normal}
 @media(max-width:640px){.code-progress-head{font-size:12px}.code-progress-head strong{font-size:13px}}
 
 .bot-settings[hidden]{display:none!important}
+
+.gf-cmd{margin-top:3px}
+.gf-cmd code{background:rgba(34,211,238,.13);color:#67e8f9;border:1px solid rgba(34,211,238,.3);border-radius:6px;padding:1px 6px;font-size:11.5px;font-weight:700;white-space:nowrap}

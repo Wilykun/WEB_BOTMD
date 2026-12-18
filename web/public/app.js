@@ -184,7 +184,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu();
 // perangkat/IP dari server, dicek realtime tiap 2 detik tanpa
 // refresh; hilang
 // sesudah halaman Info Update dibuka (klik menu-nya).
-const APP_VERSION = '20261218-settings24';
+const APP_VERSION = '20261218-online25';
 let updUnread = 0;
 const updBadgeHtml = cls => updUnread > 0
   ? `<span class="${cls}" aria-label="${updUnread} pembaruan belum dibuka">${updUnread > 99 ? '99+' : updUnread}</span>` : '';
@@ -1286,14 +1286,22 @@ async function initBotSettings(elId) {
       </div>
       <label class="gf-item" style="margin:14px 0">
         <span class="gf-ic">${icon('bolt', 'ic sm')}</span>
-        <span class="gf-text"><b>Auto Online 24 Jam</b><small>Bot selalu tampil online di WhatsApp — tersimpan per akun, berubah realtime.</small></span>
+        <span class="gf-text"><b>Auto Online 24 Jam</b><small>Bot selalu tampil online di WhatsApp — tersimpan per akun, berubah realtime.</small><small class="gf-cmd">Di WhatsApp juga bisa diatur: <code id="${elId}-online-on">.online on</code> nyala · <code id="${elId}-online-off">.online off</code> mati</small></span>
         <span class="gf-switch"><input type="checkbox" id="${elId}-autoonline"><span class="gf-track"></span></span>
       </label>
       <button class="btn primary" type="submit">${icon('check')}Simpan Pengaturan</button>
     </form>`;
   const $ = id => document.getElementById(elId + '-' + id);
+  const paintOnlineCmd = () => {
+    const p = ($('prefix').value || '.').trim().charAt(0) || '.';
+    const on = $( 'online-on'), off = $( 'online-off');
+    if (on) on.textContent = p + 'online on';
+    if (off) off.textContent = p + 'online off';
+  };
+  $('prefix').oninput = paintOnlineCmd;
   box.querySelectorAll('[data-prefix-chip]').forEach(b => b.onclick = () => {
     $('prefix').value = b.dataset.prefixChip;
+    paintOnlineCmd();
     box.querySelectorAll('[data-prefix-chip]').forEach(x => x.classList.toggle('active', x === b));
   });
   let savedGroupFeatures = {};
@@ -1307,6 +1315,7 @@ async function initBotSettings(elId) {
       x.classList.toggle('active', x.dataset.prefixChip === (d.settings.prefix || '')));
     savedGroupFeatures = d.settings.groupFeatures || {};
     $('autoonline').checked = d.settings.autoOnline === true;
+    paintOnlineCmd();
   } catch (ex) { toast('Pengaturan bot gagal dimuat: ' + ex.message, true); }
   const collectSettings = () => ({
     prefix: $('prefix').value,
@@ -1332,6 +1341,7 @@ async function initBotSettings(elId) {
       $('owner').value = d.settings.ownerNumber || '';
       $('pack').value = d.settings.stickerPack;
       $('author').value = d.settings.stickerAuthor;
+      paintOnlineCmd();
       toast(d.message || 'Pengaturan bot tersimpan dan langsung berlaku.');
     } catch (ex) { err.textContent = ex.message; err.classList.add('show'); toast(ex.message, true); }
   };
