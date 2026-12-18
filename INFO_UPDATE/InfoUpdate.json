@@ -1,6 +1,13 @@
 {
-  "updatedAt": "2026-12-18T21:02:42+07:00",
+  "updatedAt": "2026-12-18T21:04:25+07:00",
   "updates": [
+    {
+          "day": "Jumat, 18 Des 2026",
+          "time": "21.04 WIB",
+          "title": "Tombol mata dan putar password tidak tumpang tindih",
+          "tag": "Bug",
+          "description": "Tombol mata dan tombol putar password acak di form Buat Akun Member panel `botmd.my.id` sekarang berdampingan rapi tanpa tumpang tindih: mata di sebelah kiri tombol putar dengan jarak aman, jadi klik mata murni menampilkan dan menyembunyikan password manual yang diketik tanpa mengubah isinya, dan password acak hanya dibuat dari mode **Acak** atau tombol putar, menggantikan bug yang berhasil direproduksi sebelumnya yaitu ~~klik mata yang tertimpa tombol putar sehingga password manual berubah acak~~. Kolom password diberi ruang kanan cukup supaya teks tidak tertutup tombol, persen kekuatan tetap akurat realtime, dan letaknya rapi di desktop maupun mobile.\n\n1. Tombol mata dan putar berdampingan tidak menimpa\n2. Klik mata password manual tetap sama isinya\n3. Acak hanya dari mode Acak atau tombol putar\n4. Teks password tidak tertutup tombol\n\n- Jarak tombol aman di desktop dan mobile\n- Persen kekuatan tetap realtime\n- Pilihan Manual Acak tidak berubah\n- Badge Info Update tetap realtime\n\n> Mata untuk melihat, putar untuk acak, sekarang tidak salah klik lagi."
+    },
     {
           "day": "Jumat, 18 Des 2026",
           "time": "21.02 WIB",
