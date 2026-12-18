@@ -339,6 +339,16 @@ function renderLanding() {
 ${me ? `<div class="card login-card">
       <h2>${icon('check')}Sudah Masuk</h2>
       <p class="sub">Kamu masuk sebagai <b>${esc(me.username)}</b> (${me.role === 'admin' ? 'ADMIN' : 'MEMBER'}), sesi tetap aktif realtime.</p>
+      ${me.role === 'member' ? `<div class="home-info" aria-label="Ringkasan akun realtime">
+        <div class="home-info-box" id="home-box-remaining"><span class="home-info-label">${icon('clock', 'ic sm')}Sisa Durasi</span>
+          <strong id="home-remaining">–</strong><small id="home-remaining-note">Memuat…</small></div>
+        <div class="home-info-box" id="home-box-account"><span class="home-info-label">${icon('shield', 'ic sm')}Status Akun</span>
+          <strong id="home-account">–</strong><small id="home-account-note">Memuat…</small></div>
+        <div class="home-info-box" id="home-box-bot"><span class="home-info-label">${icon('bot', 'ic sm')}Status Bot</span>
+          <strong id="home-botstatus">–</strong><small id="home-bot-note">Memuat…</small></div>
+        <div class="home-info-box" id="home-box-runtime"><span class="home-info-label">${icon('activity', 'ic sm')}Runtime Bot</span>
+          <strong id="home-runtime">–</strong><small id="home-runtime-note">Memuat…</small></div>
+      </div>` : ''}
       <button class="btn primary" type="button" data-go="${me.role === 'admin' ? 'admin' : 'member'}">${icon('home')}${me.role === 'admin' ? 'Buka Panel Admin' : 'Buka Dashboard'}</button>
     </div>` : `    <form class="card login-card" id="login-form">
       <h2>${icon('key')}Masuk</h2>
@@ -391,7 +401,70 @@ ${me ? `<div class="card login-card">
     } catch { /* server restart sesaat: diam, polling berikutnya nyambung lagi */ }
   };
   paintPublicStats();
-  pollTimer = setInterval(paintPublicStats, 3000);
+  // Ringkasan member di kartu Sudah Masuk: realtime dari /api/me tiap
+  // 2 detik + hitung lokal tiap detik hanya saat bot benar-benar jalan
+  // (pause/belum pairing = sisa durasi dan runtime beku, tidak berkurang).
+  let homeLastTick = Date.now();
+  const paintHomeInfo = () => {
+    if (!me || me.role !== 'member') return;
+    const remEl = document.getElementById('home-remaining');
+    if (!remEl) return;
+    const nowMs = Date.now();
+    if (me.runtimeState === 'jalan' && (me.remainingMs || 0) > 0) {
+      const el = nowMs - homeLastTick;
+      me.remainingMs = Math.max(0, me.remainingMs - el);
+      me.runtimeTotalMs = (me.runtimeTotalMs || 0) + el;
+    }
+    homeLastTick = nowMs;
+    const sisa = me.remainingMs || 0;
+    const jalan = me.runtimeState === 'jalan';
+    const botSt = (sisa <= 0 && me.bot?.status !== 'terhubung') ? 'habis' : (me.bot?.status || (jalan ? 'terhubung' : 'belum'));
+    const setBox = (boxId, valId, noteId, tone, val, note) => {
+      const box = document.getElementById(boxId);
+      if (box) box.className = 'home-info-box tone-' + tone;
+      const v = document.getElementById(valId); if (v) v.textContent = val;
+      const n = document.getElementById(noteId); if (n) n.textContent = note;
+    };
+    setBox('home-box-remaining', 'home-remaining', 'home-remaining-note',
+      sisa <= 0 ? 'bad' : sisa <= 3600000 ? 'warn' : 'ok',
+      fmtRemaining(sisa),
+      sisa <= 0 ? 'Durasi habis' : jalan ? 'Berkurang realtime' : 'Pause, tidak berkurang');
+    setBox('home-box-account', 'home-account', 'home-account-note',
+      sisa <= 0 ? 'bad' : sisa <= 86400000 ? 'warn' : 'ok',
+      sisa <= 0 ? 'Akun Kedaluwarsa' : 'Akun Aktif',
+      sisa <= 0 ? 'Minta perpanjangan ke owner' : sisa <= 86400000 ? 'Masa aktif mau habis' : 'Masa aktif berjalan');
+    const botTone = botSt === 'terhubung' ? 'ok'
+      : ['menunggu-pairing', 'memulai', 'restarting'].includes(botSt) ? 'info'
+      : ['gagal', 'habis', 'kedaluwarsa', 'sesi-keluar', 'dipaksa-keluar'].includes(botSt) ? 'bad' : 'warn';
+    const botNote = {
+      'terhubung': 'Bot jalan realtime', 'menunggu-pairing': 'Menunggu kode/QR dimasukkan',
+      'belum': 'Pairing dulu di dashboard', 'terputus': 'Belum tersambung, durasi pause',
+      'berhenti': 'Bot berhenti, sesi tersimpan', 'memulai': 'Menyambung dari sesi tersimpan',
+      'restarting': 'Bot sedang di-restart', 'pairing-kedaluwarsa': 'Minta kode baru di dashboard',
+      'gagal': 'Pairing gagal, coba lagi', 'habis': 'Perpanjang untuk jalan lagi',
+      'kedaluwarsa': 'Durasi habis', 'sesi-keluar': 'Pairing lagi di dashboard',
+      'dipaksa-keluar': 'Pairing lagi bila perlu',
+    }[botSt] || 'Status bot realtime';
+    setBox('home-box-bot', 'home-botstatus', 'home-bot-note', botTone,
+      BOT_STATUS_LABEL[botSt] || botSt, botNote);
+    setBox('home-box-runtime', 'home-runtime', 'home-runtime-note',
+      jalan ? 'ok' : 'info',
+      fmtRemaining(me.runtimeTotalMs || 0) === 'Habis' ? '0 dtk' : fmtRemaining(me.runtimeTotalMs || 0),
+      jalan ? 'Sedang jalan realtime' : 'Pause, runtime tersimpan');
+  };
+  const pollHomeInfo = async () => {
+    if (!me || me.role !== 'member' || !document.getElementById('home-remaining')) return;
+    try {
+      const d = await api('/api/me');
+      me.remainingMs = d.remainingMs; me.runtimeTotalMs = d.runtimeTotalMs;
+      me.runtimeState = d.runtimeState; me.expiresAt = d.expiresAt; me.bot = d.bot;
+      homeLastTick = Date.now();
+      paintHomeInfo();
+    } catch { /* server restart sesaat: diam, polling berikutnya nyambung lagi */ }
+  };
+  paintHomeInfo();
+  tickTimer = setInterval(paintHomeInfo, 1000);
+  pollTimer = setInterval(() => { paintPublicStats(); pollHomeInfo(); }, 2000);
   let loginRole = 'member';
   document.querySelectorAll('[data-login-tab]').forEach(b => b.onclick = () => {
     loginRole = b.dataset.loginTab; pwEdits = 0; lastQuipKey = '';

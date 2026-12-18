@@ -1531,3 +1531,26 @@ table.members .m-sub{white-space:normal}
   .dev-stat strong{font-size:17px}
   .dev-stat small{font-size:9.5px;letter-spacing:.05em}
 }
+
+/* Beranda: ringkasan member realtime di kartu Sudah Masuk. */
+.home-info{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 16px;text-align:left}
+.home-info-box{--home-accent:var(--green2);padding:13px 14px;border-radius:16px;min-width:0;
+  border:1px solid color-mix(in srgb,var(--home-accent) 38%,transparent);
+  background:linear-gradient(140deg,color-mix(in srgb,var(--home-accent) 12%,transparent),rgba(13,25,45,.72) 62%)}
+.home-info-box.tone-ok{--home-accent:#4ade80}
+.home-info-box.tone-warn{--home-accent:#fbbf24}
+.home-info-box.tone-bad{--home-accent:#f87171}
+.home-info-box.tone-info{--home-accent:#22d3ee}
+.home-info-label{display:flex;align-items:center;gap:7px;font-size:10.5px;font-weight:900;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.home-info-label .ic{width:16px;height:16px;color:var(--home-accent);flex:0 0 auto}
+.home-info-box strong{display:block;margin-top:8px;font-size:16.5px;line-height:1.25;color:var(--home-accent);
+  overflow-wrap:anywhere}
+.home-info-box small{display:block;margin-top:4px;font-size:11.5px;line-height:1.4;color:var(--muted)}
+@media (max-width:760px){
+  .home-info{gap:8px;margin-bottom:14px}
+  .home-info-box{padding:11px 12px;border-radius:14px}
+  .home-info-label{font-size:9.5px;letter-spacing:.07em;gap:6px}
+  .home-info-box strong{font-size:14.5px;margin-top:7px}
+  .home-info-box small{font-size:10.5px}
+}

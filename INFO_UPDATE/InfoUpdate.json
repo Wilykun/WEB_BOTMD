@@ -1,6 +1,13 @@
 {
-  "updatedAt": "2026-12-18T13:38:01+07:00",
+  "updatedAt": "2026-12-18T15:32:46+07:00",
   "updates": [
+    {
+          "day": "Jumat, 18 Des 2026",
+          "time": "15.32 WIB",
+          "title": "Beranda member tampil sisa durasi dan status realtime",
+          "tag": "Fitur",
+          "description": "Kartu **Sudah Masuk** di Beranda `botmd.my.id` untuk member sekarang menampilkan ringkasan akun *realtime* dalam empat kotak rapi dua kolom, pas di desktop dan mobile: **Sisa Durasi**, **Status Akun**, **Status Bot**, dan **Runtime Bot**, masing-masing dengan simbol SVG dan warna teks sesuai konteksnya, hijau saat aman atau terhubung, kuning saat mau habis atau belum pairing, biru saat proses menyambung, dan merah saat habis atau gagal. Angkanya diambil langsung dari server tiap dua detik dan dihitung lokal tiap detik **hanya saat bot benar-benar jalan**, jadi member yang belum pairing kode/QR, terputus, atau berhenti sisa durasi dan runtime-nya tetap beku persis tidak berkurang, menggantikan kartu lama yang ~~hanya berisi nama akun dan tombol dashboard~~ tanpa keterangan durasi apa pun.\n\n1. Sisa Durasi: berkurang realtime saat bot jalan, pause saat bot mati\n2. Status Akun: Akun Aktif, mau habis, atau kedaluwarsa sesuai sisa durasi\n3. Status Bot: terhubung, belum pairing, menunggu pairing, dan seterusnya\n4. Runtime Bot: total jalan tersimpan, bertambah hanya saat bot terhubung\n\n- Warna dan simbol tiap kotak mengikuti keadaan sebenarnya\n- Empat kotak dua kolom rapi di desktop dan mobile, tanpa overflow\n- Tombol Buka Dashboard tetap di bawah ringkasan\n- Kartu admin dan form login belum masuk tidak diubah\n\n> Buka Beranda saja sudah kelihatan sisa durasi dan keadaan bot kamu secara realtime."
+    },
     {
           "day": "Jumat, 18 Des 2026",
           "time": "13.38 WIB",
