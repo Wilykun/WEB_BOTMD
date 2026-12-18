@@ -1,6 +1,13 @@
 {
-  "updatedAt": "2026-12-18T15:46:38+07:00",
+  "updatedAt": "2026-12-18T15:47:40+07:00",
   "updates": [
+    {
+          "day": "Jumat, 18 Des 2026",
+          "time": "15.47 WIB",
+          "title": "Badge dan daftar Info Update realtime tanpa refresh",
+          "tag": "Perubahan",
+          "description": "Badge notif dan daftar **Info Update** `botmd.my.id` sekarang berubah *realtime otomatis tanpa refresh* di desktop dan mobile: angka badge di taskbar dicek ke server tiap dua detik, jadi entri pembaruan baru langsung menaikkan angka notif di menu Info Update desktop, menu Lainnya mobile, dan tombol Lainnya taskbar bawah mobile tanpa perlu memuat ulang halaman. Kalau halaman Info Update sedang dibuka dan ada entri baru masuk, daftar kartunya juga langsung diperbarui sendiri dengan pencarian, kategori, dan halaman yang sedang dipilih tetap dipertahankan, menggantikan cara lama yang ~~menunggu refresh untuk melihat perubahan~~. Hitungan tetap akurat per akun member atau admin dan per perangkat atau IP stalker, dan badge tetap hilang hanya sesudah Info Update dibuka.\n\n1. Entri baru masuk: angka badge naik otomatis dua detik kemudian\n2. Berlaku sama di taskbar desktop dan mobile\n3. Daftar kartu yang sedang dibuka ikut berubah tanpa refresh\n4. Pencarian, kategori, dan pagination tidak kereset\n\n- Tidak perlu refresh manual untuk melihat notif baru\n- Klik Info Update tetap menghilangkan badge\n- Akun dan stalker tetap dihitung terpisah akurat\n- Server restart sesaat tidak menghapus badge terakhir\n\n> Perubahan baru langsung kelihatan realtime, tanpa refresh sama sekali."
+    },
     {
           "day": "Jumat, 18 Des 2026",
           "time": "15.46 WIB",

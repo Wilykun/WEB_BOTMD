@@ -181,7 +181,8 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu(); });
 // Badge notif Info Update: angka pembaruan belum dibuka per akun/
-// perangkat/IP dari server, dicek realtime tiap 5 detik; hilang
+// perangkat/IP dari server, dicek realtime tiap 2 detik tanpa
+// refresh; hilang
 // sesudah halaman Info Update dibuka (klik menu-nya).
 let updUnread = 0;
 const updBadgeHtml = cls => updUnread > 0
@@ -194,6 +195,14 @@ async function pollUpdBadge() {
     if (d && Number.isFinite(d.unread) && d.unread !== updUnread) {
       updUnread = d.unread;
       renderNav();
+    }
+    // Sedang membuka Info Update dan ada entri baru: daftar berubah
+    // otomatis tanpa refresh, pencarian/kategori/halaman tetap.
+    if (d && view === 'infoupdate' && Number.isFinite(d.total)
+        && window.__updTotalKnown !== undefined && d.total !== window.__updTotalKnown
+        && typeof window.__updReload === 'function') {
+      window.__updTotalKnown = d.total;
+      window.__updReload();
     }
   } catch { /* server restart sesaat: badge terakhir tetap tampil */ }
 }
@@ -1313,11 +1322,16 @@ async function renderInfoUpdate() {
     document.querySelectorAll('[data-upd-foot-cat]').forEach(b => b.onclick = () => { cat = b.dataset.updFootCat; page = 1; draw(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
   };
   document.getElementById('upd-search').oninput = () => { page = 1; draw(); };
-  try {
-    const d = await (await fetch('/INFO_UPDATE/InfoUpdate.json', { cache: 'no-store' })).json();
-    updates = d.updates || [];
-  } catch { updates = []; }
-  draw();
+  const loadUpdates = async () => {
+    try {
+      const d = await (await fetch('/INFO_UPDATE/InfoUpdate.json', { cache: 'no-store' })).json();
+      updates = d.updates || [];
+    } catch { updates = []; }
+    window.__updTotalKnown = updates.length;
+    if (view === 'infoupdate' && document.getElementById('upd-list')) draw();
+  };
+  window.__updReload = loadUpdates;
+  await loadUpdates();
 }
 
 // ---------- dashboard member ----------
@@ -2413,7 +2427,7 @@ function playLogoutLog() {
   // Sesudah logout tidak dobel: animasi keluar yang tampil, intro muncul
   // lagi pada muat/refresh halaman berikutnya.
   pollUpdBadge();
-  setInterval(pollUpdBadge, 5000);
+  setInterval(pollUpdBadge, 2000);
   if (!me) playIntroLog();
   else playEnterLog(me.role);
 })();
