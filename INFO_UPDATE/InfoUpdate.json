@@ -1,6 +1,13 @@
 {
-  "updatedAt": "2026-12-18T16:21:54+07:00",
+  "updatedAt": "2026-12-18T16:23:19+07:00",
   "updates": [
+    {
+          "day": "Jumat, 18 Des 2026",
+          "time": "16.23 WIB",
+          "title": "Form Buat Akun Member teks tengah simbol berwarna",
+          "tag": "Tampilan",
+          "description": "Form **Buat Akun Member** di Panel Admin `botmd.my.id` sekarang tampil rapi dengan teks di tengah sesuai konteks: judul, keterangan, label, petunjuk, isi kolom, pilihan durasi, dan pratinjau tanggal berakhir semuanya rata tengah, label Username, Password, Durasi cepat, dan Catatan dilengkapi simbol SVG dengan warna teks dan latar sesuai konteksnya masing-masing, menggantikan tampilan lama yang ~~rata kiri polos tanpa simbol di label~~. Spoiler durasi 1 sampai 30 hari, menit, dan jam tetap bekerja realtime seperti sebelumnya, dan tampilannya pas di desktop maupun mobile tanpa ada yang kepotong.\n\n1. Semua teks form rata tengah rapi\n2. Label ada simbol SVG berwarna sesuai konteks\n3. Isi kolom dan pilihan durasi ikut di tengah\n4. Pratinjau berakhir tampil di tengah jelas\n\n- Username hijau, password kuning, durasi biru, catatan ungu\n- Spoiler durasi tetap realtime no bug\n- Pas di desktop dan mobile\n- Cara buat member tidak berubah\n\n> Form buat member sekarang rapi di tengah, simbolnya berwarna."
+    },
     {
           "day": "Jumat, 18 Des 2026",
           "time": "16.21 WIB",
