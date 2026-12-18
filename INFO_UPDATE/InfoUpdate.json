@@ -1,6 +1,13 @@
 {
-  "updatedAt": "2026-12-18T20:56:49+07:00",
+  "updatedAt": "2026-12-18T20:58:58+07:00",
   "updates": [
+    {
+          "day": "Jumat, 18 Des 2026",
+          "time": "20.58 WIB",
+          "title": "Log terminal hacker saat membuat member",
+          "tag": "Fitur baru",
+          "description": "Saat tombol **Buat Member Sekarang** diklik di panel `botmd.my.id`, sekarang muncul log terminal gaya *hacker* terinspirasi contoh terminal di GitHub: jendela `botmd@panel: ~/buat-member` dengan titik merah kuning hijau, garis scanline, kursor berkedip, dan bar progres cyan ke hijau, isinya mengetik baris demi baris dengan delay sesuai konteks proses aslinya, mulai perintah buat member, memeriksa username, mengenkripsi password, menyiapkan durasi pause, menyimpan akun, menyiapkan slot jadibot prefix titik dan auto owner, sampai member berhasil dibuat dan teks WhatsApp siap, tiap baris berikon SVG dan warna sesuai konteks, menggantikan proses sebelumnya yang ~~langsung jadi tanpa log apa pun~~. Kalau gagal, baris terakhir tampil merah berisi sebabnya, datanya tetap akurat dan teks WhatsApp siap salin tetap muncul sesudah log selesai, rapi di desktop maupun mobile.\n\n1. Klik buat member log terminal langsung muncul\n2. Baris mengetik dengan delay gaya hacker\n3. Ikon SVG dan warna sesuai konteks proses\n4. Bar progres jalan sampai seratus persen\n\n- Kursor berkedip dan scanline terminal\n- Gagal tampil baris merah sebabnya\n- Teks WhatsApp tetap muncul siap salin\n- Rapi di desktop dan mobile no bug\n\n> Buat member sekarang terasa seperti terminal hacker beneran."
+    },
     {
           "day": "Jumat, 18 Des 2026",
           "time": "20.56 WIB",

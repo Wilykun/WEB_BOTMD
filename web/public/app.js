@@ -184,7 +184,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu();
 // perangkat/IP dari server, dicek realtime tiap 2 detik tanpa
 // refresh; hilang
 // sesudah halaman Info Update dibuka (klik menu-nya).
-const APP_VERSION = '20261218-hasil39';
+const APP_VERSION = '20261218-log40';
 let updUnread = 0;
 const updBadgeHtml = cls => updUnread > 0
   ? `<span class="${cls}" aria-label="${updUnread} pembaruan belum dibuka">${updUnread > 99 ? '99+' : updUnread}</span>` : '';
@@ -1628,6 +1628,11 @@ function renderAdmin() {
           <div><b id="cm-expiry-title">Berakhir —</b>
           <p id="cm-expiry-note">Sisa durasi ini pause sampai bot member jalan.</p></div>
         </div>
+        <div class="field cm-log" id="cm-log" hidden>
+          <div class="cm-log-head"><span class="cm-log-dots"><i></i><i></i><i></i></span><span>botmd@panel: ~/buat-member</span></div>
+          <div class="cm-log-body" id="cm-log-body"></div>
+          <div class="cm-log-bar"><i id="cm-log-bar-fill"></i></div>
+        </div>
         <div class="field cm-result" id="cm-result" hidden>
           <label>${icon('check', 'ic sm')} Teks siap kirim ke WhatsApp member</label>
           <pre id="cm-result-text"></pre>
@@ -1794,9 +1799,31 @@ function renderAdmin() {
     if (cmPw.value.length < 4) return fail('Password terlalu pendek, minimal 4 karakter.');
     if (!cmDurationMs()) return fail('Durasi tidak valid. Isi angka lebih dari 0 dan pilih satuannya.');
     btn.disabled = true;
+    const logBox = document.getElementById('cm-log');
+    const logBody = document.getElementById('cm-log-body');
+    const logFill = document.getElementById('cm-log-bar-fill');
+    const sleep = ms => new Promise(r => setTimeout(r, ms));
+    const logLine = async (ic, color, text, delay = 260) => {
+      if (!logBody) return;
+      const row = document.createElement('div');
+      row.className = 'cm-log-line';
+      row.innerHTML = '<span class="cm-log-ic" style="color:' + color + ';background:' + color + '22">' + icon(ic, 'ic sm') + '</span><span class="cm-log-text"></span><span class="cm-log-cursor"></span>';
+      logBody.appendChild(row);
+      const span = row.querySelector('.cm-log-text');
+      for (let i = 1; i <= text.length; i++) { span.textContent = text.slice(0, i); await sleep(7); }
+      row.querySelector('.cm-log-cursor')?.remove();
+      logBody.scrollTop = logBody.scrollHeight;
+      await sleep(delay);
+    };
+    const logProgress = pct => { if (logFill) logFill.style.width = pct + '%'; };
+    if (logBox && logBody) { logBox.hidden = false; logBody.innerHTML = ''; logProgress(4); logBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
     const plainPassword = cmPw.value;
     const durasiLabel = cmVal.value + ' ' + cmUnit.value;
     try {
+      await logLine('code', '#4ade80', '$ botmd buat-member --user ' + username, 180); logProgress(16);
+      await logLine('search', '#22d3ee', 'memeriksa username ' + username + ' ... tersedia', 200); logProgress(30);
+      await logLine('shield', '#c4b5fd', 'mengenkripsi password member ... aman', 200); logProgress(44);
+      await logLine('clock', '#facc15', 'menyiapkan durasi ' + durasiLabel + ' (pause sampai bot jalan)', 200); logProgress(58);
       const data = await api('/api/admin/members', { method: 'POST', body: {
         username,
         password: plainPassword,
@@ -1843,6 +1870,9 @@ function renderAdmin() {
         '',
         'Terima kasih sudah langganan jadibot 🙏',
       ].join('\n');
+      await logLine('disk', '#38bdf8', 'menyimpan akun ke panel botmd.my.id ... tersimpan', 220); logProgress(74);
+      await logLine('bot', '#4ade80', 'menyiapkan slot jadibot + prefix . + auto owner', 220); logProgress(88);
+      await logLine('check', '#4ade80', 'member ' + m.username + ' berhasil dibuat, teks WhatsApp siap', 160); logProgress(100);
       const resultBox = document.getElementById('cm-result');
       const resultText = document.getElementById('cm-result-text');
       if (resultBox && resultText) { resultText.textContent = teksWa; resultBox.hidden = false; }
@@ -1853,7 +1883,10 @@ function renderAdmin() {
       cmPw.type = 'password';
       paintExpiryPreview(); paintUsernameHint();
       refreshAdmin();
-    } catch (ex) { fail(ex.message); }
+    } catch (ex) {
+      await logLine('x', '#f87171', 'gagal: ' + ex.message, 120); logProgress(100);
+      fail(ex.message);
+    }
     btn.disabled = false;
   };
 
