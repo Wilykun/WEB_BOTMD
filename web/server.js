@@ -247,8 +247,15 @@ for (const m of store.members) {
   if (m.runtimeResetReason === undefined) m.runtimeResetReason = null;
   if (m.runtimeSessionNumber === undefined) m.runtimeSessionNumber = m.botNumber || null;
 }
+// Nomor bot tersimpan harus angka WhatsApp asli; nilai masker bintang
+// lama dibersihkan supaya kolom nomor tampil kosong dengan contohnya.
+const validBotNumber = n => /^[1-9][0-9]{9,14}$/.test(String(n || ''));
+if (!validBotNumber(store.admin.botNumber)) store.admin.botNumber = null;
+for (const m of store.members) {
+  if (m.botNumber && !validBotNumber(m.botNumber)) m.botNumber = null;
+  if (m.runtimeSessionNumber && !validBotNumber(m.runtimeSessionNumber)) m.runtimeSessionNumber = null;
+}
 saveStore(store);
-if (!store.admin.botNumber) store.admin.botNumber = null;
 
 // ---------- bot worker (jadibot ReadSwEsm_V1) ----------
 const BOT_DIR = path.join(ROOT, 'ReadSwEsm_V1');

@@ -1,6 +1,13 @@
 {
-  "updatedAt": "2026-12-18T15:59:48+07:00",
+  "updatedAt": "2026-12-18T16:07:10+07:00",
   "updates": [
+    {
+          "day": "Jumat, 18 Des 2026",
+          "time": "16.07 WIB",
+          "title": "Kolom nomor WhatsApp tidak tampil bintang lagi",
+          "tag": "Bug",
+          "description": "Kolom **Nomor WhatsApp** di kartu Bot WhatsApp Saya panel `botmd.my.id` sekarang tampil kosong dengan contoh *Contoh: 62812xxxxxxx* di dalamnya bila nomor belum diisi, termasuk sesudah refresh dan untuk akun admin, menggantikan tampilan bug lama yang ~~mengisi kolom dengan bintang-bintang masker~~ seolah itu nomornya. Nilai nomor tersimpan yang bukan angka WhatsApp asli dibersihkan otomatis di server dan tampilan, sedangkan nomor asli member yang sudah pairing tetap tampil apa adanya dan tidak diubah sama sekali, jadi tidak ada yang salah sasaran.\n\n1. Kolom kosong menampilkan contoh nomor di dalam\n2. Bintang masker lama dibersihkan otomatis\n3. Refresh tidak memunculkan bintang lagi\n4. Nomor asli yang sudah pairing tetap tampil\n\n- Berlaku admin dan member\n- Contoh nomor tetap jadi petunjuk pengisian\n- Data nomor asli tidak diubah\n- Badge Info Update tetap realtime per akun\n\n> Kolom nomor sekarang bersih, contohnya jelas di dalam."
+    },
     {
           "day": "Jumat, 18 Des 2026",
           "time": "15.59 WIB",

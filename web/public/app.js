@@ -184,7 +184,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu();
 // perangkat/IP dari server, dicek realtime tiap 2 detik tanpa
 // refresh; hilang
 // sesudah halaman Info Update dibuka (klik menu-nya).
-const APP_VERSION = '20261218-beranda20';
+const APP_VERSION = '20261218-nomor21';
 let updUnread = 0;
 const updBadgeHtml = cls => updUnread > 0
   ? `<span class="${cls}" aria-label="${updUnread} pembaruan belum dibuka">${updUnread > 99 ? '99+' : updUnread}</span>` : '';
@@ -940,7 +940,7 @@ function botControlNoteHtml(bot) {
 }
 function botCardHtml(bot, isAdmin) {
   const st = bot?.status || 'belum';
-  const number = bot?.number || '';
+  const number = /^[1-9][0-9]{9,14}$/.test(bot?.number || '') ? bot.number : '';
   const method = bot?.method || pairMethod;
   let body = '';
   if (st === 'terhubung' || st === 'memulai' || st === 'restarting') {
