@@ -1,6 +1,13 @@
 {
-  "updatedAt": "2026-12-18T17:12:17+07:00",
+  "updatedAt": "2026-12-18T17:12:44+07:00",
   "updates": [
+    {
+          "day": "Jumat, 18 Des 2026",
+          "time": "17.12 WIB",
+          "title": "Warna tombol dan grid durasi kembali semula",
+          "tag": "Perubahan",
+          "description": "Tombol spoiler **Pilih durasi** dan grid pilihan di form Buat Akun Member panel `botmd.my.id` dikembalikan seperti semula sesuai permintaan owner: tombol dan grid hari, jam, serta menit kembali polos sewarna seperti tampilan awal, menggantikan percobaan pewarnaan yang ~~sempat diterapkan sebentar~~. Spoiler durasi 1 sampai 30 hari plus menit dan jam tetap dipertahankan, pilihan aktif tetap menyala hijau, kolom Durasi dan Satuan serta pratinjau tanggal berakhir tetap berubah *realtime* akurat, dan tampilannya rapi di desktop maupun mobile.\n\n1. Tombol Pilih durasi kembali polos semula\n2. Grid hari jam menit kembali sewarna\n3. Pilihan aktif tetap menyala hijau\n4. Pratinjau berakhir tetap realtime\n\n- Sesuai permintaan owner, hehe\n- Spoiler durasi tetap dipertahankan\n- Desktop dan mobile kembali normal\n- Cara buat member tidak berubah\n\n> Kembali ke semula, sederhana dan nyaman dipakai."
+    },
     {
           "day": "Jumat, 18 Des 2026",
           "time": "17.12 WIB",
