@@ -1,6 +1,13 @@
 {
-  "updatedAt": "2026-12-18T16:16:55+07:00",
+  "updatedAt": "2026-12-18T16:21:54+07:00",
   "updates": [
+    {
+          "day": "Jumat, 18 Des 2026",
+          "time": "16.21 WIB",
+          "title": "Durasi cepat spoiler pilih 1 sampai 30 hari",
+          "tag": "Fitur baru",
+          "description": "Bagian **Durasi cepat** di form Buat Akun Member panel `botmd.my.id` sekarang berupa tombol spoiler rapi: klik tombolnya dan pilihan durasi muncul di layar, berisi grid akurat **1 sampai 30 hari** yang bisa dipilih satu per satu, ditambah pilihan *15, 30, 60 menit* dan *1, 6, 12, 24 jam* serta 90 hari, menggantikan deretan chip lama yang ~~hanya menyediakan beberapa pilihan hari saja~~. Pilihan yang aktif menyala hijau, label tombol menunjukkan durasi terpilih, kolom Durasi dan Satuan serta pratinjau tanggal berakhir berubah *realtime* begitu diklik, dan gridnya pas rapi di desktop maupun mobile tanpa geser samping.\n\n1. Klik tombol spoiler untuk membuka pilihan\n2. Pilih hari 1 sampai 30 dari grid\n3. Ada pilihan menit dan jam juga\n4. Pratinjau berakhir berubah realtime\n\n- Pilihan aktif menyala hijau jelas\n- Label tombol menunjukkan durasi terpilih\n- Grid rapi desktop dan mobile\n- Isi manual durasi tetap bisa seperti biasa\n\n> Buat member sekarang tinggal klik durasinya, akurat dan cepat."
+    },
     {
           "day": "Jumat, 18 Des 2026",
           "time": "16.16 WIB",

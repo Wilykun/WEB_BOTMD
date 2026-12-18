@@ -184,7 +184,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu();
 // perangkat/IP dari server, dicek realtime tiap 2 detik tanpa
 // refresh; hilang
 // sesudah halaman Info Update dibuka (klik menu-nya).
-const APP_VERSION = '20261218-online25';
+const APP_VERSION = '20261218-durasi26';
 let updUnread = 0;
 const updBadgeHtml = cls => updUnread > 0
   ? `<span class="${cls}" aria-label="${updUnread} pembaruan belum dibuka">${updUnread > 99 ? '99+' : updUnread}</span>` : '';
@@ -1600,13 +1600,28 @@ function renderAdmin() {
           </div>
           <span class="hint">Tombol mata untuk lihat password, tombol putar untuk buat password acak.</span></div>
         <div class="field"><label>Durasi cepat</label>
-          <div class="chip-row" id="cm-presets">
-            <button type="button" class="chip" data-preset="1:hari">1 hari</button>
-            <button type="button" class="chip" data-preset="7:hari">7 hari</button>
-            <button type="button" class="chip active" data-preset="30:hari">30 hari</button>
-            <button type="button" class="chip" data-preset="90:hari">90 hari</button>
-            <button type="button" class="chip" data-preset="12:jam">12 jam</button>
-            <button type="button" class="chip" data-preset="60:menit">60 menit</button>
+          <button type="button" class="preset-toggle" id="cm-presets-toggle" aria-expanded="false" aria-controls="cm-presets">
+            <span>${icon('clock', 'ic sm')} Pilih durasi</span>
+            <strong id="cm-preset-label">30 hari</strong>
+            <span class="preset-chev">${icon('plus', 'ic sm')}</span>
+          </button>
+          <div class="preset-panel" id="cm-presets" hidden>
+            <div class="preset-group-label">Hari — pilih 1 sampai 30</div>
+            <div class="preset-grid">
+              ${Array.from({ length: 30 }, (_, i) => i + 1).map(d =>
+                `<button type="button" class="chip preset-day ${d === 30 ? 'active' : ''}" data-preset="${d}:hari">${d}<small>hari</small></button>`).join('')}
+            </div>
+            <div class="preset-group-label">Jam &amp; menit</div>
+            <div class="chip-row">
+              <button type="button" class="chip" data-preset="15:menit">15 menit</button>
+              <button type="button" class="chip" data-preset="30:menit">30 menit</button>
+              <button type="button" class="chip" data-preset="60:menit">60 menit</button>
+              <button type="button" class="chip" data-preset="1:jam">1 jam</button>
+              <button type="button" class="chip" data-preset="6:jam">6 jam</button>
+              <button type="button" class="chip" data-preset="12:jam">12 jam</button>
+              <button type="button" class="chip" data-preset="24:jam">24 jam</button>
+              <button type="button" class="chip" data-preset="90:hari">90 hari</button>
+            </div>
           </div></div>
         ${durationFields('cm')}
         <div class="expiry-preview">${icon('calendar')}
@@ -1697,15 +1712,29 @@ function renderAdmin() {
     hint.textContent = 'Username "' + u + '" tersedia.';
     hint.classList.add('ok');
   };
-  cmVal.oninput = () => { paintExpiryPreview(); document.querySelectorAll('#cm-presets .chip').forEach(c => c.classList.remove('active')); };
-  cmUnit.onchange = () => { paintExpiryPreview(); document.querySelectorAll('#cm-presets .chip').forEach(c => c.classList.remove('active')); };
+  const paintPresetLabel = () => {
+    const label = document.getElementById('cm-preset-label');
+    if (label) label.textContent = (cmVal.value || '–') + ' ' + cmUnit.value;
+    document.querySelectorAll('#cm-presets .chip').forEach(c =>
+      c.classList.toggle('active', c.dataset.preset === cmVal.value + ':' + cmUnit.value));
+  };
+  cmVal.oninput = () => { paintExpiryPreview(); paintPresetLabel(); };
+  cmUnit.onchange = () => { paintExpiryPreview(); paintPresetLabel(); };
   cmUser.oninput = paintUsernameHint;
+  const presetToggle = document.getElementById('cm-presets-toggle');
+  const presetPanel = document.getElementById('cm-presets');
+  if (presetToggle && presetPanel) presetToggle.onclick = () => {
+    presetPanel.hidden = !presetPanel.hidden;
+    presetToggle.setAttribute('aria-expanded', String(!presetPanel.hidden));
+    presetToggle.classList.toggle('open', !presetPanel.hidden);
+  };
   document.querySelectorAll('#cm-presets .chip').forEach(chip => chip.onclick = () => {
     const [v, unit] = chip.dataset.preset.split(':');
     cmVal.value = v; cmUnit.value = unit;
-    document.querySelectorAll('#cm-presets .chip').forEach(c => c.classList.toggle('active', c === chip));
+    paintPresetLabel();
     paintExpiryPreview();
   });
+  paintPresetLabel();
   document.getElementById('cm-pw-gen').onclick = () => {
     const chars = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789';
     const buf = new Uint32Array(12);
@@ -1760,8 +1789,7 @@ function renderAdmin() {
       toast('Member ' + data.member.username + ' dibuat, sisa durasi ' + fmtRemaining(data.member.remainingMs || 0) + ' (pause sampai bot jalan).');
       e.target.reset();
       cmVal.value = 30; cmUnit.value = 'hari';
-      document.querySelectorAll('#cm-presets .chip').forEach(c =>
-        c.classList.toggle('active', c.dataset.preset === '30:hari'));
+      paintPresetLabel();
       cmPw.type = 'password';
       paintExpiryPreview(); paintUsernameHint();
       refreshAdmin();

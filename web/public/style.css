@@ -1654,3 +1654,17 @@ table.members .m-sub{white-space:normal}
 
 .gf-cmd{margin-top:3px}
 .gf-cmd code{background:rgba(34,211,238,.13);color:#67e8f9;border:1px solid rgba(34,211,238,.3);border-radius:6px;padding:1px 6px;font-size:11.5px;font-weight:700;white-space:nowrap}
+
+.preset-toggle{width:100%;display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:12px;border:1px solid var(--border);background:rgba(15,23,42,.55);color:var(--text);cursor:pointer;font:inherit;text-align:left}
+.preset-toggle span:first-child{display:inline-flex;align-items:center;gap:7px;color:var(--muted);font-weight:700}
+.preset-toggle strong{margin-left:auto;color:#4ade80;font-variant-numeric:tabular-nums}
+.preset-chev{display:inline-flex;transition:transform .2s ease;color:var(--muted)}
+.preset-toggle.open .preset-chev{transform:rotate(45deg)}
+.preset-panel{margin-top:10px;padding:12px;border:1px solid var(--border);border-radius:14px;background:rgba(15,23,42,.45)}
+.preset-panel[hidden]{display:none!important}
+.preset-group-label{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:2px 0 8px}
+.preset-group-label:not(:first-child){margin-top:14px}
+.preset-grid{display:grid;grid-template-columns:repeat(10,1fr);gap:6px}
+.preset-day{display:flex;flex-direction:column;align-items:center;gap:0;padding:7px 2px;line-height:1.15;font-weight:800}
+.preset-day small{font-size:9.5px;font-weight:600;opacity:.75}
+@media(max-width:640px){.preset-grid{grid-template-columns:repeat(6,1fr)}.preset-panel{padding:10px}}
