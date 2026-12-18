@@ -1,6 +1,13 @@
 {
-  "updatedAt": "2026-12-18T16:23:19+07:00",
+  "updatedAt": "2026-12-18T16:24:03+07:00",
   "updates": [
+    {
+          "day": "Jumat, 18 Des 2026",
+          "time": "16.24 WIB",
+          "title": "Form Buat Akun Member tengahnya dirapikan lagi",
+          "tag": "Tampilan",
+          "description": "Form **Buat Akun Member** di Panel Admin `botmd.my.id` dirapikan lagi tengahnya sesudah dicek langsung: keterangan form dibatasi lebarnya dan rata tengah, tombol spoiler *Pilih durasi* beserta durasi terpilihnya kini berkumpul di tengah, dan kotak pratinjau tanggal berakhir menampilkan simbol kalender SVG di tengah di atas teksnya, menggantikan susunan sebelumnya yang ~~ikon kalendernya masih menempel di kiri dan tombol durasinya menyebar ke tepi~~. Label bersimbol berwarna, spoiler durasi 1 sampai 30 hari plus menit dan jam, serta pratinjau realtime tetap bekerja, dan tampilannya pas di desktop maupun mobile.\n\n1. Keterangan form rata tengah tidak melebar\n2. Tombol Pilih durasi berkumpul di tengah\n3. Ikon kalender pratinjau di tengah atas teks\n4. Semua label dan kolom tetap rata tengah\n\n- Simbol SVG berwarna sesuai konteks\n- Spoiler durasi tetap realtime\n- Pas desktop dan mobile\n- Cara buat member tidak berubah\n\n> Tengahnya sekarang benar-benar di tengah, rapi dilihat."
+    },
     {
           "day": "Jumat, 18 Des 2026",
           "time": "16.23 WIB",
