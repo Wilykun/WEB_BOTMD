@@ -1,6 +1,13 @@
 {
-  "updatedAt": "2026-12-18T15:50:47+07:00",
+  "updatedAt": "2026-12-18T15:53:48+07:00",
   "updates": [
+    {
+          "day": "Jumat, 18 Des 2026",
+          "time": "15.53 WIB",
+          "title": "Kartu Sudah Masuk admin ada ringkasan lucu realtime",
+          "tag": "Tampilan",
+          "description": "Kartu **Sudah Masuk** di Beranda `botmd.my.id` untuk admin sekarang diperbagus seperti kartu member: empat kotak dua kolom rapi di desktop dan mobile berisi **Total Member**, **Bot Aktif**, **Permintaan**, dan **Uptime Panel**, masing-masing dengan simbol SVG dan warna sesuai konteks, plus kata lucu yang berubah mengikuti keadaan, misalnya bot lagi kerja owner santai dulu, ada yang nunggu dibukain pintu, atau panel melek terus no tidur-tidur. Angkanya *realtime* dari server tiap dua detik dan uptime berjalan tiap detik, menggantikan kartu admin lama yang ~~hanya berisi nama akun dan tombol panel~~ tanpa ringkasan apa pun, sementara kartu member dengan sisa durasi dan status botnya tidak diubah sama sekali.\n\n1. Total Member dan akun aktif tampil realtime\n2. Bot Aktif hijau saat bot jalan, kuning saat istirahat\n3. Permintaan kuning saat ada yang antre menunggu\n4. Uptime Panel berjalan tiap detik tanpa refresh\n\n- Kata lucu berubah sesuai keadaan panel\n- Rapi dua kolom di desktop dan mobile\n- Tombol Buka Panel Admin tetap di bawah ringkasan\n- Kartu member tidak diubah, tidak salah sasaran\n\n> Beranda admin sekarang informatif, rapi, dan ada lucunya sedikit."
+    },
     {
           "day": "Jumat, 18 Des 2026",
           "time": "15.50 WIB",

@@ -378,7 +378,16 @@ ${me ? `<div class="card login-card">
           <strong id="home-botstatus">–</strong><small id="home-bot-note">Memuat…</small></div>
         <div class="home-info-box" id="home-box-runtime"><span class="home-info-label">${icon('activity', 'ic sm')}Runtime Bot</span>
           <strong id="home-runtime">–</strong><small id="home-runtime-note">Memuat…</small></div>
-      </div>` : ''}
+      </div>` : `<div class="home-info" aria-label="Ringkasan admin realtime">
+        <div class="home-info-box" id="home-box-admin-member"><span class="home-info-label">${icon('users', 'ic sm')}Total Member</span>
+          <strong id="home-admin-member">–</strong><small id="home-admin-member-note">Memuat pasukan…</small></div>
+        <div class="home-info-box" id="home-box-admin-bot"><span class="home-info-label">${icon('bot', 'ic sm')}Bot Aktif</span>
+          <strong id="home-admin-bot">–</strong><small id="home-admin-bot-note">Memuat yang lagi kerja…</small></div>
+        <div class="home-info-box" id="home-box-admin-request"><span class="home-info-label">${icon('inbox', 'ic sm')}Permintaan</span>
+          <strong id="home-admin-request">–</strong><small id="home-admin-request-note">Memuat antrean…</small></div>
+        <div class="home-info-box" id="home-box-admin-uptime"><span class="home-info-label">${icon('activity', 'ic sm')}Uptime Panel</span>
+          <strong id="home-admin-uptime">–</strong><small id="home-admin-uptime-note">Panel melek terus…</small></div>
+      </div><p class="home-quip" id="home-admin-quip">Owner datang, panel langsung tegap. Hehe.</p>`}
       <button class="btn primary" type="button" data-go="${me.role === 'admin' ? 'admin' : 'member'}">${icon('home')}${me.role === 'admin' ? 'Buka Panel Admin' : 'Buka Dashboard'}</button>
     </div>` : `    <form class="card login-card" id="login-form">
       <h2>${icon('key')}Masuk</h2>
@@ -435,7 +444,40 @@ ${me ? `<div class="card login-card">
   // 2 detik + hitung lokal tiap detik hanya saat bot benar-benar jalan
   // (pause/belum pairing = sisa durasi dan runtime beku, tidak berkurang).
   let homeLastTick = Date.now();
+  let adminHome = null, adminHomeAt = 0;
   const paintHomeInfo = () => {
+    if (me && me.role === 'admin') {
+      const setBox = (boxId, valId, noteId, tone, val, note) => {
+        const box = document.getElementById(boxId);
+        if (box) box.className = 'home-info-box tone-' + tone;
+        const v = document.getElementById(valId); if (v) v.textContent = val;
+        const n = document.getElementById(noteId); if (n) n.textContent = note;
+      };
+      if (!adminHome) return;
+      const d = adminHome;
+      const upSec = Math.max(0, (d.uptimePanelSec || 0) + Math.floor((Date.now() - adminHomeAt) / 1000));
+      setBox('home-box-admin-member', 'home-admin-member', 'home-admin-member-note', 'info',
+        String(d.totalMember ?? '–'),
+        (d.memberAktif ?? 0) + ' akun aktif, pasukan siap jalan');
+      setBox('home-box-admin-bot', 'home-admin-bot', 'home-admin-bot-note',
+        (d.botAktif || 0) > 0 ? 'ok' : 'warn',
+        String(d.botAktif ?? '–'),
+        (d.botAktif || 0) > 0 ? 'Bot lagi kerja, owner santai dulu' : 'Lagi pada istirahat, cek panel ya');
+      setBox('home-box-admin-request', 'home-admin-request', 'home-admin-request-note',
+        (d.permintaanMenunggu || 0) > 0 ? 'warn' : 'ok',
+        String(d.permintaanMenunggu ?? '–'),
+        (d.permintaanMenunggu || 0) > 0 ? 'Ada yang nunggu dibukain pintu, hehe' : 'Sepi, belum ada yang antre');
+      setBox('home-box-admin-uptime', 'home-admin-uptime', 'home-admin-uptime-note', 'ok',
+        fmtRemaining(upSec * 1000) === 'Habis' ? '0 dtk' : fmtRemaining(upSec * 1000),
+        'Panel melek terus, no tidur-tidur');
+      const q = document.getElementById('home-admin-quip');
+      if (q) q.textContent = (d.permintaanMenunggu || 0) > 0
+        ? 'Ada permintaan nunggu tuh, jangan dicuekin kelamaan, hehe.'
+        : (d.botAktif || 0) > 0
+          ? 'Bot jalan, member senang, owner tinggal ngopi. Hehe.'
+          : 'Panel aman, tinggal tunggu bot bangun lagi.';
+      return;
+    }
     if (!me || me.role !== 'member') return;
     const remEl = document.getElementById('home-remaining');
     if (!remEl) return;
@@ -483,6 +525,19 @@ ${me ? `<div class="card login-card">
       jalan ? 'Sedang jalan realtime' : 'Pause, runtime tersimpan');
   };
   const pollHomeInfo = async () => {
+    if (me && me.role === 'admin') {
+      if (!document.getElementById('home-admin-member')) return;
+      try {
+        const [pub, srv] = await Promise.all([
+          api('/api/public-stats'),
+          api('/api/server-info').catch(() => ({})),
+        ]);
+        adminHome = { ...pub, uptimePanelSec: srv.uptimePanelSec || 0 };
+        adminHomeAt = Date.now();
+        paintHomeInfo();
+      } catch { /* server restart sesaat: angka terakhir tetap tampil */ }
+      return;
+    }
     if (!me || me.role !== 'member' || !document.getElementById('home-remaining')) return;
     try {
       const d = await api('/api/me');

@@ -1637,3 +1637,5 @@ table.members .m-sub{white-space:normal}
 .mm-badge{margin-left:auto}
 .bn-item{position:relative}
 .bn-badge{position:absolute;top:1px;right:calc(50% - 25px);min-width:18px;height:18px;font-size:10.5px}
+
+.home-quip{margin:-4px 0 14px;text-align:center;font-size:12.5px;font-style:italic;color:var(--muted)}
