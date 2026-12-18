@@ -1,6 +1,13 @@
 {
-  "updatedAt": "2026-12-18T16:11:11+07:00",
+  "updatedAt": "2026-12-18T16:11:53+07:00",
   "updates": [
+    {
+          "day": "Jumat, 18 Des 2026",
+          "time": "16.11 WIB",
+          "title": "Admin selalu bisa lihat Pengaturan Bot member sesudah terhubung",
+          "tag": "Perubahan",
+          "description": "Aturan tampil kartu **Pengaturan Bot** di panel `botmd.my.id` disesuaikan akurat per peran: admin selalu bisa melihat dan mengatur prefix, nomor owner, stiker, dan Auto Online kapan pun termasuk sebelum bot admin terhubung ke WhatsApp, sedangkan member baru melihat pengaturan itu *realtime* sesudah botnya benar-benar terhubung dan kartunya hilang lagi bila terputus, menggantikan aturan sebelumnya yang ~~menyembunyikan pengaturan untuk semua akun tanpa kecuali~~. Nilai pengaturan tersimpan tidak dihapus, kartu pairing tetap jelas, dan tampilannya rapi di desktop maupun mobile.\n\n1. Admin selalu bisa lihat Pengaturan Bot\n2. Member melihatnya sesudah bot terhubung\n3. Member terputus pengaturan hilang realtime\n4. Nilai tersimpan tetap aman tidak terhapus\n\n- Tidak salah sasaran antar peran\n- Desktop dan mobile sama-sama berlaku\n- Kartu pairing tetap jelas terlihat\n- Badge Info Update tetap akurat per akun\n\n> Admin pegang kendali penuh, member lihat pengaturan pada waktunya."
+    },
     {
           "day": "Jumat, 18 Des 2026",
           "time": "16.11 WIB",

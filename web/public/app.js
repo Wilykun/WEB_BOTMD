@@ -184,7 +184,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu();
 // perangkat/IP dari server, dicek realtime tiap 2 detik tanpa
 // refresh; hilang
 // sesudah halaman Info Update dibuka (klik menu-nya).
-const APP_VERSION = '20261218-settings23';
+const APP_VERSION = '20261218-settings24';
 let updUnread = 0;
 const updBadgeHtml = cls => updUnread > 0
   ? `<span class="${cls}" aria-label="${updUnread} pembaruan belum dibuka">${updUnread > 99 ? '99+' : updUnread}</span>` : '';
@@ -1040,10 +1040,10 @@ function paintBotCard(elId, bot, isAdmin, force = false) {
   const el = document.getElementById(elId);
   if (!el || !bot) return;
   botState = bot;
-  // Pengaturan Bot hanya muncul sesudah bot terhubung ke WhatsApp;
-  // belum pairing/menunggu/terputus = disembunyikan realtime.
+  // Pengaturan Bot member hanya muncul sesudah bot terhubung ke
+  // WhatsApp; admin selalu bisa melihat dan mengaturnya kapan pun.
   const settingsEl = document.getElementById(elId.replace('bot-card', 'bot-settings'));
-  if (settingsEl) settingsEl.hidden = bot.status !== 'terhubung';
+  if (settingsEl) settingsEl.hidden = !isAdmin && bot.status !== 'terhubung';
   const sig = [bot.status, bot.number, bot.method, bot.pairingCode, bot.qrDataUrl, bot.error,
     (bot.log || []).length, (bot.log || []).at(-1)?.t || 0, botLogPaused, botLogFilter, bot.sessionSaved, showPairForm, pairMethod, pairStep, pairNumberDraft, pairCodeMode].join('|');
   if (sig === botCardSig && el.innerHTML) { tickPairCountdown(); return; }
