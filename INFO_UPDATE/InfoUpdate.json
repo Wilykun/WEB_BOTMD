@@ -1,6 +1,13 @@
 {
-  "updatedAt": "2026-12-18T15:32:46+07:00",
+  "updatedAt": "2026-12-18T15:34:49+07:00",
   "updates": [
+    {
+          "day": "Jumat, 18 Des 2026",
+          "time": "15.34 WIB",
+          "title": "Status bot Beranda tampil Belum Jalan",
+          "tag": "Tampilan",
+          "description": "Label kotak **Status Bot** di kartu Sudah Masuk Beranda `botmd.my.id` dirapikan kata-katanya sesuai konteks: member yang botnya *belum pairing* sekarang tampil **Belum Jalan** dengan keterangan Pairing dulu di dashboard, menggantikan tulisan ~~Belum pairing~~ sebelumnya yang terasa kurang enak dibaca. Perubahan ini khusus label di ringkasan Beranda member saja, status lain tetap akurat seperti **Terhubung** saat bot jalan, **Menunggu pairing** saat kode atau QR sedang ditunggu, dan **Terputus** atau **Berhenti** sesuai keadaan sebenarnya, jadi tidak ada status yang disamarkan atau salah sasaran.\n\n1. Bot belum pairing: Status Bot tampil Belum Jalan\n2. Keterangan di bawahnya tetap Pairing dulu di dashboard\n3. Bot terhubung tetap tampil Terhubung berwarna hijau\n4. Status menunggu, terputus, berhenti, dan gagal tetap sesuai konteks\n\n- Hanya kata label Beranda yang berubah, data status tidak diubah\n- Sisa durasi member belum pairing tetap pause tidak berkurang\n- Warna kuning dan ikon bot tetap sama\n- Dashboard dan halaman lain tidak diubah\n\n> Kata-katanya sekarang lebih enak dibaca dan tetap akurat sesuai keadaan bot."
+    },
     {
           "day": "Jumat, 18 Des 2026",
           "time": "15.32 WIB",

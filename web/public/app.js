@@ -446,7 +446,7 @@ ${me ? `<div class="card login-card">
       'dipaksa-keluar': 'Pairing lagi bila perlu',
     }[botSt] || 'Status bot realtime';
     setBox('home-box-bot', 'home-botstatus', 'home-bot-note', botTone,
-      BOT_STATUS_LABEL[botSt] || botSt, botNote);
+      botSt === 'belum' ? 'Belum Jalan' : (BOT_STATUS_LABEL[botSt] || botSt), botNote);
     setBox('home-box-runtime', 'home-runtime', 'home-runtime-note',
       jalan ? 'ok' : 'info',
       fmtRemaining(me.runtimeTotalMs || 0) === 'Habis' ? '0 dtk' : fmtRemaining(me.runtimeTotalMs || 0),
