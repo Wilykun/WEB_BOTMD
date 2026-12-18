@@ -1,6 +1,13 @@
 {
-  "updatedAt": "2026-12-18T20:55:59+07:00",
+  "updatedAt": "2026-12-18T20:56:49+07:00",
   "updates": [
+    {
+          "day": "Jumat, 18 Des 2026",
+          "time": "20.56 WIB",
+          "title": "Teks WhatsApp member ada tutorial pairing lengkap",
+          "tag": "Fitur baru",
+          "description": "Teks siap kirim WhatsApp sesudah membuat member di panel `botmd.my.id` sekarang dilengkapi **tutorial pairing lengkap dan rapi**: bagian *Pairing Code* ditandai direkomendasikan karena cukup satu HP dengan langkah bernomor dari login, memasukkan nomor, meminta kode, membuka titik tiga WhatsApp, Perangkat Tertaut, Tautkan Perangkat, Tautkan dengan nomor telepon saja, sampai memasukkan kode; bagian *QR Code* untuk yang punya perangkat lain dengan langkah scan lengkap; ditambah peringatan kode berlaku 3 menit dan jangan dibagikan, menggantikan teks sebelumnya yang ~~hanya menyebut pairing tanpa tutorialnya~~. Format WhatsApp tetap lengkap teks tebal, miring, coret, kode, daftar bernomor, berpoin, kutip, dan emoji sesuai konteks, tombol Salin Teks tetap sekali klik, dan data akun serta tanggalnya tetap akurat realtime.\n\n1. Tutorial Pairing Code lengkap direkomendasikan\n2. Tutorial QR Code lengkap untuk perangkat lain\n3. Peringatan kode 3 menit jangan dibagikan\n4. Tombol Salin Teks tetap sekali klik\n\n- Langkah bernomor rapi dibaca di WhatsApp\n- Emoji sesuai konteks tiap bagian\n- Data akun dan tanggal akurat realtime\n- Rapi di desktop dan mobile\n\n> Member baru langsung paham cara pairingnya, tinggal salin kirim."
+    },
     {
           "day": "Jumat, 18 Des 2026",
           "time": "20.55 WIB",
