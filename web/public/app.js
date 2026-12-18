@@ -187,7 +187,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu();
 // perangkat/IP dari server, dicek realtime tiap 2 detik tanpa
 // refresh; hilang
 // sesudah halaman Info Update dibuka (klik menu-nya).
-const APP_VERSION = '20261218-hasil47';
+const APP_VERSION = '20261218-hasil48';
 let updUnread = 0;
 const updBadgeHtml = cls => updUnread > 0
   ? `<span class="${cls}" aria-label="${updUnread} pembaruan belum dibuka">${updUnread > 99 ? '99+' : updUnread}</span>` : '';
@@ -1919,7 +1919,7 @@ function renderAdmin() {
         '- ⏳ Durasi: *' + durasiLabel + '*',
         '- 📅 Dibuat: ' + fmtDate(m.createdAt || serverNow()),
         '- 🏁 Berakhir: ' + fmtDate(berakhir) + ' _kalau bot jalan terus_',
-        '- ⏸️ Durasi ~berkurang saat bot mati~ tidak, otomatis pause dan tidak berkurang.',
+        '- ⏸️ Durasi hanya berkurang saat bot *aktif/terhubung* realtime; bot mati, crash, atau terputus durasinya *pause* dan tidak berkurang.',
         '',
         '> 📌 Status: _Belum pairing_ — login di website, masukkan nomor WhatsApp, lalu pairing pakai kode ya kak.',
         '',
@@ -1935,7 +1935,6 @@ function renderAdmin() {
         '7. Masukkan kode pairing dari website, tunggu sampai bot *terhubung* ✅',
         '',
         '- ⚠️ Kode pairing hanya berlaku *3 menit*, jangan dibagikan ke siapa pun.',
-        '- ⏸️ Bot mati atau terputus durasinya ~berkurang~ tidak, otomatis pause.',
         '',
         'Terima kasih sudah langganan jadibot 🙏',
       ].join('\n');

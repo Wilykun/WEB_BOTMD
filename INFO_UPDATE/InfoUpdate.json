@@ -1,6 +1,13 @@
 {
-  "updatedAt": "2026-12-18T21:06:51+07:00",
+  "updatedAt": "2026-12-18T21:10:26+07:00",
   "updates": [
+    {
+          "day": "Jumat, 18 Des 2026",
+          "time": "21.10 WIB",
+          "title": "Kata durasi pause teks WhatsApp diperjelas akurat",
+          "tag": "Perbaikan",
+          "description": "Kata durasi di teks siap kirim WhatsApp sesudah membuat member panel `botmd.my.id` diperjelas sesuai sistem script-nya: sekarang tertulis durasi hanya berkurang saat bot **aktif/terhubung** *realtime*, sedangkan bot mati, crash, atau terputus durasinya **pause** dan tidak berkurang, dengan simbol pause dan teks tebal sesuai konteks, baris pause ganda di bawah tutorial juga dihapus, menggantikan kata lama yang membingungkan yaitu ~~durasi berkurang saat bot mati tidak~~. Data akun, tanggal, tutorial pairing code, kolom ringkas, dan tombol Salin Teks tetap sama akuratnya di desktop maupun mobile.\n\n1. Durasi berkurang hanya saat bot aktif terhubung\n2. Bot mati crash terputus durasi pause\n3. Baris pause ganda dihapus rapi\n4. Simbol dan teks tebal sesuai konteks\n\n- Sesuai sistem pause script panel\n- Tidak membingungkan member lagi\n- Tombol Salin Teks tetap ada\n- Rapi di desktop dan mobile\n\n> Bot aktif durasi jalan, bot mati durasi pause, jelas sekarang."
+    },
     {
           "day": "Jumat, 18 Des 2026",
           "time": "21.06 WIB",
