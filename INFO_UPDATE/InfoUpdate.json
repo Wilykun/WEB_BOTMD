@@ -1,6 +1,13 @@
 {
-  "updatedAt": "2026-12-18T15:53:48+07:00",
+  "updatedAt": "2026-12-18T15:56:12+07:00",
   "updates": [
+    {
+          "day": "Jumat, 18 Des 2026",
+          "time": "15.56 WIB",
+          "title": "Badge notif Info Update anti nyangkut cache",
+          "tag": "Bug",
+          "description": "Badge notifikasi angka merah di menu **Info Update** taskbar `botmd.my.id` diperkuat supaya tidak nyangkut tidak tampil di browser tertentu: pengecekan badge sekarang mengambil data langsung ke server dengan mode *no-store* dan penanda waktu tiap dua detik, jadi angka belum dibaca selalu segar realtime dan tidak bisa tertahan cache browser atau perantara, menggantikan cara lama yang ~~berpotensi membaca jawaban lama dari cache~~. Hitungannya tetap tersimpan per akun member/admin dan per perangkat/IP stalker, tetap muncul sesudah refresh atau login lagi, dan hanya hilang untuk user itu sendiri sesudah halaman Info Update diklik dibuka, tanpa bentrok antar user.\n\n1. Badge dicek langsung ke server tiap dua detik\n2. Mode no-store mencegah jawaban cache lama\n3. Angka naik realtime saat ada pembaruan baru\n4. Hilang hanya sesudah Info Update dibuka user itu\n\n- Desktop tampil di menu Info Update taskbar atas\n- Mobile tampil di menu Lainnya dan tombol Lainnya\n- Refresh dan login lagi badge tetap muncul\n- Data tiap akun tersimpan terpisah, tidak bentrok\n\n> Notif Info Update sekarang segar terus, tidak nyangkut cache lagi."
+    },
     {
           "day": "Jumat, 18 Des 2026",
           "time": "15.53 WIB",

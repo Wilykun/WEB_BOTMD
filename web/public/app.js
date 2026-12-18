@@ -189,9 +189,13 @@ const updBadgeHtml = cls => updUnread > 0
   ? `<span class="${cls}" aria-label="${updUnread} pembaruan belum dibuka">${updUnread > 99 ? '99+' : updUnread}</span>` : '';
 async function pollUpdBadge() {
   try {
-    const d = view === 'infoupdate'
-      ? await api('/api/info-update/seen', { method: 'POST' })
-      : await api('/api/info-update/badge');
+    // Fetch langsung no-store + penanda waktu: badge tidak boleh
+    // nyangkut di cache browser/proxy, harus realtime apa adanya.
+    const res = view === 'infoupdate'
+      ? await fetch('/api/info-update/seen', { method: 'POST', cache: 'no-store', headers: { 'content-type': 'application/json' } })
+      : await fetch('/api/info-update/badge?t=' + Date.now(), { cache: 'no-store' });
+    const d = await res.json().catch(() => null);
+    if (!res.ok || !d) return;
     if (d && Number.isFinite(d.unread) && d.unread !== updUnread) {
       updUnread = d.unread;
       renderNav();
