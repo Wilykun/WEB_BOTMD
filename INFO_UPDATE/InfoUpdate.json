@@ -1,6 +1,13 @@
 {
-  "updatedAt": "2026-12-18T17:12:44+07:00",
+  "updatedAt": "2026-12-18T17:13:10+07:00",
   "updates": [
+    {
+          "day": "Jumat, 18 Des 2026",
+          "time": "17.13 WIB",
+          "title": "Tombol Pilih durasi tetap berwarna grid polos",
+          "tag": "Perubahan",
+          "description": "Tombol spoiler **Pilih durasi** di form Buat Akun Member panel `botmd.my.id` tetap berwarna sesuai konteks seperti yang disukai owner: ikon jam SVG dalam kotak biru sian, label durasi terpilih hijau mencolok, dan tanda buka kuning berubah merah saat spoiler terbuka, sedangkan grid pilihan hari, jam, dan menit tetap polos sewarna seperti semula, menggantikan keadaan sesaat yang ~~ikut mengembalikan warna tombolnya juga~~. Spoiler 1 sampai 30 hari plus menit dan jam tetap akurat, pilihan aktif menyala hijau, pratinjau berakhir berubah *realtime*, dan tampilannya rapi di desktop maupun mobile.\n\n1. Tombol Pilih durasi tetap berwarna konteks\n2. Grid pilihan tetap polos seperti semula\n3. Pilihan aktif tetap menyala hijau\n4. Pratinjau berakhir tetap realtime\n\n- Ikon jam biru, label hijau, tanda kuning-merah\n- Tidak salah sasaran, grid tidak diwarnai\n- Desktop dan mobile rapi\n- Cara buat member tidak berubah\n\n> Tombolnya berwarna, gridnya polos, pas maunya owner."
+    },
     {
           "day": "Jumat, 18 Des 2026",
           "time": "17.12 WIB",
