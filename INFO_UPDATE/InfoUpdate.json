@@ -1,6 +1,13 @@
 {
-  "updatedAt": "2026-12-18T20:58:58+07:00",
+  "updatedAt": "2026-12-18T20:59:46+07:00",
   "updates": [
+    {
+          "day": "Jumat, 18 Des 2026",
+          "time": "20.59 WIB",
+          "title": "Warna teks log terminal sesuai konteks",
+          "tag": "Perubahan",
+          "description": "Teks di log terminal buat member panel `botmd.my.id` sekarang berwarna **sesuai konteks tiap kata** dan tetap mengetik rapi dengan delay: tanda perintah dan kata berhasil hijau terang, username cyan tebal, opsi perintah dan durasi kuning, password ungu, kata pause oranye, domain biru langit, WhatsApp hijau khasnya, kata penghubung abu lembut, dan kalau gagal kata gagal merah dengan sebabnya merah muda, menggantikan tampilan sebelumnya yang ~~semua teksnya satu warna hijau saja~~. Ikon SVG tiap baris, kursor berkedip, bar progres, dan teks WhatsApp siap salin sesudahnya tetap sama akuratnya di desktop maupun mobile.\n\n1. Username cyan tebal mudah terlihat\n2. Durasi kuning pause oranye sesuai konteks\n3. Password ungu domain biru WhatsApp hijau\n4. Berhasil hijau gagal merah akurat\n\n- Warna per kata bukan satu warna\n- Mengetik delay tetap rapi terbaca\n- Ikon SVG dan progres tidak berubah\n- Desktop dan mobile sama bagusnya\n\n> Lognya sekarang berwarna sesuai konteks, rapi dan akurat."
+    },
     {
           "day": "Jumat, 18 Des 2026",
           "time": "20.58 WIB",

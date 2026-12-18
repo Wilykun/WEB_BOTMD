@@ -184,7 +184,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu();
 // perangkat/IP dari server, dicek realtime tiap 2 detik tanpa
 // refresh; hilang
 // sesudah halaman Info Update dibuka (klik menu-nya).
-const APP_VERSION = '20261218-log40';
+const APP_VERSION = '20261218-log41';
 let updUnread = 0;
 const updBadgeHtml = cls => updUnread > 0
   ? `<span class="${cls}" aria-label="${updUnread} pembaruan belum dibuka">${updUnread > 99 ? '99+' : updUnread}</span>` : '';
@@ -1803,14 +1803,21 @@ function renderAdmin() {
     const logBody = document.getElementById('cm-log-body');
     const logFill = document.getElementById('cm-log-bar-fill');
     const sleep = ms => new Promise(r => setTimeout(r, ms));
-    const logLine = async (ic, color, text, delay = 260) => {
+    const logLine = async (ic, color, parts, delay = 260) => {
       if (!logBody) return;
       const row = document.createElement('div');
       row.className = 'cm-log-line';
       row.innerHTML = '<span class="cm-log-ic" style="color:' + color + ';background:' + color + '22">' + icon(ic, 'ic sm') + '</span><span class="cm-log-text"></span><span class="cm-log-cursor"></span>';
       logBody.appendChild(row);
       const span = row.querySelector('.cm-log-text');
-      for (let i = 1; i <= text.length; i++) { span.textContent = text.slice(0, i); await sleep(7); }
+      const segs = Array.isArray(parts) ? parts : [[parts, '#bbf7d0']];
+      for (const [text, segColor, bold] of segs) {
+        const s = document.createElement('span');
+        s.style.color = segColor || '#bbf7d0';
+        if (bold) s.style.fontWeight = '700';
+        span.appendChild(s);
+        for (let i = 1; i <= text.length; i++) { s.textContent = text.slice(0, i); await sleep(7); }
+      }
       row.querySelector('.cm-log-cursor')?.remove();
       logBody.scrollTop = logBody.scrollHeight;
       await sleep(delay);
@@ -1820,10 +1827,10 @@ function renderAdmin() {
     const plainPassword = cmPw.value;
     const durasiLabel = cmVal.value + ' ' + cmUnit.value;
     try {
-      await logLine('code', '#4ade80', '$ botmd buat-member --user ' + username, 180); logProgress(16);
-      await logLine('search', '#22d3ee', 'memeriksa username ' + username + ' ... tersedia', 200); logProgress(30);
-      await logLine('shield', '#c4b5fd', 'mengenkripsi password member ... aman', 200); logProgress(44);
-      await logLine('clock', '#facc15', 'menyiapkan durasi ' + durasiLabel + ' (pause sampai bot jalan)', 200); logProgress(58);
+      await logLine('code', '#4ade80', [['$ ', '#4ade80', 1], ['botmd buat-member ', '#e2e8f0'], ['--user ', '#facc15'], [username, '#22d3ee', 1]], 180); logProgress(16);
+      await logLine('search', '#22d3ee', [['memeriksa username ', '#bae6fd'], [username, '#22d3ee', 1], [' ... ', '#64748b'], ['tersedia', '#4ade80', 1]], 200); logProgress(30);
+      await logLine('shield', '#c4b5fd', [['mengenkripsi ', '#ddd6fe'], ['password', '#c4b5fd', 1], [' member ... ', '#94a3b8'], ['aman', '#4ade80', 1]], 200); logProgress(44);
+      await logLine('clock', '#facc15', [['menyiapkan durasi ', '#fef9c3'], [durasiLabel, '#facc15', 1], [' (', '#94a3b8'], ['pause', '#fb923c', 1], [' sampai bot jalan)', '#94a3b8']], 200); logProgress(58);
       const data = await api('/api/admin/members', { method: 'POST', body: {
         username,
         password: plainPassword,
@@ -1870,9 +1877,9 @@ function renderAdmin() {
         '',
         'Terima kasih sudah langganan jadibot 🙏',
       ].join('\n');
-      await logLine('disk', '#38bdf8', 'menyimpan akun ke panel botmd.my.id ... tersimpan', 220); logProgress(74);
-      await logLine('bot', '#4ade80', 'menyiapkan slot jadibot + prefix . + auto owner', 220); logProgress(88);
-      await logLine('check', '#4ade80', 'member ' + m.username + ' berhasil dibuat, teks WhatsApp siap', 160); logProgress(100);
+      await logLine('disk', '#38bdf8', [['menyimpan akun ke panel ', '#bae6fd'], ['botmd.my.id', '#38bdf8', 1], [' ... ', '#64748b'], ['tersimpan', '#4ade80', 1]], 220); logProgress(74);
+      await logLine('bot', '#4ade80', [['menyiapkan slot ', '#bbf7d0'], ['jadibot', '#4ade80', 1], [' + prefix ', '#94a3b8'], ['.', '#facc15', 1], [' + ', '#94a3b8'], ['auto owner', '#22d3ee', 1]], 220); logProgress(88);
+      await logLine('check', '#4ade80', [['member ', '#bbf7d0'], [m.username, '#22d3ee', 1], [' ', '#94a3b8'], ['berhasil dibuat', '#4ade80', 1], [', teks ', '#bbf7d0'], ['WhatsApp', '#25d366', 1], [' siap', '#bbf7d0']], 160); logProgress(100);
       const resultBox = document.getElementById('cm-result');
       const resultText = document.getElementById('cm-result-text');
       if (resultBox && resultText) { resultText.textContent = teksWa; resultBox.hidden = false; }
@@ -1884,7 +1891,7 @@ function renderAdmin() {
       paintExpiryPreview(); paintUsernameHint();
       refreshAdmin();
     } catch (ex) {
-      await logLine('x', '#f87171', 'gagal: ' + ex.message, 120); logProgress(100);
+      await logLine('x', '#f87171', [['gagal: ', '#f87171', 1], [ex.message, '#fecaca']], 120); logProgress(100);
       fail(ex.message);
     }
     btn.disabled = false;
