@@ -1,6 +1,13 @@
 {
-  "updatedAt": "2026-12-18T15:56:12+07:00",
+  "updatedAt": "2026-12-18T15:56:29+07:00",
   "updates": [
+    {
+          "day": "Jumat, 18 Des 2026",
+          "time": "15.56 WIB",
+          "title": "Perubahan panel tampil realtime tab terbuka memuat ulang sendiri",
+          "tag": "Fitur baru",
+          "description": "Setiap ada perubahan di panel `botmd.my.id`, tab yang sedang terbuka sekarang mengetahuinya *realtime* tanpa user refresh manual: pengecekan badge **Info Update** tiap dua detik sekaligus membaca versi panel terbaru dari server, dan begitu versinya berubah tab memuat ulang dirinya sekali secara otomatis sehingga tampilan baru dan badge angka merah pembaruan langsung muncul saat itu juga di taskbar desktop maupun mobile, menggantikan keadaan lama yang ~~menunggu user refresh sendiri baru perubahan terlihat~~. Badge tetap tersimpan per akun member/admin dan per perangkat/IP stalker, tetap muncul sesudah refresh atau login lagi, dan hanya hilang untuk user itu sesudah Info Update diklik dibuka.\n\n1. Versi panel dicek realtime tiap dua detik\n2. Tab terbuka memuat ulang sendiri saat ada perubahan\n3. Badge Info Update langsung muncul sesudahnya\n4. User tidak perlu refresh manual lagi\n\n- Berlaku desktop dan mobile\n- Muat ulang hanya sekali per versi baru\n- Hitungan badge per akun tidak bentrok\n- Hilang hanya sesudah Info Update dibuka\n\n> Ada perubahan, panel berubah sendiri realtime di layar user."
+    },
     {
           "day": "Jumat, 18 Des 2026",
           "time": "15.56 WIB",

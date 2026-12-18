@@ -184,6 +184,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu();
 // perangkat/IP dari server, dicek realtime tiap 2 detik tanpa
 // refresh; hilang
 // sesudah halaman Info Update dibuka (klik menu-nya).
+const APP_VERSION = '20261218-updbadge18';
 let updUnread = 0;
 const updBadgeHtml = cls => updUnread > 0
   ? `<span class="${cls}" aria-label="${updUnread} pembaruan belum dibuka">${updUnread > 99 ? '99+' : updUnread}</span>` : '';
@@ -196,6 +197,17 @@ async function pollUpdBadge() {
       : await fetch('/api/info-update/badge?t=' + Date.now(), { cache: 'no-store' });
     const d = await res.json().catch(() => null);
     if (!res.ok || !d) return;
+    // Ada versi panel baru di server: tab yang sedang terbuka memuat
+    // ulang dirinya sekali, jadi perubahan tampil realtime tanpa
+    // user harus refresh manual (badge ikut muncul saat itu juga).
+    if (d.appVersion && d.appVersion !== APP_VERSION) {
+      const guard = 'updReloadedFor';
+      if (sessionStorage.getItem(guard) !== d.appVersion) {
+        sessionStorage.setItem(guard, d.appVersion);
+        location.reload();
+        return;
+      }
+    }
     if (d && Number.isFinite(d.unread) && d.unread !== updUnread) {
       updUnread = d.unread;
       renderNav();

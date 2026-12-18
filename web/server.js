@@ -790,6 +790,18 @@ function infoUpdateTotal() {
   } catch { /* file belum ada: total terakhir dipakai */ }
   return infoUpdateCountCache.total;
 }
+let appVersionCache = { mtimeMs: 0, version: '' };
+function appVersion() {
+  try {
+    const p = path.join(PUBLIC_DIR, 'index.html');
+    const st = fs.statSync(p);
+    if (st.mtimeMs !== appVersionCache.mtimeMs) {
+      const m = fs.readFileSync(p, 'utf8').match(/app\.js\?v=([A-Za-z0-9-]+)/);
+      appVersionCache = { mtimeMs: st.mtimeMs, version: m ? m[1] : '' };
+    }
+  } catch { /* versi terakhir dipakai */ }
+  return appVersionCache.version;
+}
 function infoUpdateBadge(req, markSeen) {
   const { setCookie, dev, user } = recordVisitor(req, 'landing', false);
   const total = infoUpdateTotal();
@@ -1186,13 +1198,13 @@ async function handleApi(req, res, url) {
   // akun/perangkat/IP; POST seen saat halaman Info Update dibuka.
   if (p === '/api/info-update/badge' && req.method === 'GET') {
     const b = infoUpdateBadge(req, false);
-    return sendJson(res, 200, { serverTime: now, total: b.total, unread: b.unread },
+    return sendJson(res, 200, { serverTime: now, total: b.total, unread: b.unread, appVersion: appVersion() },
       b.setCookie ? { 'set-cookie': b.setCookie } : {});
   }
   if (p === '/api/info-update/seen' && req.method === 'POST') {
     await readBody(req).catch(() => ({}));
     const b = infoUpdateBadge(req, true);
-    return sendJson(res, 200, { serverTime: now, total: b.total, unread: b.unread },
+    return sendJson(res, 200, { serverTime: now, total: b.total, unread: b.unread, appVersion: appVersion() },
       b.setCookie ? { 'set-cookie': b.setCookie } : {});
   }
 
