@@ -184,7 +184,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu();
 // perangkat/IP dari server, dicek realtime tiap 2 detik tanpa
 // refresh; hilang
 // sesudah halaman Info Update dibuka (klik menu-nya).
-const APP_VERSION = '20261218-buatbtn34';
+const APP_VERSION = '20261218-buatbtn35';
 let updUnread = 0;
 const updBadgeHtml = cls => updUnread > 0
   ? `<span class="${cls}" aria-label="${updUnread} pembaruan belum dibuka">${updUnread > 99 ? '99+' : updUnread}</span>` : '';
@@ -314,7 +314,7 @@ function renderNav() {
   document.querySelectorAll('[data-atab-go]').forEach(b => b.onclick = () => {
     closeMenu();
     const tab = b.dataset.atabGo;
-    const apply = () => { app.dataset.atab = tab; localStorage.setItem('botmd-atab', tab); localStorage.setItem('botmd-atab', tab); renderNav(); window.scrollTo({top:0,behavior:'smooth'}); };
+    const apply = () => { app.dataset.atab = tab; localStorage.setItem('botmd-atab', tab); renderNav(); document.querySelectorAll('.admin-tab').forEach(t => t.classList.toggle('active', t.dataset.atabBtn === tab)); window.scrollTo({top:0,behavior:'smooth'}); };
     if (view !== 'admin') { go('admin'); setTimeout(apply, 80); } else apply();
   });
   const lo = document.getElementById('logout-btn'), lom = document.getElementById('logout-btn-m');
@@ -1667,8 +1667,8 @@ function renderAdmin() {
   app.querySelectorAll('[data-atab-go]').forEach(b => b.onclick = () => {
     app.dataset.atab = b.dataset.atabGo;
     localStorage.setItem('botmd-atab', app.dataset.atab);
-    syncAdminTab();
     renderNav();
+    syncAdminTab();
     window.scrollTo({ top: 0, behavior: 'smooth' });
     if (app.dataset.atab === 'buat') setTimeout(() => document.getElementById('cm-username')?.focus(), 250);
   });

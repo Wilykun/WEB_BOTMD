@@ -1,6 +1,13 @@
 {
-  "updatedAt": "2026-12-18T20:39:47+07:00",
+  "updatedAt": "2026-12-18T20:40:22+07:00",
   "updates": [
+    {
+          "day": "Jumat, 18 Des 2026",
+          "time": "20.40 WIB",
+          "title": "Tab aktif admin ikut berpindah akurat",
+          "tag": "Bug",
+          "description": "Indikator tab aktif di Panel Admin `botmd.my.id` sekarang ikut berpindah akurat saat tombol pintas antar-tab diklik, contohnya tombol **Buat Akun Member** di Daftar Member: halaman berpindah ke form buat member dan tab Buat Akun Member langsung menyala hijau, menggantikan keadaan sebelumnya yang ~~halamannya berpindah tetapi tab Daftar Member masih menyala~~. Sinkronisasi tab aktif juga berlaku sesudah refresh dan dari menu mobile, pilihan tab terakhir tetap tersimpan, dan semua isi halaman admin tetap bekerja seperti biasa di desktop maupun mobile.\n\n1. Klik tombol pintas halaman langsung berpindah\n2. Tab aktif menyala hijau sesuai halaman\n3. Refresh tab aktif tetap akurat\n4. Menu mobile ikut sinkron tabnya\n\n- Tidak ada tab menyala yang salah sasaran\n- Desktop dan mobile sama-sama akurat\n- Form buat member tetap sama\n- Badge Info Update tetap realtime\n\n> Halaman dan tab aktifnya sekarang selalu sejalan."
+    },
     {
           "day": "Jumat, 18 Des 2026",
           "time": "20.39 WIB",
