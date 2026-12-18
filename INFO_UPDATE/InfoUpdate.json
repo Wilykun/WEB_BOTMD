@@ -1,6 +1,13 @@
 {
-  "updatedAt": "2026-12-18T16:07:10+07:00",
+  "updatedAt": "2026-12-18T16:08:56+07:00",
   "updates": [
+    {
+          "day": "Jumat, 18 Des 2026",
+          "time": "16.08 WIB",
+          "title": "Kode custom pairing ada persen dan kata lucu realtime",
+          "tag": "Tampilan",
+          "description": "Kolom **Kode custom** pairing di panel `botmd.my.id` sekarang diperbagus dengan persen kelengkapan realtime dan bar berwarna yang bergerak tiap karakter diketik, lengkap kata lucu sesuai konteks: masih kosong kodenya lagi ngumpet, setengah jalan jangan kabur dulu, kurang 3 atau kurang 1 karakter disebut jelas, sampai pas 8 karakter kode siap gas pairing dengan persen hijau **100%**, menggantikan petunjuk lama yang ~~hanya teks kecil tanpa tahu sudah seberapa lengkap~~. Tampil rapi di desktop dan mobile, format XXXX-XXXX tetap otomatis, dan kode yang dikirim ke WhatsApp tetap tepat 8 karakter huruf/angka seperti sebelumnya.\n\n1. Persen berubah realtime tiap karakter diketik\n2. Bar bergerak mengikuti kelengkapan kode\n3. Kurang berapa karakter disebut dengan kata lucu\n4. Pas 8 karakter persen hijau siap pairing\n\n- Rapi di desktop dan mobile\n- Format XXXX-XXXX tetap otomatis\n- Hitungan karakter tampil jelas, contoh 5/8\n- Cara pairing tidak berubah, tidak salah sasaran\n\n> Ngetik kode custom sekarang kelihatan progresnya, ada lucunya."
+    },
     {
           "day": "Jumat, 18 Des 2026",
           "time": "16.07 WIB",

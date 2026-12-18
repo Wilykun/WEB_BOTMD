@@ -184,7 +184,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu();
 // perangkat/IP dari server, dicek realtime tiap 2 detik tanpa
 // refresh; hilang
 // sesudah halaman Info Update dibuka (klik menu-nya).
-const APP_VERSION = '20261218-nomor21';
+const APP_VERSION = '20261218-custom22';
 let updUnread = 0;
 const updBadgeHtml = cls => updUnread > 0
   ? `<span class="${cls}" aria-label="${updUnread} pembaruan belum dibuka">${updUnread > 99 ? '99+' : updUnread}</span>` : '';
@@ -907,7 +907,11 @@ function pairMethodHtml() {
     <div class="field" style="margin:12px 0 0"><label for="bot-custom-code">Kode custom (8 karakter)</label>
       <input id="bot-custom-code" maxlength="9" autocomplete="off" autocapitalize="characters"
         placeholder="Contoh: WILY-2026" value="${esc(pairCustomCode ? pairCustomCode.slice(0,4) + (pairCustomCode.length > 4 ? '-' + pairCustomCode.slice(4) : '') : '')}">
-      <span class="hint">Huruf/angka saja, tampil format XXXX-XXXX.</span>
+      <div class="code-progress" aria-live="polite">
+        <div class="code-progress-head"><span id="code-progress-text"></span><strong id="code-progress-pct"></strong></div>
+        <div class="code-progress-track"><div class="code-progress-fill" id="code-progress-fill"></div></div>
+        <span class="hint">Huruf/angka saja, tampil format XXXX-XXXX.</span>
+      </div>
     </div>` : ''}
   </div>` : ''}`;
 }
@@ -1100,11 +1104,33 @@ function paintBotCard(elId, bot, isAdmin, force = false) {
     paintBotCard(elId, botState, isAdmin, true);
     if (pairCodeMode === 'custom') setTimeout(() => document.getElementById('bot-custom-code')?.focus(), 60);
   });
-  const customInput = document.getElementById('bot-custom-code');
-  if (customInput) customInput.oninput = () => {
-    pairCustomCode = customInput.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
-    customInput.value = pairCustomCode.slice(0, 4) + (pairCustomCode.length > 4 ? '-' + pairCustomCode.slice(4) : '');
+  const paintCustomProgress = () => {
+    const len = (pairCustomCode || '').length;
+    const pct = Math.round(len / 8 * 100);
+    const kurang = 8 - len;
+    const teks = len === 0 ? 'Masih kosong, kodenya lagi ngumpet hehe'
+      : len <= 2 ? 'Baru pemanasan, lanjut ketiknya'
+      : len <= 4 ? 'Setengah jalan, jangan kabur dulu'
+      : kurang === 3 ? 'Kurang 3 karakter lagi, dikit lagi nih'
+      : kurang === 2 ? 'Kurang 2 karakter, napas dulu hehe'
+      : kurang === 1 ? 'Kurang 1 karakter, satu huruf penentu'
+      : 'Pas 8 karakter, kode siap gas pairing';
+    const t = document.getElementById('code-progress-text');
+    const p = document.getElementById('code-progress-pct');
+    const f = document.getElementById('code-progress-fill');
+    if (t) t.textContent = teks + ' (' + len + '/8)';
+    if (p) { p.textContent = pct + '%'; p.className = len === 8 ? 'full' : ''; }
+    if (f) { f.style.width = pct + '%'; f.className = 'code-progress-fill' + (len === 8 ? ' full' : ''); }
   };
+  const customInput = document.getElementById('bot-custom-code');
+  if (customInput) {
+    paintCustomProgress();
+    customInput.oninput = () => {
+      pairCustomCode = customInput.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
+      customInput.value = pairCustomCode.slice(0, 4) + (pairCustomCode.length > 4 ? '-' + pairCustomCode.slice(4) : '');
+      paintCustomProgress();
+    };
+  }
   const numberForm = document.getElementById('bot-number-form');
   if (numberForm) numberForm.onsubmit = e => {
     e.preventDefault();
