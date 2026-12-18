@@ -184,7 +184,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu();
 // perangkat/IP dari server, dicek realtime tiap 2 detik tanpa
 // refresh; hilang
 // sesudah halaman Info Update dibuka (klik menu-nya).
-const APP_VERSION = '20261218-log41';
+const APP_VERSION = '20261218-persen42';
 let updUnread = 0;
 const updBadgeHtml = cls => updUnread > 0
   ? `<span class="${cls}" aria-label="${updUnread} pembaruan belum dibuka">${updUnread > 99 ? '99+' : updUnread}</span>` : '';
@@ -1590,7 +1590,8 @@ function renderAdmin() {
         <div class="form-error" id="create-error"></div>
         <div class="field"><label for="cm-username">Username member</label>
           <input id="cm-username" placeholder="Contoh: budi01" required maxlength="32" autocomplete="off">
-          <span class="hint" id="cm-username-hint">3-32 karakter: huruf, angka, titik, strip, underscore.</span></div>
+          <span class="hint" id="cm-username-hint">3-32 karakter: huruf, angka, titik, strip, underscore.</span>
+          <div class="field-pct"><div class="field-pct-head"><span id="cm-username-pct-text">Masih kosong, usernamenya lagi ngumpet hehe</span><b id="cm-username-pct-num">0%</b></div><div class="field-pct-bar"><i id="cm-username-pct-fill"></i></div></div></div>
         <div class="field"><label for="cm-password">Password member</label>
           <div class="pw-wrap">
             <span class="pw-wrap"><input id="cm-password" type="password" placeholder="Minimal 4 karakter" required autocomplete="new-password"><button type="button" class="pw-eye" data-eye="cm-password" aria-label="Lihat password" title="Lihat password">${icon('eye', 'ic sm')}</button></span>
@@ -1598,7 +1599,8 @@ function renderAdmin() {
               <button type="button" id="cm-pw-gen" title="Generate password acak" aria-label="Generate password acak">${icon('refresh', 'ic sm')}</button>
             </div>
           </div>
-          <span class="hint">Tombol mata untuk lihat password, tombol putar untuk buat password acak.</span></div>
+          <span class="hint">Tombol mata untuk lihat password, tombol putar untuk buat password acak.</span>
+          <div class="field-pct"><div class="field-pct-head"><span id="cm-password-pct-text">Masih kosong, passwordnya belum lahir hehe</span><b id="cm-password-pct-num">0%</b></div><div class="field-pct-bar"><i id="cm-password-pct-fill"></i></div></div></div>
         <div class="field"><label>Durasi cepat</label>
           <button type="button" class="preset-toggle" id="cm-presets-toggle" aria-expanded="false" aria-controls="cm-presets">
             <span>${icon('clock', 'ic sm')} Pilih durasi</span>
@@ -1713,9 +1715,31 @@ function renderAdmin() {
     title.textContent = 'Berakhir ' + fmtDate(end);
     note.textContent = 'Masa aktif ' + fmtRemaining(ms) + ' sejak akun dibuat. Bot member berhenti otomatis saat durasi habis.';
   };
+  const paintPct = (prefix, pct, text, color) => {
+    const t = document.getElementById(prefix + '-pct-text');
+    const n = document.getElementById(prefix + '-pct-num');
+    const f = document.getElementById(prefix + '-pct-fill');
+    if (!t || !n || !f) return;
+    t.textContent = text;
+    n.textContent = pct + '%';
+    n.style.color = color;
+    f.style.width = pct + '%';
+    f.style.background = color;
+  };
   const paintUsernameHint = () => {
     const hint = document.getElementById('cm-username-hint');
     const u = cmUser.value.trim();
+    {
+      const validChars = (u.match(/[A-Za-z0-9_.-]/g) || []).length;
+      const taken = u && (u.toLowerCase() === 'wilykun' || adminData.members.some(m => m.username.toLowerCase() === u.toLowerCase()));
+      let pct, text, color;
+      if (!u) { pct = 0; text = 'Masih kosong, usernamenya lagi ngumpet hehe'; color = '#94a3b8'; }
+      else if (validChars < u.length) { pct = Math.round(validChars / u.length * 50); text = 'Ada karakter yang tidak boleh, perbaiki dulu ya'; color = '#f87171'; }
+      else if (u.length < 3) { pct = Math.round(u.length / 3 * 100); text = 'Kurang ' + (3 - u.length) + ' karakter lagi, dikit lagi nih'; color = '#facc15'; }
+      else if (taken) { pct = 100; text = 'Sudah penuh, tapi username ini sudah dipakai'; color = '#f87171'; }
+      else { pct = 100; text = 'Username siap, ' + u.length + '/32 karakter terpakai'; color = '#4ade80'; }
+      paintPct('cm-username', pct, text, color);
+    }
     hint.className = 'hint';
     if (!u) { hint.textContent = '3-32 karakter: huruf, angka, titik, strip, underscore.'; return; }
     if (!/^[A-Za-z0-9_.-]{3,32}$/.test(u)) {
@@ -1742,6 +1766,26 @@ function renderAdmin() {
   cmVal.oninput = () => { paintExpiryPreview(); paintPresetLabel(); };
   cmUnit.onchange = () => { paintExpiryPreview(); paintPresetLabel(); };
   cmUser.oninput = paintUsernameHint;
+  const paintPasswordPct = () => {
+    const p = cmPw.value;
+    let score = 0;
+    if (p.length >= 4) score += 40; else score += p.length * 10;
+    if (p.length >= 8) score += 20;
+    if (p.length >= 12) score += 10;
+    if (/[a-z]/.test(p) && /[A-Z]/.test(p)) score += 15;
+    if (/[0-9]/.test(p)) score += 10;
+    if (/[^A-Za-z0-9]/.test(p)) score += 5;
+    score = Math.min(100, score);
+    let text, color;
+    if (!p) { text = 'Masih kosong, passwordnya belum lahir hehe'; color = '#94a3b8'; }
+    else if (p.length < 4) { text = 'Kurang ' + (4 - p.length) + ' karakter lagi, masih bayi nih'; color = '#f87171'; }
+    else if (score < 60) { text = 'Sudah boleh dipakai, tapi masih lemah hehe'; color = '#facc15'; }
+    else if (score < 90) { text = 'Password lumayan kuat, lanjut gas'; color = '#22d3ee'; }
+    else { text = 'Password kuat banget, hacker minggir dulu'; color = '#4ade80'; }
+    paintPct('cm-password', score, text, color);
+  };
+  cmPw.oninput = paintPasswordPct;
+  paintPasswordPct();
   const presetToggle = document.getElementById('cm-presets-toggle');
   const presetPanel = document.getElementById('cm-presets');
   if (presetToggle && presetPanel) presetToggle.onclick = () => {
@@ -1763,6 +1807,7 @@ function renderAdmin() {
     cmPw.value = [...buf].map(n => chars[n % chars.length]).join('');
     cmPw.type = 'text';
     document.querySelector('[data-eye="cm-password"]').innerHTML = icon('eye-off', 'ic sm');
+    paintPasswordPct();
     toast('Password acak dibuat. Catat dan kirim ke member ya.');
   };
   paintExpiryPreview();
@@ -1888,7 +1933,7 @@ function renderAdmin() {
       cmVal.value = 30; cmUnit.value = 'hari';
       paintPresetLabel();
       cmPw.type = 'password';
-      paintExpiryPreview(); paintUsernameHint();
+      paintExpiryPreview(); paintUsernameHint(); paintPasswordPct();
       refreshAdmin();
     } catch (ex) {
       await logLine('x', '#f87171', [['gagal: ', '#f87171', 1], [ex.message, '#fecaca']], 120); logProgress(100);

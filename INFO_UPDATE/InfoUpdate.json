@@ -1,6 +1,13 @@
 {
-  "updatedAt": "2026-12-18T20:59:46+07:00",
+  "updatedAt": "2026-12-18T21:01:07+07:00",
   "updates": [
+    {
+          "day": "Jumat, 18 Des 2026",
+          "time": "21.01 WIB",
+          "title": "Persen username dan password buat member realtime",
+          "tag": "Fitur baru",
+          "description": "Kolom **Username member** dan **Password member** di form Buat Akun Member panel `botmd.my.id` sekarang punya persen dan bar berwarna yang bergerak *realtime* tiap karakter diketik, lengkap kata lucu sesuai konteks: username kosong nol persen, kurang karakter kuning dengan sisa yang dibutuhkan, karakter terlarang atau sudah dipakai merah, siap hijau seratus persen dengan hitungan karakter terpakai dari 32; password dihitung kekuatannya dari panjang, huruf besar kecil, angka, dan simbol, dari masih bayi merah, lemah kuning, lumayan cyan, sampai kuat banget hijau, tombol password acak langsung menaikkan persennya, menggantikan tampilan sebelumnya yang ~~tidak ada persennya sama sekali~~. Bar dan teksnya rapi tidak overflow di desktop maupun mobile, dan aturan validasinya tetap sama akuratnya.\n\n1. Persen username bergerak realtime per karakter\n2. Persen kekuatan password realtime per karakter\n3. Warna dan kata lucu sesuai konteks\n4. Password acak persennya langsung naik\n\n- Rapi di desktop dan mobile\n- Username dipakai tampil merah akurat\n- Validasi lama tidak berubah\n- Badge Info Update tetap realtime\n\n> Ngetik username password sekarang ada persennya, rapi dan akurat."
+    },
     {
           "day": "Jumat, 18 Des 2026",
           "time": "20.59 WIB",
