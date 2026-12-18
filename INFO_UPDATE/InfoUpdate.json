@@ -1,6 +1,13 @@
 {
-  "updatedAt": "2026-12-18T21:01:07+07:00",
+  "updatedAt": "2026-12-18T21:02:15+07:00",
   "updates": [
+    {
+          "day": "Jumat, 18 Des 2026",
+          "time": "21.02 WIB",
+          "title": "Pilihan password manual atau acak rapi no spam",
+          "tag": "Bug",
+          "description": "Password member di form Buat Akun Member panel `botmd.my.id` sekarang punya pilihan jelas **Manual** atau **Acak** tepat di atas kolom password: mode Manual mengosongkan kolom dan kursor siap mengetik sendiri, mode Acak langsung membuatkan password acak kuat yang tampil dan persen kekuatannya naik, tombol putar tetap bisa membuat acak baru, dan notifikasi pesan yang sama tidak lagi menumpuk berkali-kali karena yang lama diganti yang baru maksimal tiga notifikasi, menggantikan keadaan bug sebelumnya yang ~~notifikasi password acak menumpuk sampai empat sekaligus~~. Pilihan aktif menyala hijau cyan, letaknya rapi berdampingan sama lebar di desktop maupun mobile, dan persen password tetap akurat realtime.\n\n1. Pilihan Manual dan Acak di atas kolom password\n2. Mode acak password langsung dibuatkan kuat\n3. Mode manual kolom kosong siap diketik\n4. Notifikasi sama tidak menumpuk lagi\n\n- Pilihan aktif menyala sesuai konteks\n- Rapi sama lebar desktop dan mobile\n- Persen kekuatan tetap realtime\n- Tombol putar tetap berfungsi\n\n> Password manual atau acak sekarang jelas pilihannya, no spam notifikasi."
+    },
     {
           "day": "Jumat, 18 Des 2026",
           "time": "21.01 WIB",

@@ -92,6 +92,9 @@ async function api(path, opts = {}) {
 }
 function toast(msg, err = false) {
   const wrap = document.getElementById('toasts');
+  // Pesan sama tidak menumpuk: yang lama diganti yang baru.
+  wrap.querySelectorAll('.toast').forEach(t => { if (t.textContent.trim() === msg) t.remove(); });
+  while (wrap.children.length >= 3) wrap.firstChild.remove();
   const el = document.createElement('div');
   el.className = 'toast' + (err ? ' err' : '');
   el.innerHTML = icon(err ? 'x' : 'check', 'ic sm') + '<span>' + esc(msg) + '</span>';
@@ -184,7 +187,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu();
 // perangkat/IP dari server, dicek realtime tiap 2 detik tanpa
 // refresh; hilang
 // sesudah halaman Info Update dibuka (klik menu-nya).
-const APP_VERSION = '20261218-persen42';
+const APP_VERSION = '20261218-pwmode43';
 let updUnread = 0;
 const updBadgeHtml = cls => updUnread > 0
   ? `<span class="${cls}" aria-label="${updUnread} pembaruan belum dibuka">${updUnread > 99 ? '99+' : updUnread}</span>` : '';
@@ -1593,6 +1596,10 @@ function renderAdmin() {
           <span class="hint" id="cm-username-hint">3-32 karakter: huruf, angka, titik, strip, underscore.</span>
           <div class="field-pct"><div class="field-pct-head"><span id="cm-username-pct-text">Masih kosong, usernamenya lagi ngumpet hehe</span><b id="cm-username-pct-num">0%</b></div><div class="field-pct-bar"><i id="cm-username-pct-fill"></i></div></div></div>
         <div class="field"><label for="cm-password">Password member</label>
+          <div class="pw-mode" role="group" aria-label="Cara isi password">
+            <button type="button" class="pw-mode-btn active" data-pw-mode="manual">${icon('user', 'ic sm')}Manual</button>
+            <button type="button" class="pw-mode-btn" data-pw-mode="acak">${icon('refresh', 'ic sm')}Acak</button>
+          </div>
           <div class="pw-wrap">
             <span class="pw-wrap"><input id="cm-password" type="password" placeholder="Minimal 4 karakter" required autocomplete="new-password"><button type="button" class="pw-eye" data-eye="cm-password" aria-label="Lihat password" title="Lihat password">${icon('eye', 'ic sm')}</button></span>
             <div class="pw-tools">
@@ -1800,7 +1807,7 @@ function renderAdmin() {
     paintExpiryPreview();
   });
   paintPresetLabel();
-  document.getElementById('cm-pw-gen').onclick = () => {
+  const genPassword = () => {
     const chars = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789';
     const buf = new Uint32Array(12);
     crypto.getRandomValues(buf);
@@ -1808,8 +1815,25 @@ function renderAdmin() {
     cmPw.type = 'text';
     document.querySelector('[data-eye="cm-password"]').innerHTML = icon('eye-off', 'ic sm');
     paintPasswordPct();
+  };
+  document.getElementById('cm-pw-gen').onclick = () => {
+    genPassword();
     toast('Password acak dibuat. Catat dan kirim ke member ya.');
   };
+  document.querySelectorAll('[data-pw-mode]').forEach(b => b.onclick = () => {
+    document.querySelectorAll('[data-pw-mode]').forEach(x => x.classList.toggle('active', x === b));
+    if (b.dataset.pwMode === 'acak') {
+      genPassword();
+      toast('Mode acak: password dibuatkan otomatis, persennya langsung naik.');
+    } else {
+      cmPw.value = '';
+      cmPw.type = 'password';
+      document.querySelector('[data-eye="cm-password"]').innerHTML = icon('eye', 'ic sm');
+      paintPasswordPct();
+      cmPw.focus();
+      toast('Mode manual: ketik password sendiri ya.');
+    }
+  });
   paintExpiryPreview();
   const msInput = document.getElementById('member-search');
   const msClear = document.getElementById('member-search-clear');
