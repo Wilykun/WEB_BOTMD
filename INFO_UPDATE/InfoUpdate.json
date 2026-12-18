@@ -1,6 +1,13 @@
 {
-  "updatedAt": "2026-12-18T17:11:46+07:00",
+  "updatedAt": "2026-12-18T17:12:17+07:00",
   "updates": [
+    {
+          "day": "Jumat, 18 Des 2026",
+          "time": "17.12 WIB",
+          "title": "Pilihan durasi grid berwarna sesuai kelompoknya",
+          "tag": "Tampilan",
+          "description": "Grid pilihan **Durasi cepat** di form Buat Akun Member panel `botmd.my.id` sekarang berwarna sesuai kelompoknya supaya gampang dibaca: hari 1 sampai 10 biru sian, 11 sampai 20 ungu, 21 sampai 30 kuning, pilihan jam dan menit kuning hangat, judul kelompoknya biru sian, dan pilihan yang aktif tetap menyala hijau mencolok, menggantikan grid lama yang ~~semua tombolnya polos sewarna~~. Tombol spoiler Pilih durasi tetap dengan ikon jam biru, label durasi terpilih hijau, dan tanda tutup merah saat terbuka, pilihan tetap akurat *realtime* mengubah kolom Durasi, Satuan, dan pratinjau berakhir, rapi di desktop maupun mobile.\n\n1. Hari 1-10 biru, 11-20 ungu, 21-30 kuning\n2. Jam dan menit kuning hangat\n3. Pilihan aktif menyala hijau jelas\n4. Pratinjau berakhir tetap realtime akurat\n\n- Warna sesuai kelompok durasi\n- Rapi di desktop dan mobile\n- Tombol spoiler tetap berwarna konteks\n- Cara buat member tidak berubah\n\n> Grid durasinya sekarang berwarna, sekali lihat langsung paham."
+    },
     {
           "day": "Jumat, 18 Des 2026",
           "time": "17.11 WIB",

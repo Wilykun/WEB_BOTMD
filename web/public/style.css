@@ -1675,3 +1675,12 @@ table.members .m-sub{white-space:normal}
 .preset-toggle strong{color:#052e16;background:linear-gradient(90deg,#4ade80,#2dd4bf);border-radius:999px;padding:3px 12px}
 .preset-chev{color:#fbbf24;background:rgba(251,191,36,.13);border:1px solid rgba(251,191,36,.35);border-radius:999px;width:26px;height:26px;align-items:center;justify-content:center}
 .preset-toggle.open .preset-chev{color:#fca5a5;background:rgba(248,113,113,.13);border-color:rgba(248,113,113,.4)}
+
+.preset-day{border-color:rgba(34,211,238,.28);color:#a5f3fc;background:rgba(34,211,238,.06)}
+.preset-day:nth-child(n+11){border-color:rgba(196,181,253,.3);color:#ddd6fe;background:rgba(196,181,253,.06)}
+.preset-day:nth-child(n+21){border-color:rgba(251,191,36,.32);color:#fde68a;background:rgba(251,191,36,.06)}
+.preset-day:hover{border-color:#4ade80;color:#bbf7d0}
+.preset-day.active{color:#052e16;background:linear-gradient(90deg,#4ade80,#2dd4bf);border-color:transparent}
+.preset-panel .chip-row .chip{border-color:rgba(251,191,36,.3);color:#fde68a;background:rgba(251,191,36,.06)}
+.preset-panel .chip-row .chip.active{color:#052e16;background:linear-gradient(90deg,#4ade80,#2dd4bf);border-color:transparent}
+.preset-group-label{color:#67e8f9}
