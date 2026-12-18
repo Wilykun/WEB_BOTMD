@@ -1708,3 +1708,6 @@ table.members .m-sub{white-space:normal}
 
 #cm-password{padding-right:96px!important}
 #cm-password + .pw-eye{right:52px}
+
+.cm-result pre{max-height:190px;overflow:auto}
+@media (max-width:640px){.cm-result pre{max-height:160px;font-size:12.5px;padding:12px}}

@@ -1,6 +1,13 @@
 {
-  "updatedAt": "2026-12-18T21:04:25+07:00",
+  "updatedAt": "2026-12-18T21:06:16+07:00",
   "updates": [
+    {
+          "day": "Jumat, 18 Des 2026",
+          "time": "21.06 WIB",
+          "title": "Kolom teks WhatsApp member ringkas ada tombol salin",
+          "tag": "Perubahan",
+          "description": "Kolom teks siap kirim WhatsApp sesudah membuat member di panel `botmd.my.id` sekarang ringkas dan simpel: kotaknya dibatasi tingginya dan teks lengkapnya bisa digeser di dalam kotak, tombol **Salin Teks** tetap besar dan langsung kelihatan di bawahnya tanpa harus menggulir halaman jauh, menggantikan tampilan sebelumnya yang ~~kotaknya kepanjangan memenuhi layar~~. Isi teksnya tidak berubah sama sekali, tetap lengkap website username password durasi tanggal tutorial pairing dan format WhatsApp-nya, yang disalin tetap teks utuh, dan ukurannya pas di desktop maupun mobile.\n\n1. Kolom teks ringkas tidak kepanjangan\n2. Teks lengkap digeser di dalam kotak\n3. Tombol Salin Teks langsung kelihatan\n4. Yang tersalin tetap teks utuh lengkap\n\n- Pas di desktop dan mobile\n- Isi dan format WhatsApp tidak berubah\n- Log terminal tetap sama\n- Badge Info Update tetap realtime\n\n> Ringkas kotaknya, lengkap isinya, tombol salinnya jelas."
+    },
     {
           "day": "Jumat, 18 Des 2026",
           "time": "21.04 WIB",
