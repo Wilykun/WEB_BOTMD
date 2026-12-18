@@ -184,7 +184,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu();
 // perangkat/IP dari server, dicek realtime tiap 2 detik tanpa
 // refresh; hilang
 // sesudah halaman Info Update dibuka (klik menu-nya).
-const APP_VERSION = '20261218-updbadge18';
+const APP_VERSION = '20261218-updbadge19';
 let updUnread = 0;
 const updBadgeHtml = cls => updUnread > 0
   ? `<span class="${cls}" aria-label="${updUnread} pembaruan belum dibuka">${updUnread > 99 ? '99+' : updUnread}</span>` : '';
@@ -351,9 +351,11 @@ async function logout(manual = false) {
   const serverLogout = api('/api/logout', { method: 'POST' }).catch(() => {});
   if (manual) await playLogoutLog();
   await Promise.race([serverLogout, new Promise(r => setTimeout(r, 2500))]);
-  me = null; view = 'landing'; render();
-  window.scrollTo({ top: 0, behavior: 'instant' });
-  toast('Sudah keluar. Sampai jumpa!');
+  me = null; view = 'landing';
+  // Muat ulang penuh sesudah keluar supaya script terbaru yang jalan
+  // dan badge notif stalker tampil akurat realtime.
+  location.hash = '#beranda';
+  location.reload();
 }
 function stopLoops() {
   if (pollTimer) clearInterval(pollTimer);
@@ -700,10 +702,12 @@ ${me ? `<div class="card login-card">
       }});
       me = data;
       stopLoops(); // hentikan polling statistik publik halaman awal
-      view = data.role === 'admin' ? 'admin' : 'member';
-      render();
-      playEnterLog(data.role);
-      toast('Selamat datang, ' + data.username + '!');
+      // Muat ulang penuh sesudah login: tab lama yang terbuka sejak
+      // sebelum ada perubahan panel langsung memakai script terbaru,
+      // jadi badge notif Info Update dan tampilan baru pasti tampil
+      // realtime untuk akun yang baru masuk, tanpa refresh manual.
+      location.hash = data.role === 'admin' ? '#admin' : '#dashboard';
+      location.reload();
     } catch (ex) {
       const d = ex.data || { error: ex.message };
       lastLoginFail = { code: d.code, data: d,

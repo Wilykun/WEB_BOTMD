@@ -1,6 +1,13 @@
 {
-  "updatedAt": "2026-12-18T15:56:29+07:00",
+  "updatedAt": "2026-12-18T15:57:15+07:00",
   "updates": [
+    {
+          "day": "Jumat, 18 Des 2026",
+          "time": "15.57 WIB",
+          "title": "Login dan keluar memuat script terbaru badge pasti tampil",
+          "tag": "Bug",
+          "description": "Badge notifikasi angka merah **Info Update** di taskbar `botmd.my.id` sekarang pasti tampil untuk member maupun admin yang baru masuk: sesudah login berhasil dan sesudah keluar, panel memuat ulang dirinya penuh sekali supaya script terbaru yang berjalan, jadi tab lama yang terbuka sejak sebelum ada perubahan tidak lagi menahan tampilan lama tanpa badge, menggantikan keadaan sebelumnya yang ~~bisa tidak menampilkan notif sama sekali di tab lama~~. Sesudah itu badge berjalan *realtime* dicek tiap dua detik, naik sendiri saat ada perubahan baru tanpa refresh, tersimpan per akun masing-masing dan per perangkat/IP stalker, tetap muncul sesudah refresh atau login lagi, dan hanya hilang untuk user itu sesudah Info Update diklik dibuka.\n\n1. Login berhasil langsung memuat script terbaru\n2. Keluar juga memuat ulang ke Beranda terbaru\n3. Badge angka merah tampil di taskbar sesudah masuk\n4. Perubahan berikutnya naik realtime tanpa refresh\n\n- Member dan admin sama-sama dapat badge\n- Stalker tanpa akun terdeteksi per perangkat/IP\n- Data tiap akun terpisah, tidak bentrok\n- Hilang hanya sesudah Info Update dibuka\n\n> Masuk akun apa pun, notif Info Update langsung kelihatan."
+    },
     {
           "day": "Jumat, 18 Des 2026",
           "time": "15.56 WIB",
