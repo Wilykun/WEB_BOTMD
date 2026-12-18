@@ -1675,3 +1675,7 @@ table.members .m-sub{white-space:normal}
 .preset-toggle strong{color:#052e16;background:linear-gradient(90deg,#4ade80,#2dd4bf);border-radius:999px;padding:3px 12px}
 .preset-chev{color:#fbbf24;background:rgba(251,191,36,.13);border:1px solid rgba(251,191,36,.35);border-radius:999px;width:26px;height:26px;align-items:center;justify-content:center}
 .preset-toggle.open .preset-chev{color:#fca5a5;background:rgba(248,113,113,.13);border-color:rgba(248,113,113,.4)}
+
+.cm-result[hidden]{display:none!important}
+.cm-result pre{white-space:pre-wrap;word-break:break-word;text-align:left;background:rgba(15,23,42,.65);border:1px solid rgba(74,222,128,.35);border-radius:14px;padding:14px 16px;font:13.5px/1.65 inherit;color:var(--text);margin:0 0 10px}
+.cm-result .btn{width:100%}

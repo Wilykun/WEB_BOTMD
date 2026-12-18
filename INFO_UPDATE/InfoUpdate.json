@@ -1,6 +1,13 @@
 {
-  "updatedAt": "2026-12-18T20:53:25+07:00",
+  "updatedAt": "2026-12-18T20:55:59+07:00",
   "updates": [
+    {
+          "day": "Jumat, 18 Des 2026",
+          "time": "20.55 WIB",
+          "title": "Buat member langsung muncul teks WhatsApp siap salin",
+          "tag": "Fitur baru",
+          "description": "Kolom catatan di form Buat Akun Member panel `botmd.my.id` diganti jadi hasil otomatis: begitu tombol **Buat Member Sekarang** berhasil, langsung muncul teks siap kirim ke WhatsApp member berisi website, username, password, durasi, tanggal pembuatan, dan tanggal berakhir yang akurat realtime, lengkap format WhatsApp **teks tebal**, *teks miring*, ~~teks coret~~, `teks kode`, daftar bernomor, daftar berpoin, kutip, dan emoji sesuai konteks, plus tombol **Salin Teks** untuk menyalinnya sekali klik, menggantikan kolom catatan lama yang ~~harus diisi manual dan tidak menghasilkan apa-apa~~. Teksnya rapi dibaca di WhatsApp dan tampilannya pas di desktop maupun mobile.\n\n1. Buat member berhasil teks langsung muncul\n2. Isi website username password akurat\n3. Tanggal dibuat dan berakhir realtime\n4. Tombol Salin Teks sekali klik tersalin\n\n- Format WhatsApp lengkap sesuai konteks\n- Emoji kontekstual di tiap baris penting\n- Rapi di desktop dan mobile\n- Data member dibuat seperti biasa\n\n> Member jadi, teks WhatsApp-nya langsung siap kirim."
+    },
     {
           "day": "Jumat, 18 Des 2026",
           "time": "20.53 WIB",

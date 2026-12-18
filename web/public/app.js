@@ -184,7 +184,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu();
 // perangkat/IP dari server, dicek realtime tiap 2 detik tanpa
 // refresh; hilang
 // sesudah halaman Info Update dibuka (klik menu-nya).
-const APP_VERSION = '20261218-catatan37';
+const APP_VERSION = '20261218-hasil38';
 let updUnread = 0;
 const updBadgeHtml = cls => updUnread > 0
   ? `<span class="${cls}" aria-label="${updUnread} pembaruan belum dibuka">${updUnread > 99 ? '99+' : updUnread}</span>` : '';
@@ -1628,8 +1628,11 @@ function renderAdmin() {
           <div><b id="cm-expiry-title">Berakhir —</b>
           <p id="cm-expiry-note">Sisa durasi ini pause sampai bot member jalan.</p></div>
         </div>
-        <div class="field"><label for="cm-note">${icon('note', 'ic sm')} Catatan untuk member (boleh kosong)</label>
-          <textarea id="cm-note" placeholder="Misal: paket 30 hari, bayar via DANA" maxlength="300"></textarea></div>
+        <div class="field cm-result" id="cm-result" hidden>
+          <label>${icon('check', 'ic sm')} Teks siap kirim ke WhatsApp member</label>
+          <pre id="cm-result-text"></pre>
+          <button type="button" class="btn" id="cm-result-copy">${icon('copy', 'ic sm')}Salin Teks</button>
+        </div>
         <button class="btn primary" type="submit" id="cm-submit">${icon('user')}Buat Member Sekarang</button>
       </form>
     </div>
@@ -1791,15 +1794,38 @@ function renderAdmin() {
     if (cmPw.value.length < 4) return fail('Password terlalu pendek, minimal 4 karakter.');
     if (!cmDurationMs()) return fail('Durasi tidak valid. Isi angka lebih dari 0 dan pilih satuannya.');
     btn.disabled = true;
+    const plainPassword = cmPw.value;
+    const durasiLabel = cmVal.value + ' ' + cmUnit.value;
     try {
       const data = await api('/api/admin/members', { method: 'POST', body: {
         username,
-        password: cmPw.value,
+        password: plainPassword,
         durationValue: cmVal.value,
         durationUnit: cmUnit.value,
-        note: document.getElementById('cm-note').value,
       }});
-      toast('Member ' + data.member.username + ' dibuat, sisa durasi ' + fmtRemaining(data.member.remainingMs || 0) + ' (pause sampai bot jalan).');
+      const m = data.member;
+      const berakhir = (m.createdAt || serverNow()) + (m.remainingMs || 0);
+      const teksWa = [
+        '🤖 *JADIBOT BERHASIL DIBUAT* 🎉',
+        'Halo kak, akun jadibot WhatsApp kamu sudah jadi dan siap dipakai.',
+        '',
+        '1. 🌐 Website: `https://botmd.my.id`',
+        '2. 👤 Username: `' + m.username + '`',
+        '3. 🔑 Password: `' + plainPassword + '`',
+        '',
+        '- ⏳ Durasi: *' + durasiLabel + '*',
+        '- 📅 Dibuat: ' + fmtDate(m.createdAt || serverNow()),
+        '- 🏁 Berakhir: ' + fmtDate(berakhir) + ' _kalau bot jalan terus_',
+        '- ⏸️ Durasi ~berkurang saat bot mati~ tidak, otomatis pause dan tidak berkurang.',
+        '',
+        '> 📌 Status: _Belum pairing_ — login di website, masukkan nomor WhatsApp, lalu pairing pakai kode atau QR ya kak.',
+        '',
+        'Terima kasih sudah langganan jadibot 🙏',
+      ].join('\n');
+      const resultBox = document.getElementById('cm-result');
+      const resultText = document.getElementById('cm-result-text');
+      if (resultBox && resultText) { resultText.textContent = teksWa; resultBox.hidden = false; }
+      toast('Member ' + m.username + ' dibuat, teks WhatsApp siap disalin.');
       e.target.reset();
       cmVal.value = 30; cmUnit.value = 'hari';
       paintPresetLabel();
@@ -1810,6 +1836,18 @@ function renderAdmin() {
     btn.disabled = false;
   };
 
+  const copyBtn = document.getElementById('cm-result-copy');
+  if (copyBtn) copyBtn.onclick = async () => {
+    const teks = document.getElementById('cm-result-text')?.textContent || '';
+    if (!teks) return;
+    try { await navigator.clipboard.writeText(teks); toast('Teks WhatsApp tersalin, tinggal tempel ke chat member.'); }
+    catch {
+      const ta = document.createElement('textarea');
+      ta.value = teks; document.body.appendChild(ta); ta.select();
+      document.execCommand('copy'); ta.remove();
+      toast('Teks WhatsApp tersalin, tinggal tempel ke chat member.');
+    }
+  };
   const refreshAdmin = async () => {
     try {
       adminData = await api('/api/admin/overview');
