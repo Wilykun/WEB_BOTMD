@@ -1,6 +1,13 @@
 {
-  "updatedAt": "2026-12-18T21:06:16+07:00",
+  "updatedAt": "2026-12-18T21:06:51+07:00",
   "updates": [
+    {
+          "day": "Jumat, 18 Des 2026",
+          "time": "21.06 WIB",
+          "title": "Tutorial QR di teks WhatsApp dihapus",
+          "tag": "Fitur dihapus",
+          "description": "Bagian tutorial **QR Code** di teks siap kirim WhatsApp sesudah membuat member panel `botmd.my.id` dihapus sesuai permintaan owner, jadi teksnya sekarang fokus ke tutorial *Pairing Code* yang direkomendasikan cukup satu HP, status belum pairing juga menyebut pairing pakai kode saja, dan peringatannya cukup kode berlaku tiga menit jangan dibagikan, menggantikan teks sebelumnya yang ~~memuat dua tutorial sekaligus sampai panjang~~. Data akun, durasi, tanggal, format WhatsApp, kolom ringkas, dan tombol Salin Teks tetap sama akuratnya di desktop maupun mobile, fitur QR di dashboard member sendiri tidak berubah.\n\n1. Tutorial QR di teks dihapus\n2. Fokus tutorial Pairing Code direkomendasikan\n3. Status menyebut pairing pakai kode\n4. Teks lebih ringkas dibaca member\n\n- Tombol Salin Teks tetap ada\n- Data akun dan tanggal akurat\n- QR di dashboard tidak berubah\n- Rapi di desktop dan mobile\n\n> Satu tutorial pairing code saja, ringkas dan jelas."
+    },
     {
           "day": "Jumat, 18 Des 2026",
           "time": "21.06 WIB",

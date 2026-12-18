@@ -187,7 +187,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu();
 // perangkat/IP dari server, dicek realtime tiap 2 detik tanpa
 // refresh; hilang
 // sesudah halaman Info Update dibuka (klik menu-nya).
-const APP_VERSION = '20261218-hasil46';
+const APP_VERSION = '20261218-hasil47';
 let updUnread = 0;
 const updBadgeHtml = cls => updUnread > 0
   ? `<span class="${cls}" aria-label="${updUnread} pembaruan belum dibuka">${updUnread > 99 ? '99+' : updUnread}</span>` : '';
@@ -1921,7 +1921,7 @@ function renderAdmin() {
         '- 🏁 Berakhir: ' + fmtDate(berakhir) + ' _kalau bot jalan terus_',
         '- ⏸️ Durasi ~berkurang saat bot mati~ tidak, otomatis pause dan tidak berkurang.',
         '',
-        '> 📌 Status: _Belum pairing_ — login di website, masukkan nomor WhatsApp, lalu pairing pakai kode atau QR ya kak.',
+        '> 📌 Status: _Belum pairing_ — login di website, masukkan nomor WhatsApp, lalu pairing pakai kode ya kak.',
         '',
         '📖 *TUTORIAL PAIRING*',
         '',
@@ -1934,14 +1934,7 @@ function renderAdmin() {
         '6. Ketuk *Tautkan dengan nomor telepon saja*.',
         '7. Masukkan kode pairing dari website, tunggu sampai bot *terhubung* ✅',
         '',
-        '📷 *QR Code* _(kalau ada HP/perangkat lain)_',
-        '1. Login di website, masukkan nomor WhatsApp, tekan *Lanjut Pilih Metode*.',
-        '2. Pilih *QR Code*, QR akan tampil di website.',
-        '3. Buka WhatsApp di HP, ketuk *titik tiga* kanan atas.',
-        '4. Pilih *Perangkat Tertaut*, lalu *Tautkan Perangkat*.',
-        '5. Scan QR di website pakai kamera WhatsApp, tunggu sampai bot *terhubung* ✅',
-        '',
-        '- ⚠️ Kode pairing hanya berlaku *3 menit*, QR berganti otomatis, jangan dibagikan ke siapa pun.',
+        '- ⚠️ Kode pairing hanya berlaku *3 menit*, jangan dibagikan ke siapa pun.',
         '- ⏸️ Bot mati atau terputus durasinya ~berkurang~ tidak, otomatis pause.',
         '',
         'Terima kasih sudah langganan jadibot 🙏',
