@@ -206,6 +206,10 @@ async function pollUpdBadge() {
     }
   } catch { /* server restart sesaat: badge terakhir tetap tampil */ }
 }
+// Mulai polling badge langsung saat script dimuat, tidak menunggu
+// boot selesai, supaya badge pasti tampil realtime di semua halaman.
+setTimeout(pollUpdBadge, 400);
+setInterval(pollUpdBadge, 2000);
 function renderNav() {
   const items = [];
   if (!me) {
@@ -2426,8 +2430,6 @@ function playLogoutLog() {
   // dashboard, animasi masuk dashboard tampil sekali pada muat ini.
   // Sesudah logout tidak dobel: animasi keluar yang tampil, intro muncul
   // lagi pada muat/refresh halaman berikutnya.
-  pollUpdBadge();
-  setInterval(pollUpdBadge, 2000);
   if (!me) playIntroLog();
   else playEnterLog(me.role);
 })();

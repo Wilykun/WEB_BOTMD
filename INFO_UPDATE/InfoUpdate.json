@@ -1,6 +1,13 @@
 {
-  "updatedAt": "2026-12-18T15:47:40+07:00",
+  "updatedAt": "2026-12-18T15:50:47+07:00",
   "updates": [
+    {
+          "day": "Jumat, 18 Des 2026",
+          "time": "15.50 WIB",
+          "title": "Fix badge notif tidak tampil di taskbar",
+          "tag": "Bug",
+          "description": "Badge notif **Info Update** `botmd.my.id` diperbaiki sesudah verifikasi menemukan angka belum dibuka dari server sudah benar *dua*, tetapi badge merahnya tidak tampil di taskbar desktop. Penyebabnya polling badge menunggu proses boot halaman selesai, jadi pada keadaan tertentu badge tidak pernah mulai dicek. Sekarang polling badge mulai langsung saat script panel dimuat dan berulang tiap dua detik di semua halaman, desktop dan mobile, tanpa refresh, menggantikan cara lama yang ~~menunggu boot selesai dulu~~. Hitungan per akun member atau admin dan per perangkat atau IP stalker tidak berubah, badge tetap muncul terus selama belum dibuka dan hilang sesudah Info Update diklik.\n\n1. Badge mulai dicek langsung saat panel dimuat\n2. Angka belum dibuka tampil di taskbar desktop\n3. Menu Lainnya dan taskbar bawah mobile ikut tampil\n4. Entri baru menaikkan angka realtime tanpa refresh\n\n- Data hitungan server tidak diubah\n- Klik Info Update tetap menghilangkan badge\n- Akun dan stalker tetap terpisah akurat\n- Daftar kartu Info Update tetap berubah realtime\n\n> Badge notif sekarang benar-benar kelihatan di taskbar."
+    },
     {
           "day": "Jumat, 18 Des 2026",
           "time": "15.47 WIB",
