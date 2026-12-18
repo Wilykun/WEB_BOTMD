@@ -184,7 +184,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu();
 // perangkat/IP dari server, dicek realtime tiap 2 detik tanpa
 // refresh; hilang
 // sesudah halaman Info Update dibuka (klik menu-nya).
-const APP_VERSION = '20261218-updbadge19';
+const APP_VERSION = '20261218-beranda20';
 let updUnread = 0;
 const updBadgeHtml = cls => updUnread > 0
   ? `<span class="${cls}" aria-label="${updUnread} pembaruan belum dibuka">${updUnread > 99 ? '99+' : updUnread}</span>` : '';
@@ -372,7 +372,7 @@ function renderLanding() {
       <span class="eyebrow">${icon('bolt', 'ic sm')} Bot MD Panel</span>
       <h1>Bot WhatsApp kamu,<br><span class="grad">diatur dari satu panel.</span></h1>
       <p class="lead">Member masuk dengan akun dari owner, durasi run-nya jelas dan realtime — menit, jam, atau hari. Admin mengatur semuanya dari halaman admin, tanpa ribet.</p>
-      <div class="public-stats" id="public-stats" aria-label="Statistik panel realtime">
+      ${me ? '' : `<div class="public-stats" id="public-stats" aria-label="Statistik panel realtime">
         <article class="card stat public-stat"><div class="s-label">${icon('users', 'ic sm')}Total Akun</div>
           <div class="s-value" id="ps-member">–</div>
           <p class="s-note">Akun member yang terdaftar di panel.</p></article>
@@ -382,7 +382,7 @@ function renderLanding() {
         <article class="card stat public-stat"><div class="s-label">${icon('bot', 'ic sm')}Bot Aktif</div>
           <div class="s-value" id="ps-bot">–</div>
           <p class="s-note">Bot member + admin yang sedang aktif.</p></article>
-      </div>
+      </div>`}
     </div>
 ${me ? `<div class="card login-card">
       <h2>${icon('check')}Sudah Masuk</h2>

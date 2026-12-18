@@ -1,6 +1,13 @@
 {
-  "updatedAt": "2026-12-18T15:57:15+07:00",
+  "updatedAt": "2026-12-18T15:59:48+07:00",
   "updates": [
+    {
+          "day": "Jumat, 18 Des 2026",
+          "time": "15.59 WIB",
+          "title": "Beranda sesudah login tidak dobel statistik lagi",
+          "tag": "Tampilan",
+          "description": "Halaman **Beranda** `botmd.my.id` sesudah login admin atau member sekarang tidak menampilkan statistik dobel lagi: tiga kotak *Total Akun*, *Permintaan Menunggu*, dan *Bot Aktif* di sisi kiri hanya muncul sebelum login untuk pengunjung dan stalker, sedangkan sesudah masuk ringkasannya cukup tampil sekali di kartu **Sudah Masuk** sisi kanan yang sudah berisi kotak realtime sesuai konteks akun, menggantikan tampilan lama yang ~~mengulang angka yang sama di dua tempat sekaligus~~. Angka di kartu Sudah Masuk tetap berubah realtime tanpa refresh, badge notif Info Update di taskbar tetap akurat per akun, dan tampilan sebelum login tidak diubah sama sekali.\n\n1. Sebelum login statistik publik tetap tampil di kiri\n2. Sesudah login statistik kiri disembunyikan\n3. Ringkasan cukup sekali di kartu Sudah Masuk\n4. Angka tetap realtime tanpa refresh manual\n\n- Admin dan member sama-sama tidak dobel lagi\n- Beranda terlihat lebih bersih dan rapi\n- Badge Info Update tidak berubah, tetap akurat\n- Tampilan stalker sebelum login tetap sama\n\n> Satu angka cukup tampil sekali, tidak dobel-dobel lagi."
+    },
     {
           "day": "Jumat, 18 Des 2026",
           "time": "15.57 WIB",
