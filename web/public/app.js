@@ -180,6 +180,23 @@ document.addEventListener('click', e => {
   if (menuOpen && !e.target.closest('.mobile-menu-wrap') && !e.target.closest('.bottomnav')) closeMenu();
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu(); });
+// Badge notif Info Update: angka pembaruan belum dibuka per akun/
+// perangkat/IP dari server, dicek realtime tiap 5 detik; hilang
+// sesudah halaman Info Update dibuka (klik menu-nya).
+let updUnread = 0;
+const updBadgeHtml = cls => updUnread > 0
+  ? `<span class="${cls}" aria-label="${updUnread} pembaruan belum dibuka">${updUnread > 99 ? '99+' : updUnread}</span>` : '';
+async function pollUpdBadge() {
+  try {
+    const d = view === 'infoupdate'
+      ? await api('/api/info-update/seen', { method: 'POST' })
+      : await api('/api/info-update/badge');
+    if (d && Number.isFinite(d.unread) && d.unread !== updUnread) {
+      updUnread = d.unread;
+      renderNav();
+    }
+  } catch { /* server restart sesaat: badge terakhir tetap tampil */ }
+}
 function renderNav() {
   const items = [];
   if (!me) {
@@ -191,7 +208,7 @@ function renderNav() {
   }
   const isActive = v => view === v;
   topnav.innerHTML = items.map(([v, i, label]) =>
-    `<button class="nav-btn ${isActive(v) ? 'active' : ''} ${v === 'login' ? 'primary' : ''}" data-go="${v}">${icon(i, 'ic sm')}${label}</button>`).join('')
+    `<button class="nav-btn ${isActive(v) ? 'active' : ''} ${v === 'login' ? 'primary' : ''}" data-go="${v}">${icon(i, 'ic sm')}${label}${v === 'infoupdate' ? updBadgeHtml('nav-badge') : ''}</button>`).join('')
     + (me ? `<span class="user-chip">${icon('user', 'ic sm')}${esc(me.username)}<span class="role">${esc(me.role)}</span></span>
              <button class="nav-btn" id="logout-btn">${icon('logout', 'ic sm')}Keluar</button>` : '');
   // Menu mobile: tombol garis tiga kanan atas header, panel dropdown
@@ -199,7 +216,7 @@ function renderNav() {
   // Bottom nav lama dihapus supaya tidak menutupi konten di bawahnya.
   const mmColor = { gauge: '#4ade80', shield: '#c4b5fd', server: '#fbbf24', home: '#22d3ee', login: '#4ade80', mail: '#fbbf24', logout: '#fca5a5', code: '#22d3ee', menu: '#94a3b8' };
   const mmItem = ([v, i, label]) =>
-    `<button type="button" role="menuitem" class="mm-item ${isActive(v) ? 'active' : ''}" data-go="${v}"><span class="mm-ic" style="color:${mmColor[i] || '#94a3b8'};background:${(mmColor[i] || '#94a3b8')}22">${icon(i, 'ic sm')}</span><span>${label}</span></button>`;
+    `<button type="button" role="menuitem" class="mm-item ${isActive(v) ? 'active' : ''}" data-go="${v}"><span class="mm-ic" style="color:${mmColor[i] || '#94a3b8'};background:${(mmColor[i] || '#94a3b8')}22">${icon(i, 'ic sm')}</span><span>${label}</span>${v === 'infoupdate' ? updBadgeHtml('mm-badge') : ''}</button>`;
   const navItems = me ? items.filter(([v]) => v === 'admin' || v === 'member') : items.filter(([v]) => v === 'landing');
   const akunItems = me ? [] : items.filter(([v]) => v === 'login' || v === 'request');
   mobileMenu.innerHTML =
@@ -240,7 +257,7 @@ function renderNav() {
     bottomnav.innerHTML = bn.map(([act,i,label]) =>
       `<button type="button" class="bn-item ${bnActive(act)?'active':''}" data-bnav="${act}">
          <span class="bn-ic" style="color:${bnColor[i]||'#94a3b8'}">${icon(i)}</span>
-         <span class="bn-label">${label}</span></button>`).join('');
+         <span class="bn-label">${label}</span>${act === 'menu' ? updBadgeHtml('bn-badge') : ''}</button>`).join('');
     bottomnav.querySelectorAll('[data-bnav]').forEach(b => b.onclick = () => {
       const act = b.dataset.bnav;
       if (act === 'menu') { menuOpen = !menuOpen; applyMenuState(); return; }
@@ -1205,6 +1222,7 @@ async function initBotSettings(elId) {
 
 // ---------- Info Update (sama WEB_JADIBOT: info-updates.json) ----------
 async function renderInfoUpdate() {
+  pollUpdBadge(); // dibuka = notif hilang, tersimpan per akun/perangkat/IP
   app.innerHTML = `
   <section class="page-head"><div><h1>Info Update</h1><p>Catatan pembaruan panel Botmd Whatsapp — fitur baru, perbaikan bug, dan perubahan tampilan. Bisa dibuka semua akun, admin maupun member.</p></div><span class="live-pill"><span class="live-dot"></span>Terbaru</span></section>
   <section class="card panel">
@@ -2394,6 +2412,8 @@ function playLogoutLog() {
   // dashboard, animasi masuk dashboard tampil sekali pada muat ini.
   // Sesudah logout tidak dobel: animasi keluar yang tampil, intro muncul
   // lagi pada muat/refresh halaman berikutnya.
+  pollUpdBadge();
+  setInterval(pollUpdBadge, 5000);
   if (!me) playIntroLog();
   else playEnterLog(me.role);
 })();

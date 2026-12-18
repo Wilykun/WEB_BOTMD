@@ -626,7 +626,7 @@ const PENGUNJUNG_FILE = path.join(PENGUNJUNG_DIR, 'pengunjung.json');
 const VISITOR_COOKIE = 'botmd_visitor';
 const VISITOR_PAGES = new Set(['landing', 'request', 'member', 'admin', 'server', 'policy', 'dmca']);
 function emptyVisitorData() {
-  return { version: 1, totalUnique: 0, totalVisits: 0, daily: {}, devices: {}, visits: [], updatedAt: null };
+  return { version: 1, totalUnique: 0, totalVisits: 0, daily: {}, devices: {}, visits: [], infoUpdateSeenAccounts: {}, updatedAt: null };
 }
 function loadVisitorData() {
   try {
@@ -634,7 +634,8 @@ function loadVisitorData() {
     return { ...emptyVisitorData(), ...d,
       daily: d.daily && typeof d.daily === 'object' ? d.daily : {},
       devices: d.devices && typeof d.devices === 'object' ? d.devices : {},
-      visits: Array.isArray(d.visits) ? d.visits : [] };
+      visits: Array.isArray(d.visits) ? d.visits : [],
+      infoUpdateSeenAccounts: d.infoUpdateSeenAccounts && typeof d.infoUpdateSeenAccounts === 'object' ? d.infoUpdateSeenAccounts : {} };
   } catch { return emptyVisitorData(); }
 }
 const visitorData = loadVisitorData();
@@ -771,7 +772,48 @@ function recordVisitor(req, rawPage, isVisit) {
   if (now - (dev.lastSeen || 0) > 60000) dirty = true;
   dev.lastSeen = now;
   if (dirty) saveVisitorData();
-  return { counts: { ...visitorCounts(), ...presenceCounts() }, setCookie };
+  return { counts: { ...visitorCounts(), ...presenceCounts() }, setCookie, deviceHash, dev, user };
+}
+// Notif Info Update: jumlah pembaruan belum dibuka, per akun login
+// (member/admin tersinkron antar perangkat) dan per perangkat/IP untuk
+// stalker tanpa akun. Tersimpan di PENGUNJUNG/pengunjung.json bersama
+// data deteksi perangkat/IP; hilang hanya sesudah halaman dibuka.
+let infoUpdateCountCache = { mtimeMs: 0, total: 0 };
+function infoUpdateTotal() {
+  const f = path.join(ROOT, 'INFO_UPDATE', 'InfoUpdate.json');
+  try {
+    const st = fs.statSync(f);
+    if (st.mtimeMs !== infoUpdateCountCache.mtimeMs) {
+      const d = JSON.parse(fs.readFileSync(f, 'utf8'));
+      infoUpdateCountCache = { mtimeMs: st.mtimeMs, total: Array.isArray(d.updates) ? d.updates.length : 0 };
+    }
+  } catch { /* file belum ada: total terakhir dipakai */ }
+  return infoUpdateCountCache.total;
+}
+function infoUpdateBadge(req, markSeen) {
+  const { setCookie, dev, user } = recordVisitor(req, 'landing', false);
+  const total = infoUpdateTotal();
+  const account = user?.username || null;
+  let seen = account && Number.isFinite(visitorData.infoUpdateSeenAccounts[account])
+    ? visitorData.infoUpdateSeenAccounts[account]
+    : (Number.isFinite(dev.infoUpdateSeenCount) ? dev.infoUpdateSeenCount : null);
+  if (seen === null && dev.ipHash && dev.ipMasked !== 'tunnel/lokal') {
+    // Stalker perangkat baru tapi IP sama: warisi tanda sudah dibuka IP itu.
+    const sameIp = Object.values(visitorData.devices)
+      .filter(d => d !== dev && d.ipHash === dev.ipHash && Number.isFinite(d.infoUpdateSeenCount))
+      .sort((a, b) => (b.lastSeen || 0) - (a.lastSeen || 0))[0];
+    if (sameIp) seen = sameIp.infoUpdateSeenCount;
+  }
+  if (seen === null) seen = Math.max(0, total - 2); // awal: 2 pembaruan terbaru dianggap belum dibuka
+  if (markSeen) seen = total;
+  seen = Math.max(0, Math.min(seen, total));
+  let dirty = false;
+  if (dev.infoUpdateSeenCount !== seen) { dev.infoUpdateSeenCount = seen; dirty = true; }
+  if (account && visitorData.infoUpdateSeenAccounts[account] !== seen) {
+    visitorData.infoUpdateSeenAccounts[account] = seen; dirty = true;
+  }
+  if (dirty) saveVisitorData();
+  return { total, seen, unread: Math.max(0, total - seen), account, setCookie };
 }
 function visitorSummary() {
   return {
@@ -1138,6 +1180,20 @@ async function handleApi(req, res, url) {
       url.searchParams.get('visit') === '1');
     return sendJson(res, 200, { serverTime: now, visitors: counts },
       setCookie ? { 'set-cookie': setCookie } : {});
+  }
+
+  // Badge notif Info Update taskbar desktop/mobile, realtime per
+  // akun/perangkat/IP; POST seen saat halaman Info Update dibuka.
+  if (p === '/api/info-update/badge' && req.method === 'GET') {
+    const b = infoUpdateBadge(req, false);
+    return sendJson(res, 200, { serverTime: now, total: b.total, unread: b.unread },
+      b.setCookie ? { 'set-cookie': b.setCookie } : {});
+  }
+  if (p === '/api/info-update/seen' && req.method === 'POST') {
+    await readBody(req).catch(() => ({}));
+    const b = infoUpdateBadge(req, true);
+    return sendJson(res, 200, { serverTime: now, total: b.total, unread: b.unread },
+      b.setCookie ? { 'set-cookie': b.setCookie } : {});
   }
 
   if (p === '/api/public-stats' && req.method === 'GET') {

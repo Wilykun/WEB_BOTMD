@@ -1,6 +1,13 @@
 {
-  "updatedAt": "2026-12-18T15:41:50+07:00",
+  "updatedAt": "2026-12-18T15:46:38+07:00",
   "updates": [
+    {
+          "day": "Jumat, 18 Des 2026",
+          "time": "15.46 WIB",
+          "title": "Badge notif Info Update di taskbar",
+          "tag": "Fitur baru",
+          "description": "Menu **Info Update** `botmd.my.id` sekarang punya badge notif merah berisi angka pembaruan yang *belum dibuka*, tampil di taskbar atas desktop, di menu Lainnya mobile, dan di tombol Lainnya taskbar bawah mobile, jadi perubahan baru langsung kelihatan tanpa membuka halamannya dulu. Angkanya akurat realtime dicek tiap lima detik dari server dan dihitung per identitas yang terdeteksi: akun member atau admin yang login tersinkron antar perangkat, sedangkan stalker tanpa akun dihitung per perangkat dan IP yang tersimpan di data pengunjung. Badge **muncul terus** selama pembaruan belum dibuka, bertambah sendiri setiap ada entri Info Update baru, dan hilang hanya sesudah halaman Info Update diklik dibuka, menggantikan keadaan ~~tidak ada tanda perubahan baru sama sekali~~ sebelumnya.\n\n1. Ada pembaruan baru: badge angka merah muncul di Info Update\n2. Desktop di menu atas, mobile di Lainnya dan taskbar bawah\n3. Klik Info Update: badge hilang dan tersimpan sudah dibuka\n4. Pembaruan berikutnya membuat badge muncul lagi realtime\n\n- Member, admin, dan stalker tanpa akun masing-masing akurat\n- Akun yang sama tersinkron antar HP dan desktop\n- Perangkat atau IP stalker yang sama tidak dobel notif\n- Angka di atas 99 tampil 99+ supaya taskbar tetap rapi\n\n> Setiap ada perubahan baru, notifnya langsung kelihatan di taskbar."
+    },
     {
           "day": "Jumat, 18 Des 2026",
           "time": "15.41 WIB",
