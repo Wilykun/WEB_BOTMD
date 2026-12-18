@@ -1,6 +1,13 @@
 {
-  "updatedAt": "2026-12-18T15:34:49+07:00",
+  "updatedAt": "2026-12-18T15:35:13+07:00",
   "updates": [
+    {
+          "day": "Jumat, 18 Des 2026",
+          "time": "15.35 WIB",
+          "title": "Fix refresh Beranda terpental ke dashboard",
+          "tag": "Bug",
+          "description": "Bug refresh halaman **Beranda** di `botmd.my.id` diperbaiki: member atau admin yang sedang membuka Beranda lalu me-refresh halaman sebelumnya *terpental ke dashboard atau panel admin*, dan alamatnya ikut berubah dari `#beranda` menjadi `#dashboard` atau `#admin`, padahal kartu Sudah Masuk dan ringkasan durasi realtime baru saja ditampilkan di Beranda. Penyebabnya daftar halaman yang boleh dipertahankan sesudah refresh belum memasukkan Beranda, jadi sesi login selalu dianggap harus masuk dashboard. Sekarang refresh di Beranda **tetap di Beranda** dengan sesi dan ringkasan akun yang sama, menggantikan perilaku ~~refresh Beranda terpental ke dashboard~~ sebelumnya, sementara membuka panel tanpa alamat halaman tetap masuk dashboard seperti biasa.\n\n1. Buka Beranda saat sudah login, kartu Sudah Masuk tampil\n2. Refresh halaman: tetap di Beranda, alamat tetap #beranda\n3. Ringkasan sisa durasi dan status tetap realtime sesudah refresh\n4. Tombol Buka Dashboard tetap bisa dipakai kapan saja\n\n- Berlaku untuk member dan admin yang sudah login\n- Halaman lain yang refresh-nya sudah tetap tidak diubah\n- Sesi login tidak keluar dan tidak perlu masuk ulang\n- Label Status Bot Belum Jalan tetap tampil sesudah refresh\n\n> Refresh di halaman mana pun sekarang tetap di halaman itu, termasuk Beranda."
+    },
     {
           "day": "Jumat, 18 Des 2026",
           "time": "15.34 WIB",

@@ -2354,7 +2354,7 @@ function playLogoutLog() {
     view = me.role === 'admin' ? 'admin' : 'member';
   } catch { me = null; view = 'landing'; }
   const hv = viewFromHash();
-  if (hv && ['server','developer','policy','dmca','request','infoupdate'].includes(hv)) view = hv;
+  if (hv && ['landing','server','developer','policy','dmca','request','infoupdate'].includes(hv)) view = hv; // refresh Beranda tetap di Beranda, tidak terpental ke dashboard
   else if (hv && me && hv === (me.role === 'admin' ? 'admin' : 'member')) view = hv;
   saveViewHash(view);
   render();
