@@ -1,6 +1,13 @@
 {
-  "updatedAt": "2026-12-18T15:41:06+07:00",
+  "updatedAt": "2026-12-18T15:41:50+07:00",
   "updates": [
+    {
+          "day": "Jumat, 18 Des 2026",
+          "time": "15.41 WIB",
+          "title": "Fix mobile nyangkut desain lama dari cache",
+          "tag": "Bug",
+          "description": "Bug tampilan mobile **Info Update** `botmd.my.id` yang masih memakai desain lama sesudah halaman didesain ulang diperbaiki: penyebabnya browser mobile menyimpan halaman dan file tampilan lama di *cache navigasi*, jadi refresh biasa kadang memulihkan versi lama tanpa memuat file baru, sementara desktop sudah menampilkan desain katalog terbaru. Sekarang file halaman, script, dan gaya panel selalu dikirim dengan perintah **tanpa simpan cache**, dan halaman yang dipulihkan dari cache navigasi mobile otomatis dimuat ulang sekali supaya langsung memakai versi terbaru, menggantikan keadaan ~~mobile nyangkut desain lama~~ sebelumnya. Data member, durasi, sesi bot, dan isi Info Update tidak diubah sama sekali oleh perbaikan ini.\n\n1. Buka Info Update di mobile sesudah pembaruan panel\n2. Desain katalog terbaru langsung tampil, bukan versi lama\n3. Halaman pulihan cache otomatis dimuat ulang sekali\n4. Desktop dan mobile memakai versi tampilan yang sama\n\n- Berlaku untuk semua halaman panel, bukan Info Update saja\n- Tidak perlu hapus cache manual di HP\n- Sesi login dan bot member tidak terpengaruh\n- Auto-scroll kartu Info Update tetap jalan\n\n> Sesudah panel diperbarui, mobile sekarang langsung melihat desain terbaru."
+    },
     {
           "day": "Jumat, 18 Des 2026",
           "time": "15.41 WIB",

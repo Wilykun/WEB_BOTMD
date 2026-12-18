@@ -2399,6 +2399,11 @@ function playLogoutLog() {
 })();
 
 
+// Mobile sering memulihkan halaman lama dari cache navigasi (bfcache)
+// tanpa memuat ulang: paksa muat versi terbaru supaya desain tidak
+// nyangkut versi lama sesudah panel diperbarui.
+addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
+
 // Tombol scroll ke atas: muncul sesudah scroll, klik = halus ke atas.
 const toTop = document.createElement('button');
 toTop.id = 'to-top'; toTop.type = 'button'; toTop.setAttribute('aria-label', 'Kembali ke atas');

@@ -1498,12 +1498,15 @@ function serveStatic(req, res, url) {
   if (!file.startsWith(PUBLIC_DIR) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
     // SPA fallback
     const index = path.join(PUBLIC_DIR, 'index.html');
-    res.writeHead(200, { 'content-type': MIME['.html'], 'cache-control': 'no-cache', 'x-content-type-options': 'nosniff' });
+    res.writeHead(200, { 'content-type': MIME['.html'], 'cache-control': 'no-store, must-revalidate', 'x-content-type-options': 'nosniff' });
     return res.end(fs.readFileSync(index));
   }
+  const ext = path.extname(file);
   res.writeHead(200, {
-    'content-type': MIME[path.extname(file)] || 'application/octet-stream',
-    'cache-control': 'no-cache',
+    'content-type': MIME[ext] || 'application/octet-stream',
+    // HTML/JS/CSS selalu versi terbaru (mobile tidak boleh nyangkut
+    // desain lama dari cache), aset gambar cukup no-cache.
+    'cache-control': ['.html', '.js', '.css'].includes(ext) ? 'no-store, must-revalidate' : 'no-cache',
     'x-content-type-options': 'nosniff',
   });
   res.end(fs.readFileSync(file));
