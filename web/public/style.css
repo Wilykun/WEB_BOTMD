@@ -1603,3 +1603,27 @@ table.members .m-sub{white-space:normal}
   .upd-grid .upd-desc p,.upd-grid .upd-ul,.upd-grid .upd-ol,.upd-grid .upd-quote{font-size:12px}
   .upd-foot{padding:9px 10px;font-size:11.5px}
 }
+
+/* Info Update dipaskan proporsi katalog musim: poster besar, meta, genre, tombol bawah. */
+.upd-grid .upd-item{border-radius:6px;background:#101722;border-color:rgba(148,163,184,.28)}
+.upd-grid .upd-item h3{background:rgba(0,0,0,.38);font-size:14.5px;min-height:54px;padding:10px 12px}
+.upd-meta{justify-content:space-between;padding:7px 10px;background:rgba(0,0,0,.22);border-bottom:0}
+.upd-pv{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:18px;
+  border-radius:4px;background:#334155;color:#e2e8f0}
+.upd-pv .ic{width:12px;height:12px}
+.upd-genres{display:flex;justify-content:center;gap:5px;padding:6px 10px 8px;background:rgba(0,0,0,.22)}
+.upd-genres span{font-size:10px;font-weight:700;color:#cbd5e1;background:rgba(71,85,105,.55);
+  border-radius:4px;padding:2px 8px}
+.upd-grid .upd-tile{flex:0 0 42%;min-height:232px}
+.upd-grid .upd-desc{height:232px;font-size:12px;background:rgba(0,0,0,.16)}
+.upd-foot{justify-content:space-between;background:rgba(0,0,0,.34);padding:8px 10px}
+.upd-score{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:#e2e8f0}
+.upd-score .ic{color:var(--upd-col,#94a3b8)}
+.upd-notify{border:0;border-radius:4px;padding:7px 13px;font:inherit;font-size:11.5px;font-weight:800;
+  color:#fff;background:#2e51a2;cursor:pointer;transition:background .15s ease}
+.upd-notify:hover{background:#3b6ac4}
+@media (max-width:760px){
+  .upd-grid .upd-tile{flex-basis:38%;min-height:196px}
+  .upd-grid .upd-desc{height:196px}
+  .upd-grid .upd-item h3{min-height:48px}
+}

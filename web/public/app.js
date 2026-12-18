@@ -1257,12 +1257,13 @@ async function renderInfoUpdate() {
       return `
       <article class="upd-item" style="--upd-col:${col}">
         <h3>${esc(u.title)}</h3>
-        <div class="upd-meta"><span class="upd-tag" style="color:${col};border-color:${col}66">${icon(ic, 'ic sm')}${esc(u.tag || 'Pembaruan')}</span><span class="upd-when">${icon('calendar', 'ic sm')}${esc(u.day || '')} · ${esc(u.time || '')}</span></div>
+        <div class="upd-meta"><span class="upd-pv">${icon(ic, 'ic sm')}</span><span class="upd-when">${esc(u.day || '')}</span><span class="upd-when">${esc(u.time || '')}</span></div>
+        <div class="upd-genres"><span>${esc(u.tag || 'Pembaruan')}</span><span>Panel Botmd</span></div>
         <div class="upd-main">
           <div class="upd-tile" data-tag="${esc(u.tag || 'Pembaruan')}" style="background:linear-gradient(165deg,${col},${col}88 55%,rgba(13,25,45,.92))">${icon(ic)}</div>
           <div class="upd-desc" tabindex="0" aria-label="Isi pembaruan, bisa digeser">${rich(u.description)}</div>
         </div>
-        <div class="upd-foot">${icon(ic, 'ic sm')}<span>${esc(u.tag || 'Pembaruan')}</span><span class="upd-foot-time">${esc(u.time || '')}</span></div>
+        <div class="upd-foot"><span class="upd-score">${icon('check', 'ic sm')}${esc(u.tag || 'Pembaruan')}</span><button type="button" class="upd-notify" data-upd-foot-cat="${esc(u.tag === 'Perbaikan bug' ? 'Perbaikan' : (u.tag || 'Semua'))}">Lihat Kategori</button></div>
       </article>`; }).join('') + '</div>' : '<p class="sub">Tidak ada pembaruan yang cocok.</p>') + pager;
     // Auto-scroll teks isi kartu saat kursor di atasnya (desktop):
     // jalan pelan ke bawah, berhenti saat kursor pergi atau mentok,
@@ -1281,6 +1282,7 @@ async function renderInfoUpdate() {
       });
     }
     document.querySelectorAll('[data-upd-page]').forEach(b => b.onclick = () => { page = Number(b.dataset.updPage); draw(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+    document.querySelectorAll('[data-upd-foot-cat]').forEach(b => b.onclick = () => { cat = b.dataset.updFootCat; page = 1; draw(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
   };
   document.getElementById('upd-search').oninput = () => { page = 1; draw(); };
   try {

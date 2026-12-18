@@ -1,6 +1,13 @@
 {
-  "updatedAt": "2026-12-18T15:37:52+07:00",
+  "updatedAt": "2026-12-18T15:39:15+07:00",
   "updates": [
+    {
+          "day": "Jumat, 18 Des 2026",
+          "time": "15.39 WIB",
+          "title": "Proporsi kartu Info Update dipaskan katalog musim",
+          "tag": "Tampilan",
+          "description": "Proporsi kartu **Info Update** `botmd.my.id` dipaskan lagi mengikuti struktur katalog musim contoh owner sesudah melihat susunan halamannya: judul kartu di bilah gelap tengah, baris meta berisi simbol kategori di kiri, hari di tengah, dan jam di kanan, chip kecil kategori dan Panel Botmd seperti label genre, *poster besar* hampir separuh lebar kartu di kiri, teks isi auto-scroll di kanan dengan tinggi tetap, dan strip bawah berisi kategori di kiri serta tombol biru **Lihat Kategori** di kanan yang benar-benar menyaring daftar ke kategori kartu itu. Ini menggantikan proporsi awal yang posternya ~~terlalu sempit dibanding contoh~~, sementara grid tiga kolom desktop, satu kolom mobile, pencarian, chip kategori terurut jumlah, dan pagination tetap akurat tidak berubah.\n\n1. Judul di bilah gelap tengah kartu\n2. Meta simbol, hari, dan jam sejajar rapi\n3. Poster besar kiri, teks auto-scroll kanan\n4. Tombol Lihat Kategori menyaring sesuai kartu\n\n- Warna poster dan simbol tetap sesuai kategori\n- Mobile poster dan teks tetap pas satu layar\n- Isi lengkap pembaruan tetap bisa digeser di kartu\n- Refresh tetap di Info Update\n\n> Sekarang susunan kartunya makin persis katalog contoh, tetap khas Botmd."
+    },
     {
           "day": "Jumat, 18 Des 2026",
           "time": "15.37 WIB",
