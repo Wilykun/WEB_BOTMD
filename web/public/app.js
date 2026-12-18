@@ -1265,20 +1265,30 @@ async function renderInfoUpdate() {
         </div>
         <div class="upd-foot"><span class="upd-score">${icon('check', 'ic sm')}${esc(u.tag || 'Pembaruan')}</span><button type="button" class="upd-notify" data-upd-foot-cat="${esc(u.tag === 'Perbaikan bug' ? 'Perbaikan' : (u.tag || 'Semua'))}">Lihat Kategori</button></div>
       </article>`; }).join('') + '</div>' : '<p class="sub">Tidak ada pembaruan yang cocok.</p>') + pager;
-    // Auto-scroll teks isi kartu saat kursor di atasnya (desktop):
-    // jalan pelan ke bawah, berhenti saat kursor pergi atau mentok,
-    // tidak mengganggu geser manual dan hormat reduced-motion.
-    if (matchMedia('(hover:hover) and (prefers-reduced-motion: no-preference)').matches) {
+    // Auto-scroll teks isi kartu: jalan sendiri pelan ke bawah,
+    // berhenti sesaat saat digeser manual (roda/sentuh), lalu lanjut;
+    // mentok bawah kembali ke atas. Hormat reduced-motion.
+    (window.__updScrollTimers || []).forEach(t => clearInterval(t));
+    window.__updScrollTimers = [];
+    if (matchMedia('(prefers-reduced-motion: no-preference)').matches) {
       document.querySelectorAll('.upd-desc').forEach(el => {
-        let raf = null;
-        const step = () => {
-          if (el.scrollTop + el.clientHeight >= el.scrollHeight - 1) { raf = null; return; }
-          el.scrollTop += 0.45;
-          raf = requestAnimationFrame(step);
-        };
-        el.addEventListener('mouseenter', () => { if (!raf && el.scrollHeight > el.clientHeight + 4) raf = requestAnimationFrame(step); });
-        el.addEventListener('mouseleave', () => { if (raf) cancelAnimationFrame(raf); raf = null; });
-        el.addEventListener('wheel', () => { if (raf) cancelAnimationFrame(raf); raf = null; }, { passive: true });
+        if (el.scrollHeight <= el.clientHeight + 4) return;
+        let pauseUntil = 0, restUntil = 0;
+        const hold = () => { pauseUntil = Date.now() + 4000; };
+        el.addEventListener('wheel', hold, { passive: true });
+        el.addEventListener('touchstart', hold, { passive: true });
+        el.addEventListener('pointerdown', hold);
+        window.__updScrollTimers.push(setInterval(() => {
+          if (!el.isConnected) return;
+          const nowMs = Date.now();
+          if (nowMs < pauseUntil || nowMs < restUntil) return;
+          if (el.scrollTop + el.clientHeight >= el.scrollHeight - 1) {
+            restUntil = nowMs + 2500;
+            setTimeout(() => { if (el.isConnected) el.scrollTop = 0; }, 2500);
+            return;
+          }
+          el.scrollTop += 1;
+        }, 55));
       });
     }
     document.querySelectorAll('[data-upd-page]').forEach(b => b.onclick = () => { page = Number(b.dataset.updPage); draw(); window.scrollTo({ top: 0, behavior: 'smooth' }); });

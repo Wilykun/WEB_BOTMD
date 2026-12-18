@@ -1,6 +1,13 @@
 {
-  "updatedAt": "2026-12-18T15:39:15+07:00",
+  "updatedAt": "2026-12-18T15:41:06+07:00",
   "updates": [
+    {
+          "day": "Jumat, 18 Des 2026",
+          "time": "15.41 WIB",
+          "title": "Fix auto-scroll teks kartu Info Update",
+          "tag": "Bug",
+          "description": "Auto-scroll teks isi kartu **Info Update** `botmd.my.id` diperbaiki sesudah verifikasi menemukan teksnya *tidak bergerak* saat kursor diarahkan ke kartu, padahal area geser manualnya berfungsi. Sekarang teks tiap kartu berjalan sendiri pelan ke bawah tanpa perlu diarahkan kursor, berhenti sesaat empat detik saat pembaca menggeser manual dengan roda mouse atau sentuhan supaya tidak melawan, lalu lanjut lagi, dan sesudah mentok di bawah kembali ke atas untuk mengulang. Pengaturan gerak dikurangi di perangkat tetap dihormati, menggantikan cara lama yang ~~hanya jalan saat hover dan tidak teramati bergerak~~, sementara grid katalog, poster besar, chip kategori, tombol Lihat Kategori, dan pagination tidak diubah sama sekali.\n\n1. Teks kartu auto-scroll sendiri pelan ke bawah\n2. Geser manual membuat auto-scroll berhenti sesaat\n3. Mentok bawah kembali ke atas lalu mengulang\n4. Kartu yang isinya pendek tidak dipaksa bergerak\n\n- Berlaku di desktop dan mobile\n- Pengaturan reduced-motion tetap dihormati\n- Filter kategori dan pencarian tetap akurat\n- Tidak ada kartu atau data yang berubah\n\n> Isi tiap kartu sekarang terbaca mengalir sendiri seperti katalog hidup."
+    },
     {
           "day": "Jumat, 18 Des 2026",
           "time": "15.39 WIB",
