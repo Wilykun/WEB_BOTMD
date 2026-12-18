@@ -1,6 +1,13 @@
 {
-  "updatedAt": "2026-12-18T16:08:56+07:00",
+  "updatedAt": "2026-12-18T16:11:11+07:00",
   "updates": [
+    {
+          "day": "Jumat, 18 Des 2026",
+          "time": "16.11 WIB",
+          "title": "Pengaturan Bot muncul sesudah terhubung WhatsApp",
+          "tag": "Tampilan",
+          "description": "Kartu **Pengaturan Bot** di panel `botmd.my.id` sekarang tidak muncul dulu sebelum bot terhubung ke WhatsApp: saat belum pairing, menunggu kode/QR, terputus, atau berhenti, kartu prefix, nomor owner, stiker, dan Auto Online disembunyikan, lalu tampil *realtime* begitu status bot menjadi terhubung dan hilang lagi bila bot terputus, menggantikan tampilan lama yang ~~menampilkan pengaturan padahal botnya belum jalan~~. Berlaku untuk admin dan member di desktop maupun mobile, nilai pengaturan yang sudah tersimpan tidak dihapus, dan kartu pairing tetap tampil jelas tanpa tertutup pengaturan.\n\n1. Belum terhubung pengaturan disembunyikan\n2. Bot terhubung pengaturan langsung muncul realtime\n3. Bot terputus pengaturan hilang lagi otomatis\n4. Nilai tersimpan tetap aman tidak terhapus\n\n- Admin dan member sama-sama berlaku\n- Desktop dan mobile sama-sama rapi\n- Kartu pairing tetap jelas terlihat\n- Tidak ada pengaturan yang diubah diam-diam\n\n> Pengaturan muncul pada waktunya, sesudah bot benar-benar terhubung."
+    },
     {
           "day": "Jumat, 18 Des 2026",
           "time": "16.08 WIB",

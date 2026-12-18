@@ -1649,3 +1649,5 @@ table.members .m-sub{white-space:normal}
 .code-progress-fill.full{background:linear-gradient(90deg,#22c55e,#2dd4bf)}
 .code-progress .hint{display:block;margin-top:6px}
 @media(max-width:640px){.code-progress-head{font-size:12px}.code-progress-head strong{font-size:13px}}
+
+.bot-settings[hidden]{display:none!important}

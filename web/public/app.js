@@ -184,7 +184,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu();
 // perangkat/IP dari server, dicek realtime tiap 2 detik tanpa
 // refresh; hilang
 // sesudah halaman Info Update dibuka (klik menu-nya).
-const APP_VERSION = '20261218-custom22';
+const APP_VERSION = '20261218-settings23';
 let updUnread = 0;
 const updBadgeHtml = cls => updUnread > 0
   ? `<span class="${cls}" aria-label="${updUnread} pembaruan belum dibuka">${updUnread > 99 ? '99+' : updUnread}</span>` : '';
@@ -1040,6 +1040,10 @@ function paintBotCard(elId, bot, isAdmin, force = false) {
   const el = document.getElementById(elId);
   if (!el || !bot) return;
   botState = bot;
+  // Pengaturan Bot hanya muncul sesudah bot terhubung ke WhatsApp;
+  // belum pairing/menunggu/terputus = disembunyikan realtime.
+  const settingsEl = document.getElementById(elId.replace('bot-card', 'bot-settings'));
+  if (settingsEl) settingsEl.hidden = bot.status !== 'terhubung';
   const sig = [bot.status, bot.number, bot.method, bot.pairingCode, bot.qrDataUrl, bot.error,
     (bot.log || []).length, (bot.log || []).at(-1)?.t || 0, botLogPaused, botLogFilter, bot.sessionSaved, showPairForm, pairMethod, pairStep, pairNumberDraft, pairCodeMode].join('|');
   if (sig === botCardSig && el.innerHTML) { tickPairCountdown(); return; }
@@ -1475,7 +1479,7 @@ function renderMember() {
     </article>
   </section>
   <section class="card bot-card" id="member-bot-card"></section>
-  <section class="card panel bot-settings" id="member-bot-settings"></section>`;
+  <section class="card panel bot-settings" id="member-bot-settings" hidden></section>`;
   let lastPollAt = Date.now();
   const update = () => {
     const cd = document.getElementById('member-countdown');
@@ -1562,7 +1566,7 @@ function renderAdmin() {
   </nav>
   <section class="stat-grid admin-stats" id="admin-stats" data-atab="ringkasan"></section>
   <section class="card bot-card" id="admin-bot-card" data-atab="bot"></section>
-  <section class="card panel bot-settings" id="admin-bot-settings" data-atab="bot"></section>
+  <section class="card panel bot-settings" id="admin-bot-settings" data-atab="bot" hidden></section>
   <section class="card panel" style="margin-bottom:22px" data-atab="pengunjung">
     <h2>${icon('users')}Pengunjung Terakhir</h2>
     <p class="sub">Siapa saja yang masuk web ini — perangkat terdeteksi otomatis (HP/tablet/desktop + browser), tersimpan di folder PENGUNJUNG. IP tampil tersensor.</p>
