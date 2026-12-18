@@ -2108,16 +2108,23 @@ function renderDeveloper() {
   <div class="dev-side">
   <section class="card panel dev-hero dev-profile">
     <div class="dev-profile-top">
-      <span class="dev-avatar">${icon('bot')}</span>
-      <div class="dev-profile-title"><span class="dev-eyebrow">Owner &amp; Developer</span><h2>Bot <span>MD</span></h2></div>
+      <span class="dev-avatar">${icon('bot')}<i class="dev-avatar-dot" aria-hidden="true"></i></span>
+      <div class="dev-profile-title"><span class="dev-eyebrow">Owner &amp; Developer</span><h2>Bot <span>MD</span></h2>
+      <span class="dev-handle">@Wilykun · panel jadibot WhatsApp</span></div>
       <span class="dev-live"><i></i>Online</span>
     </div>
     <p>Panel jadibot WhatsApp: pairing cepat dari web, durasi realtime
     (pause saat bot mati), multi-fitur, dan watchdog yang menjaga panel tetap online.</p>
+    <div class="dev-stats">
+      <div class="dev-stat"><strong>24/7</strong><small>Bot Online</small></div>
+      <div class="dev-stat"><strong>Kode + QR</strong><small>Pairing Cepat</small></div>
+      <div class="dev-stat"><strong>Realtime</strong><small>Sisa Durasi</small></div>
+    </div>
     <div class="dev-pills">
-      <span>${icon('clock', 'ic sm')}Online 24/7</span>
-      <span>${icon('qr', 'ic sm')}Pairing Cepat</span>
-      <span>${icon('gauge', 'ic sm')}Durasi Realtime</span>
+      <span>${icon('bot', 'ic sm')}WhatsApp Bot</span>
+      <span>${icon('code', 'ic sm')}Panel Web</span>
+      <span>${icon('shield', 'ic sm')}Watchdog</span>
+      <span>${icon('users', 'ic sm')}Multi Member</span>
     </div>
   </section>
 

@@ -1,6 +1,13 @@
 {
-  "updatedAt": "2026-12-17T15:42:35+07:00",
+  "updatedAt": "2026-12-18T13:36:10+07:00",
   "updates": [
+    {
+          "day": "Jumat, 18 Des 2026",
+          "time": "13.36 WIB",
+          "title": "Developer tampil bento premium desktop dan mobile",
+          "tag": "Tampilan",
+          "description": "Halaman **Developer** di `botmd.my.id` diperbagus lagi untuk *desktop dan mobile*, terinspirasi contoh portofolio developer di GitHub: kartu profil hero bergaya bento dengan efek kaca, cahaya lembut, dan statistik ringkas. Profil Bot MD sekarang menampilkan handle owner, titik status online di avatar, tiga kotak statistik **24/7 Bot Online**, **Kode + QR Pairing Cepat**, dan **Realtime Sisa Durasi**, lalu chip keahlian WhatsApp Bot, Panel Web, Watchdog, dan Multi Member, menggantikan pil lama yang ~~hanya berisi tiga keterangan pendek~~. Kartu kontak WhatsApp, Telegram, dan Facebook mendapat kilau halus saat disentuh dan ikon berwarna sesuai layanan tetap tanpa nomor WhatsApp tampil sebagai teks, sedangkan enam kartu keunggulan tampil sebagai grid bento kaca dengan cahaya warna sesuai konteks tiap fitur dan nomor yang lebih menonjol.\n\n1. Desktop: profil dan kontak di kiri, enam fitur bento di kanan sama tinggi\n2. Mobile: profil ringkas, statistik tiga sejajar, kontak tiga sejajar, fitur dua kolom\n3. Animasi masuk halus berurutan, mati otomatis bila perangkat minta gerak dikurangi\n4. Tombol Minta Akses dan semua kontak tetap mengarah ke tempat yang sama\n\n- Tidak ada teks atau kartu yang keluar layar di desktop maupun mobile\n- Logo kontak tetap SVG asli berwarna sesuai layanan\n- Nomor WhatsApp owner tetap disembunyikan dari tampilan\n- Perubahan khusus halaman Developer, halaman lain tidak diubah\n\n> Halaman Developer sekarang terasa seperti kartu profil developer premium, rapi di layar besar dan kecil."
+    },
     {
           "day": "Kamis, 17 Des 2026",
           "time": "15.42 WIB",
