@@ -1711,3 +1711,8 @@ table.members .m-sub{white-space:normal}
 
 .cm-result pre{max-height:190px;overflow:auto}
 @media (max-width:640px){.cm-result pre{max-height:160px;font-size:12.5px;padding:12px}}
+
+.cm-output{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+.cm-output .field{margin:0;min-width:0}
+.cm-output:has(.cm-log[hidden]){grid-template-columns:1fr}
+@media (max-width:900px){.cm-output{grid-template-columns:1fr}}

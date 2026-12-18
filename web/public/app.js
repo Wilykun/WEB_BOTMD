@@ -187,7 +187,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu();
 // perangkat/IP dari server, dicek realtime tiap 2 detik tanpa
 // refresh; hilang
 // sesudah halaman Info Update dibuka (klik menu-nya).
-const APP_VERSION = '20261218-hasil48';
+const APP_VERSION = '20261218-hasil49';
 let updUnread = 0;
 const updBadgeHtml = cls => updUnread > 0
   ? `<span class="${cls}" aria-label="${updUnread} pembaruan belum dibuka">${updUnread > 99 ? '99+' : updUnread}</span>` : '';
@@ -1637,6 +1637,7 @@ function renderAdmin() {
           <div><b id="cm-expiry-title">Berakhir —</b>
           <p id="cm-expiry-note">Sisa durasi ini pause sampai bot member jalan.</p></div>
         </div>
+        <div class="cm-output">
         <div class="field cm-log" id="cm-log" hidden>
           <div class="cm-log-head"><span class="cm-log-dots"><i></i><i></i><i></i></span><span>botmd@panel: ~/buat-member</span></div>
           <div class="cm-log-body" id="cm-log-body"></div>
@@ -1646,6 +1647,7 @@ function renderAdmin() {
           <label>${icon('check', 'ic sm')} Teks siap kirim ke WhatsApp member</label>
           <pre id="cm-result-text"></pre>
           <button type="button" class="btn" id="cm-result-copy">${icon('copy', 'ic sm')}Salin Teks</button>
+        </div>
         </div>
         <button class="btn primary" type="submit" id="cm-submit">${icon('user')}Buat Member Sekarang</button>
       </form>

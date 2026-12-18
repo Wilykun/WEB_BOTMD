@@ -1,6 +1,13 @@
 {
-  "updatedAt": "2026-12-18T21:10:26+07:00",
+  "updatedAt": "2026-12-18T21:12:29+07:00",
   "updates": [
+    {
+          "day": "Jumat, 18 Des 2026",
+          "time": "21.12 WIB",
+          "title": "Log dan teks WhatsApp horizontal di desktop",
+          "tag": "Perubahan",
+          "description": "Log terminal dan kolom teks siap kirim WhatsApp sesudah membuat member di panel `botmd.my.id` sekarang tampil **horizontal berdampingan** di desktop, log hacker di kiri dan teks WhatsApp plus tombol **Salin Teks** di kanan sama lebar rapi, sedangkan di mobile otomatis terdeteksi ukuran layar dan kembali bertumpuk ke bawah dengan ukuran pas tidak sempit, menggantikan tampilan sebelumnya yang ~~selalu bertumpuk panjang di desktop~~. Isi log berwarna sesuai konteks, teks WhatsApp lengkap tutorial pairing code, dan tombol salin tetap sama akuratnya tanpa bug di kedua ukuran layar.\n\n1. Desktop log kiri teks WhatsApp kanan\n2. Mobile otomatis bertumpuk ke bawah\n3. Auto deteksi ukuran layar akurat\n4. Tombol Salin Teks tetap jelas\n\n- Sama lebar rapi di desktop\n- Ukuran pas tidak sempit di mobile\n- Isi log dan teks tidak berubah\n- Badge Info Update tetap realtime\n\n> Desktop horizontal, mobile bertumpuk, otomatis sesuai layar."
+    },
     {
           "day": "Jumat, 18 Des 2026",
           "time": "21.10 WIB",
