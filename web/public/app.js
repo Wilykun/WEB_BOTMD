@@ -187,7 +187,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu();
 // perangkat/IP dari server, dicek realtime tiap 2 detik tanpa
 // refresh; hilang
 // sesudah halaman Info Update dibuka (klik menu-nya).
-const APP_VERSION = '20261218-hasil49';
+const APP_VERSION = '20261218-sandi50';
 let updUnread = 0;
 const updBadgeHtml = cls => updUnread > 0
   ? `<span class="${cls}" aria-label="${updUnread} pembaruan belum dibuka">${updUnread > 99 ? '99+' : updUnread}</span>` : '';
@@ -1814,8 +1814,8 @@ function renderAdmin() {
     const buf = new Uint32Array(12);
     crypto.getRandomValues(buf);
     cmPw.value = [...buf].map(n => chars[n % chars.length]).join('');
-    cmPw.type = 'text';
-    document.querySelector('[data-eye="cm-password"]').innerHTML = icon('eye-off', 'ic sm');
+    cmPw.type = 'password';
+    document.querySelector('[data-eye="cm-password"]').innerHTML = icon('eye', 'ic sm');
     paintPasswordPct();
   };
   document.getElementById('cm-pw-gen').onclick = () => {

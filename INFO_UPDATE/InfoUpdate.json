@@ -1,6 +1,13 @@
 {
-  "updatedAt": "2026-12-18T21:12:29+07:00",
+  "updatedAt": "2026-12-18T21:13:49+07:00",
   "updates": [
+    {
+          "day": "Jumat, 18 Des 2026",
+          "time": "21.13 WIB",
+          "title": "Password member default tersembunyi bintang",
+          "tag": "Bug",
+          "description": "Password member di form Buat Akun Member panel `botmd.my.id` sekarang selalu default tersembunyi bintang baik mode **Manual** maupun **Acak**: password acak yang dibuatkan langsung tampil sebagai titik bintang dengan ikon mata tertutup, baru terbaca kalau owner memang menekan tombol mata, dan menekan mata lagi menyembunyikannya kembali tanpa mengubah isi, menggantikan keadaan bug sebelumnya yang ~~password acak langsung tampil terbaca~~. Persen kekuatan, pilihan Manual Acak, tombol putar, dan teks WhatsApp sesudah member dibuat tetap sama akuratnya di desktop maupun mobile.\n\n1. Manual default bintang tersembunyi\n2. Acak default bintang tersembunyi\n3. Mata ditekan baru password terbaca\n4. Mata lagi bintang lagi isi tetap sama\n\n- Ikon mata sesuai keadaan tampil sembunyi\n- Persen kekuatan tetap realtime\n- Rapi di desktop dan mobile\n- Badge Info Update tetap realtime\n\n> Password selalu bintang dulu, terbaca hanya kalau mata ditekan."
+    },
     {
           "day": "Jumat, 18 Des 2026",
           "time": "21.12 WIB",
