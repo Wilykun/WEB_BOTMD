@@ -187,7 +187,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu();
 // perangkat/IP dari server, dicek realtime tiap 2 detik tanpa
 // refresh; hilang
 // sesudah halaman Info Update dibuka (klik menu-nya).
-const APP_VERSION = '20261218-pwmode43';
+const APP_VERSION = '20261218-mata44';
 let updUnread = 0;
 const updBadgeHtml = cls => updUnread > 0
   ? `<span class="${cls}" aria-label="${updUnread} pembaruan belum dibuka">${updUnread > 99 ? '99+' : updUnread}</span>` : '';
@@ -1601,7 +1601,7 @@ function renderAdmin() {
             <button type="button" class="pw-mode-btn" data-pw-mode="acak">${icon('refresh', 'ic sm')}Acak</button>
           </div>
           <div class="pw-wrap">
-            <span class="pw-wrap"><input id="cm-password" type="password" placeholder="Minimal 4 karakter" required autocomplete="new-password"><button type="button" class="pw-eye" data-eye="cm-password" aria-label="Lihat password" title="Lihat password">${icon('eye', 'ic sm')}</button></span>
+            <span class="pw-wrap"><input id="cm-password" type="password" placeholder="Minimal 4 karakter" required autocomplete="off" data-lpignore="true" data-1p-ignore><button type="button" class="pw-eye" data-eye="cm-password" aria-label="Lihat password" title="Lihat password">${icon('eye', 'ic sm')}</button></span>
             <div class="pw-tools">
               <button type="button" id="cm-pw-gen" title="Generate password acak" aria-label="Generate password acak">${icon('refresh', 'ic sm')}</button>
             </div>

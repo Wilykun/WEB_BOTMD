@@ -1,6 +1,13 @@
 {
-  "updatedAt": "2026-12-18T21:02:15+07:00",
+  "updatedAt": "2026-12-18T21:02:42+07:00",
   "updates": [
+    {
+          "day": "Jumat, 18 Des 2026",
+          "time": "21.02 WIB",
+          "title": "Tombol mata password tidak memicu acak browser",
+          "tag": "Bug",
+          "description": "Tombol mata di kolom Password member form Buat Akun Member panel `botmd.my.id` sekarang murni hanya menampilkan dan menyembunyikan password yang sudah diketik, karena kolomnya tidak lagi ditandai sebagai password baru sehingga browser tidak ikut campur menawarkan atau mengisi password acak sendiri saat tombol mata diklik dan kolomnya fokus, menggantikan keadaan bug sebelumnya yang ~~klik mata malah password berubah acak aneh~~. Password acak hanya dibuat kalau owner memang memilih mode **Acak** atau menekan tombol putar, mode Manual tetap ketik sendiri, persen kekuatan tetap akurat realtime, dan tampilannya rapi di desktop maupun mobile.\n\n1. Klik mata hanya tampil sembunyi password\n2. Browser tidak mengisi acak sendiri lagi\n3. Acak hanya dari mode Acak atau tombol putar\n4. Manual tetap ketik sendiri akurat\n\n- Persen kekuatan tetap realtime\n- Pilihan Manual Acak tidak berubah\n- Rapi di desktop dan mobile\n- Badge Info Update tetap realtime\n\n> Mata untuk melihat, acak hanya kalau dipilih, no bug."
+    },
     {
           "day": "Jumat, 18 Des 2026",
           "time": "21.02 WIB",
