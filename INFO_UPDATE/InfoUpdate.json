@@ -1,6 +1,13 @@
 {
-  "updatedAt": "2026-12-18T13:36:10+07:00",
+  "updatedAt": "2026-12-18T13:38:01+07:00",
   "updates": [
+    {
+          "day": "Jumat, 18 Des 2026",
+          "time": "13.38 WIB",
+          "title": "Rapikan teks statistik Developer desktop",
+          "tag": "Tampilan",
+          "description": "Sesudah verifikasi desktop halaman **Developer** di `botmd.my.id`, teks kotak statistik **Kode + QR** terlihat *membungkus ke dua baris* dan kata **Realtime** agak rapat ke tepi kotak, jadi langsung dirapikan: ukuran teks statistik desktop disesuaikan dan dibuat tetap satu baris, sehingga tiga kotak **24/7**, **Kode + QR**, dan **Realtime** tampil sejajar sama tinggi dengan label di bawahnya, menggantikan tampilan ~~teks statistik membungkus tidak rata~~ sebelumnya. Tampilan mobile tidak diubah karena verifikasi layar HP sudah rapi: statistik tiga sejajar, kontak tiga sejajar, dan enam fitur dua kolom tanpa overflow.\n\n1. Cek desktop menemukan teks statistik membungkus\n2. Ukuran teks disesuaikan khusus desktop\n3. Tiga kotak statistik kembali rata satu baris\n4. Mobile tetap seperti hasil verifikasi yang sudah rapi\n\n- Tidak ada teks terpotong di desktop maupun mobile\n- Kontak dan tombol Minta Akses tidak berubah\n- Nomor WhatsApp owner tetap disembunyikan\n- Perubahan kecil khusus kotak statistik Developer\n\n> Detail kecilnya dirapikan supaya halaman Developer benar-benar rata di semua layar."
+    },
     {
           "day": "Jumat, 18 Des 2026",
           "time": "13.36 WIB",

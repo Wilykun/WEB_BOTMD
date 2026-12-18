@@ -1524,3 +1524,10 @@ table.members .m-sub{white-space:normal}
   .dev-stat strong{font-size:18px}
   .dev-handle{font-size:13px}
 }
+
+/* Developer v4.1: teks statistik desktop satu baris, tidak membungkus. */
+.dev-stat strong,.dev-stat small{white-space:nowrap}
+@media (min-width:901px){
+  .dev-stat strong{font-size:17px}
+  .dev-stat small{font-size:9.5px;letter-spacing:.05em}
+}
