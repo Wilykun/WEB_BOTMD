@@ -1675,8 +1675,3 @@ table.members .m-sub{white-space:normal}
 .preset-toggle strong{color:#052e16;background:linear-gradient(90deg,#4ade80,#2dd4bf);border-radius:999px;padding:3px 12px}
 .preset-chev{color:#fbbf24;background:rgba(251,191,36,.13);border:1px solid rgba(251,191,36,.35);border-radius:999px;width:26px;height:26px;align-items:center;justify-content:center}
 .preset-toggle.open .preset-chev{color:#fca5a5;background:rgba(248,113,113,.13);border-color:rgba(248,113,113,.4)}
-
-.gh-note{display:flex;gap:9px;align-items:flex-start;margin:10px 0;padding:10px 12px;border:1px solid rgba(196,181,253,.35);border-radius:12px;background:rgba(196,181,253,.08);color:#ddd6fe;text-align:left}
-.gh-note svg{flex:none;margin-top:2px;color:#c4b5fd}
-.gh-note b{display:block;font-size:12px;letter-spacing:.04em;text-transform:uppercase}
-.gh-note small{display:block;margin-top:2px;font-size:13px;color:var(--text);white-space:pre-wrap;word-break:break-word}

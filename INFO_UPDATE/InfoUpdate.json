@@ -1,6 +1,13 @@
 {
-  "updatedAt": "2026-12-18T20:52:55+07:00",
+  "updatedAt": "2026-12-18T20:53:25+07:00",
   "updates": [
+    {
+          "day": "Jumat, 18 Des 2026",
+          "time": "20.53 WIB",
+          "title": "Kotak catatan di Daftar Member dihapus lagi",
+          "tag": "Fitur dihapus",
+          "description": "Kotak **Catatan Admin** di spoiler Daftar Member panel `botmd.my.id` dihapus lagi sesuai permintaan owner karena tampilannya kurang bagus, jadi daftar member kembali bersih seperti semula tanpa kotak catatan tambahan, menggantikan tampilan sesaat yang ~~menampilkan catatan di dalam spoiler member~~. Catatan yang sudah tersimpan di data member tidak dihapus dan kolom catatan saat membuat member tetap ada seperti biasa, hanya tampilannya di daftar yang ditiadakan, dan semua fungsi admin lain tetap bekerja *realtime* di desktop maupun mobile.\n\n1. Kotak catatan di Daftar Member dihapus\n2. Daftar member kembali bersih semula\n3. Catatan tersimpan tidak ikut terhapus\n4. Kolom catatan buat member tetap ada\n\n- Sesuai permintaan owner\n- Desktop dan mobile kembali normal\n- Data member tidak berubah\n- Badge Info Update tetap realtime\n\n> Dihapus lagi, daftar member bersih seperti semula."
+    },
     {
           "day": "Jumat, 18 Des 2026",
           "time": "20.52 WIB",
