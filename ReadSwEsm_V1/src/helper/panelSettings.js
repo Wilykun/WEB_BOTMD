@@ -70,14 +70,14 @@ function writeJsonAtomicPanel(file, obj) {
         fs.writeFileSync(tmp, JSON.stringify(obj, null, 2), { mode: 0o600 });
         fs.renameSync(tmp, file);
 }
-export function setPanelPresenceSetting(botNumber, key, enabled) {
+export function setPanelPresenceSetting(botNumber, key, enabled, extra = {}) {
         const num = String(botNumber || '').replace(/[^0-9]/g, '');
         if (!num || typeof enabled !== 'boolean') return false;
         try {
                 // 1) Registry panel per nomor bot (dibaca getJadibotAutoOnline).
                 let registry = {};
                 try { registry = JSON.parse(fs.readFileSync(REGISTRY_PATH, 'utf8')) || {}; } catch {}
-                registry[num] = { ...(registry[num] || {}), [key]: enabled };
+                registry[num] = { ...(registry[num] || {}), [key]: enabled, ...extra };
                 writeJsonAtomicPanel(REGISTRY_PATH, registry);
                 cache = { mtimeMs: -1, data: {} };
                 // 2) settings.json akun pemilik nomor (dibaca switch di web).
@@ -95,7 +95,7 @@ export function setPanelPresenceSetting(botNumber, key, enabled) {
                 if (settingsFile) {
                         let saved = {};
                         try { saved = JSON.parse(fs.readFileSync(settingsFile, 'utf8')) || {}; } catch {}
-                        writeJsonAtomicPanel(settingsFile, { ...saved, [key]: enabled });
+                        writeJsonAtomicPanel(settingsFile, { ...saved, [key]: enabled, ...extra });
                 }
                 return true;
         } catch (e) {

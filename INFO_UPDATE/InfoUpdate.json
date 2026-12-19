@@ -1,6 +1,13 @@
 {
-  "updatedAt": "2026-12-19T10:01:17+07:00",
+  "updatedAt": "2026-12-19T10:02:05+07:00",
   "updates": [
+    {
+          "day": "Sabtu, 19 Des 2026",
+          "time": "10.02 WIB",
+          "title": "Auto Typing Record berlaku Private Grup atau Keduanya",
+          "tag": "Fitur Bot Wa",
+          "description": "Auto Typing dan Auto Record di Pengaturan Bot panel `botmd.my.id` sekarang bisa dipilih berlaku di **Private**, **Grup**, atau **Keduanya** lewat tombol pilihan rapi di bawah tiap saklar: pilihan aktif menyala hijau cyan, tersimpan per user masing-masing dan langsung berlaku *realtime* ke bot WhatsApp, perintah WhatsApp `.typing private on/off`, `.typing group on/off`, `.record private on/off`, dan `.record group on/off` juga sinkron balik ke pilihan di web, default keduanya berlaku di Private dan Grup saat fitur dinyalakan, sedangkan saklar fiturnya sendiri tetap default mati dan Auto Online tetap default nyala, menggantikan keadaan sebelumnya yang ~~target private grup hanya bisa diatur dari WhatsApp~~. Tampilannya pas tidak overflow di desktop maupun mobile dan tidak bentrok user lain.\n\n1. Pilihan Private Grup Keduanya tiap fitur\n2. Tersimpan per user langsung realtime\n3. Perintah WhatsApp private group sinkron web\n4. Default keduanya saklar tetap mati\n\n- Pilihan aktif menyala sesuai konteks\n- Rapi di desktop dan mobile\n- Tidak bentrok user lain\n- Badge Info Update tetap realtime\n\n> Typing record mau di private, grup, atau keduanya, tinggal pilih."
+    },
     {
           "day": "Sabtu, 19 Des 2026",
           "time": "10.01 WIB",

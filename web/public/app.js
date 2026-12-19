@@ -187,7 +187,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu();
 // perangkat/IP dari server, dicek realtime tiap 2 detik tanpa
 // refresh; hilang
 // sesudah halaman Info Update dibuka (klik menu-nya).
-const APP_VERSION = '20261219-typing51';
+const APP_VERSION = '20261219-typing52';
 let updUnread = 0;
 const updBadgeHtml = cls => updUnread > 0
   ? `<span class="${cls}" aria-label="${updUnread} pembaruan belum dibuka">${updUnread > 99 ? '99+' : updUnread}</span>` : '';
@@ -1297,11 +1297,13 @@ async function initBotSettings(elId) {
         <span class="gf-text"><b>Auto Typing</b><small>Bot terlihat mengetik di WhatsApp — tersimpan per akun, berubah realtime, default mati.</small><small class="gf-cmd">Di WhatsApp juga bisa diatur: <code id="${elId}-typing-on">.typing on</code> nyala · <code id="${elId}-typing-off">.typing off</code> mati</small></span>
         <span class="gf-switch"><input type="checkbox" id="${elId}-autotyping"><span class="gf-track"></span></span>
       </label>
+      <div class="scope-row" data-scope-for="autotyping"><span>Berlaku di</span><button type="button" data-scope="private">Private</button><button type="button" data-scope="group">Grup</button><button type="button" data-scope="both">Keduanya</button></div>
       <label class="gf-item" style="margin:14px 0">
         <span class="gf-ic">${icon('phone', 'ic sm')}</span>
         <span class="gf-text"><b>Auto Record</b><small>Bot terlihat merekam audio di WhatsApp — tersimpan per akun, berubah realtime, default mati.</small><small class="gf-cmd">Di WhatsApp juga bisa diatur: <code id="${elId}-record-on">.record on</code> nyala · <code id="${elId}-record-off">.record off</code> mati</small></span>
         <span class="gf-switch"><input type="checkbox" id="${elId}-autorecording"><span class="gf-track"></span></span>
       </label>
+      <div class="scope-row" data-scope-for="autorecording"><span>Berlaku di</span><button type="button" data-scope="private">Private</button><button type="button" data-scope="group">Grup</button><button type="button" data-scope="both">Keduanya</button></div>
       <button class="btn primary" type="submit">${icon('check')}Simpan Pengaturan</button>
     </form>`;
   const $ = id => document.getElementById(elId + '-' + id);
@@ -1324,6 +1326,11 @@ async function initBotSettings(elId) {
     box.querySelectorAll('[data-prefix-chip]').forEach(x => x.classList.toggle('active', x === b));
   });
   let savedGroupFeatures = {};
+  const scopeState = { autotyping: 'both', autorecording: 'both' };
+  const paintScope = () => box.querySelectorAll('[data-scope-for]').forEach(row => {
+    row.querySelectorAll('[data-scope]').forEach(b =>
+      b.classList.toggle('active', b.dataset.scope === scopeState[row.dataset.scopeFor]));
+  });
   try {
     const d = await api('/api/bot/settings');
     $('prefix').value = d.settings.prefix || '';
@@ -1336,6 +1343,9 @@ async function initBotSettings(elId) {
     $('autoonline').checked = d.settings.autoOnline === true;
     $('autotyping').checked = d.settings.autoTyping === true;
     $('autorecording').checked = d.settings.autoRecording === true;
+    scopeState.autotyping = d.settings.autoTypingPrivate === false ? 'group' : d.settings.autoTypingGroup === false ? 'private' : 'both';
+    scopeState.autorecording = d.settings.autoRecordingPrivate === false ? 'group' : d.settings.autoRecordingGroup === false ? 'private' : 'both';
+    paintScope();
     paintOnlineCmd();
   } catch (ex) { toast('Pengaturan bot gagal dimuat: ' + ex.message, true); }
   const collectSettings = () => ({
@@ -1347,6 +1357,10 @@ async function initBotSettings(elId) {
     autoOnline: $('autoonline').checked,
     autoTyping: $('autotyping').checked,
     autoRecording: $('autorecording').checked,
+    autoTypingPrivate: scopeState.autotyping !== 'group',
+    autoTypingGroup: scopeState.autotyping !== 'private',
+    autoRecordingPrivate: scopeState.autorecording !== 'group',
+    autoRecordingGroup: scopeState.autorecording !== 'private',
   });
   $('autoonline').onchange = async e => {
     try {
@@ -1362,6 +1376,17 @@ async function initBotSettings(elId) {
       } catch (ex) { e.target.checked = !e.target.checked; toast(ex.message, true); }
     };
   }
+  box.querySelectorAll('[data-scope-for]').forEach(row => {
+    row.querySelectorAll('[data-scope]').forEach(b => b.onclick = async () => {
+      const prevScope = scopeState[row.dataset.scopeFor];
+      scopeState[row.dataset.scopeFor] = b.dataset.scope;
+      paintScope();
+      try {
+        await api('/api/bot/settings', { method: 'PUT', body: collectSettings() });
+        toast((row.dataset.scopeFor === 'autotyping' ? 'Auto Typing' : 'Auto Record') + ' berlaku di ' + (b.dataset.scope === 'both' ? 'Private dan Grup' : b.dataset.scope === 'private' ? 'Private saja' : 'Grup saja') + ' — realtime.');
+      } catch (ex) { scopeState[row.dataset.scopeFor] = prevScope; paintScope(); toast(ex.message, true); }
+    });
+  });
   document.getElementById(elId + '-form').onsubmit = async e => {
     e.preventDefault();
     const err = $( 'error');

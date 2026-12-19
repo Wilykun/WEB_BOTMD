@@ -1716,3 +1716,9 @@ table.members .m-sub{white-space:normal}
 .cm-output .field{margin:0;min-width:0}
 .cm-output:has(.cm-log[hidden]){grid-template-columns:1fr}
 @media (max-width:900px){.cm-output{grid-template-columns:1fr}}
+
+.scope-row{display:flex;align-items:center;gap:8px;margin:-6px 0 14px}
+.scope-row span{font-size:12.5px;color:var(--muted);flex:none}
+.scope-row button{flex:1;padding:8px 6px;border-radius:10px;border:1px solid rgba(148,163,184,.3);background:rgba(15,23,42,.55);color:var(--muted);font:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s ease}
+.scope-row button.active{border-color:rgba(74,222,128,.6);background:linear-gradient(90deg,rgba(34,211,238,.18),rgba(74,222,128,.22));color:#bbf7d0}
+@media (max-width:640px){.scope-row{gap:6px}.scope-row button{padding:9px 4px;font-size:12.5px}}

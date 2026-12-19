@@ -294,6 +294,8 @@ function defaultBotSettings() {
     autoOnline: true, // Auto Online 24 jam per akun member (default ON)
     autoTyping: false, // Auto Typing per akun member (default OFF)
     autoRecording: false, // Auto Record per akun member (default OFF)
+    autoTypingPrivate: true, autoTypingGroup: true,
+    autoRecordingPrivate: true, autoRecordingGroup: true,
   };
 }
 function loadBotSettings(u) {
@@ -1433,7 +1435,10 @@ async function handleApi(req, res, url) {
     const autoOnline = typeof b.autoOnline === 'boolean' ? b.autoOnline : prev.autoOnline === true;
     const autoTyping = typeof b.autoTyping === 'boolean' ? b.autoTyping : prev.autoTyping === true;
     const autoRecording = typeof b.autoRecording === 'boolean' ? b.autoRecording : prev.autoRecording === true;
-    const settings = { prefix, ownerNumber, stickerPack, stickerAuthor, groupFeatures, autoOnline, autoTyping, autoRecording };
+    const scope = k => typeof b[k] === 'boolean' ? b[k] : prev[k] !== false;
+    const settings = { prefix, ownerNumber, stickerPack, stickerAuthor, groupFeatures, autoOnline, autoTyping, autoRecording,
+      autoTypingPrivate: scope('autoTypingPrivate'), autoTypingGroup: scope('autoTypingGroup'),
+      autoRecordingPrivate: scope('autoRecordingPrivate'), autoRecordingGroup: scope('autoRecordingGroup') };
     saveBotSettings(u, settings);
     // Terapkan realtime ke bot yang sedang jalan (tanpa pairing ulang);
     // kalau bot belum jalan, worker menyimpannya untuk saat bot start.

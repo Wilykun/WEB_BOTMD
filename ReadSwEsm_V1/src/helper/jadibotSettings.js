@@ -76,7 +76,12 @@ export function setJadibotUserSetting(number, key, value) {
   // .online on/off dari bot WhatsApp wajib sinkron ke web realtime:
   // tulis balik ke registry panel + settings.json akun pemilik nomor.
   if (['autoOnline', 'autoTyping', 'autoRecording'].includes(key) && value && typeof value.enabled === 'boolean') {
-    setPanelPresenceSetting(number, key, value.enabled)
+    const extra = {}
+    if (key !== 'autoOnline') {
+      if (typeof value.privateChat === 'boolean') extra[key + 'Private'] = value.privateChat
+      if (typeof value.groupChat === 'boolean') extra[key + 'Group'] = value.groupChat
+    }
+    setPanelPresenceSetting(number, key, value.enabled, extra)
   }
 }
 
@@ -136,7 +141,7 @@ export function getJadibotAutoTyping(number) {
   const base = settings.autoTyping || { enabled: false, delaySeconds: 5, privateChat: true, groupChat: true }
   try {
     const panel = getPanelBotSettings(number)
-    if (panel && typeof panel.autoTyping === 'boolean') return { ...base, enabled: panel.autoTyping }
+    if (panel && typeof panel.autoTyping === 'boolean') return { ...base, enabled: panel.autoTyping, privateChat: panel.autoTypingPrivate !== false, groupChat: panel.autoTypingGroup !== false }
   } catch {}
   return base
 }
@@ -146,7 +151,7 @@ export function getJadibotAutoRecording(number) {
   const base = settings.autoRecording || { enabled: false, delaySeconds: 5, privateChat: true, groupChat: true }
   try {
     const panel = getPanelBotSettings(number)
-    if (panel && typeof panel.autoRecording === 'boolean') return { ...base, enabled: panel.autoRecording }
+    if (panel && typeof panel.autoRecording === 'boolean') return { ...base, enabled: panel.autoRecording, privateChat: panel.autoRecordingPrivate !== false, groupChat: panel.autoRecordingGroup !== false }
   } catch {}
   return base
 }
