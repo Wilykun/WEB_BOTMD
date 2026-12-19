@@ -1,6 +1,13 @@
 {
-  "updatedAt": "2026-12-19T16:26:35+07:00",
+  "updatedAt": "2026-12-19T16:27:27+07:00",
   "updates": [
+    {
+          "day": "Sabtu, 19 Des 2026",
+          "time": "16.27 WIB",
+          "title": "Pengaturan Bot mobile diperbaiki pas horizontal",
+          "tag": "Bug",
+          "description": "Tampilan Pengaturan Bot panel `botmd.my.id` di mobile diperbaiki beneran kecil dan pas horizontal: kotak Auto Online, Auto Typing, dan Auto Record sekarang **ringkas** dengan ikon dan tulisan lebih kecil, pilihan Private Grup Keduanya tiga kolom sama lebar muat penuh di layar tidak kepotong ke kanan lagi, slider durasi rapi di bawahnya, menggantikan tampilan sebelumnya yang ~~kotaknya masih besar dan tombol Private kepotong keluar layar~~. Di desktop tidak berubah, semua saklar, pilihan berlaku, dan slider tetap berfungsi akurat realtime tersimpan per user.\n\n1. Kotak pengaturan mobile ringkas\n2. Private Grup Keduanya muat penuh\n3. Tidak kepotong ke kanan lagi\n4. Desktop tidak berubah sama sekali\n\n- Ikon dan tulisan lebih kecil\n- Saklar tetap realtime per user\n- Durasi tetap 1 sampai 20 detik\n- Badge Info Update tetap realtime\n\n> Pengaturan Bot di mobile sekarang kecil, pas, tidak kepotong."
+    },
     {
           "day": "Sabtu, 19 Des 2026",
           "time": "16.26 WIB",
