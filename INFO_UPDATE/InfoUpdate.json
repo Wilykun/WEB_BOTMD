@@ -1,6 +1,13 @@
 {
-  "updatedAt": "2026-12-19T10:16:09+07:00",
+  "updatedAt": "2026-12-19T10:18:05+07:00",
   "updates": [
+    {
+          "day": "Sabtu, 19 Des 2026",
+          "time": "10.18 WIB",
+          "title": "Kategori admin kembali semula di bawah judul",
+          "tag": "Tampilan",
+          "description": "Kategori halaman Panel Admin `botmd.my.id` dikembalikan **seperti semula**: Ringkasan, Pengaturan Bot, Daftar Member, Buat Akun Member, Pengunjung Terakhir, dan Akses tampil sebaris di bawah judul Panel Admin, kategori aktif menyala hijau, isi halaman kembali lebar penuh seperti sebelumnya, menggantikan sidebar kiri dan tombol garis tiga yang ~~terasa aneh dan membuat isi halaman menyempit~~. Di mobile tidak ada perubahan, tetap menu bawah dan Lainnya, semua kategori berfungsi akurat tanpa bug dan pilihan terakhir tetap tersimpan.\n\n1. Kategori kembali sebaris bawah judul\n2. Sidebar kiri dihapus bersih\n3. Isi halaman lebar penuh lagi\n4. Mobile tidak berubah sama sekali\n\n- Kategori aktif menyala hijau\n- Pilihan terakhir tetap tersimpan\n- Rapi di desktop dan mobile\n- Badge Info Update tetap realtime\n\n> Kategori admin kembali semula, simpel dan pas."
+    },
     {
           "day": "Sabtu, 19 Des 2026",
           "time": "10.16 WIB",

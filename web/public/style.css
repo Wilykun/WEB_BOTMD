@@ -1731,26 +1731,3 @@ table.members .m-sub{white-space:normal}
 
 .gf-note{display:flex;gap:9px;align-items:flex-start;margin:2px 0 14px;padding:11px 13px;border:1px solid rgba(250,204,21,.35);border-radius:12px;background:rgba(250,204,21,.07);color:#fef9c3;font-size:13px;line-height:1.55;text-align:left}
 .gf-note svg{flex:none;margin-top:2px;color:#facc15}
-
-@media (min-width:1100px){
-  .admin-view .admin-tabs{position:fixed;top:76px;left:50%;transform:translateX(-50%);z-index:39;display:flex;gap:6px;flex-wrap:nowrap;margin:0;padding:7px;border:1px solid rgba(148,184,255,.22);border-radius:999px;background:rgba(7,13,24,.88);backdrop-filter:blur(14px);box-shadow:0 14px 34px rgba(0,0,0,.35)}
-  .admin-view .admin-tab{padding:8px 13px;font-size:13.5px;white-space:nowrap}
-  .admin-view .dash-head{margin-top:58px}
-}
-
-.admin-cat-btn{display:none}
-@media (min-width:1100px){
-  .admin-cat-btn{display:inline-flex;align-items:center;gap:7px;padding:9px 14px;border-radius:999px;border:1px solid rgba(74,222,128,.45);background:rgba(74,222,128,.12);color:#bbf7d0;font:inherit;font-weight:700;cursor:pointer}
-  .admin-view .admin-tabs{position:fixed;top:76px;left:50%;transform:translateX(-50%) translateY(-8px);z-index:39;display:flex;gap:6px;flex-wrap:nowrap;margin:0;padding:7px;border:1px solid rgba(148,184,255,.22);border-radius:999px;background:rgba(7,13,24,.92);backdrop-filter:blur(14px);box-shadow:0 14px 34px rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .18s ease,transform .18s ease}
-  .admin-view .admin-tabs.open{opacity:1;pointer-events:auto;transform:translateX(-50%) translateY(0)}
-  .admin-view .admin-tab{padding:8px 13px;font-size:13.5px;white-space:nowrap}
-  .admin-view .dash-head{margin-top:0}
-}
-
-@media (min-width:1100px){
-  .admin-cat-btn{display:none!important}
-  .admin-view .admin-tabs{top:96px;left:18px;transform:none;flex-direction:column;align-items:stretch;width:228px;padding:12px;border-radius:18px;opacity:1;pointer-events:auto}
-  .admin-view .admin-tabs.open{transform:none}
-  .admin-view .admin-tab{justify-content:flex-start;padding:11px 13px;border-radius:12px;font-size:14px}
-  .admin-view{margin-left:252px}
-}
