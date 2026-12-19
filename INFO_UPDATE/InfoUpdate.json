@@ -1,6 +1,13 @@
 {
-  "updatedAt": "2026-12-19T16:28:08+07:00",
+  "updatedAt": "2026-12-19T16:28:54+07:00",
   "updates": [
+    {
+          "day": "Sabtu, 19 Des 2026",
+          "time": "16.28 WIB",
+          "title": "Kotak fitur mobile ringkas tidak aneh tinggi",
+          "tag": "Bug",
+          "description": "Kotak fitur Pengaturan Bot panel `botmd.my.id` di mobile diperbaiki supaya tidak aneh tinggi: dua kolom ke samping tetap, tetapi isinya sekarang **ringkas** hanya ikon kecil, nama fitur, perintah WhatsApp-nya, dan saklar, deskripsi panjangnya disembunyikan khusus mobile, jadi Auto Online, Auto Typing, dan Auto Record tampil pendek rapi bersebelahan pas lebar layar, menggantikan tampilan sebelumnya yang ~~kotaknya tinggi memanjang karena deskripsi panjang di kolom sempit~~. Di desktop deskripsi lengkap tetap tampil seperti semula, semua saklar dan pilihan tetap akurat realtime tersimpan per user.\n\n1. Kotak fitur mobile pendek ringkas\n2. Ikon nama perintah saklar saja\n3. Dua kolom ke samping tetap pas\n4. Desktop deskripsi lengkap tetap\n\n- Tidak tinggi memanjang lagi\n- Saklar tetap realtime per user\n- Pilihan berlaku tetap muat penuh\n- Badge Info Update tetap realtime\n\n> Kotak fitur mobile sekarang ringkas, rapi, tidak aneh."
+    },
     {
           "day": "Sabtu, 19 Des 2026",
           "time": "16.28 WIB",
