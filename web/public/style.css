@@ -1738,3 +1738,16 @@ table.members .m-sub{white-space:normal}
   #upd-cats .upd-chip .ic{width:14px;height:14px}
   #upd-cats .upd-chip b{font-size:11px;padding:1px 6px}
 }
+@media (max-width:640px){
+  .bot-settings .gf-box{padding:12px 13px;margin-bottom:10px}
+  .bot-settings .gf-box h3{font-size:14.5px}
+  .bot-settings .gf-box p{font-size:12.5px;line-height:1.5}
+  .bot-settings .scope-row{gap:6px}
+  .bot-settings .scope-row span{width:100%;font-size:12px}
+  .bot-settings .scope-row button{flex:1;padding:8px 4px;font-size:12.5px;white-space:nowrap}
+  .bot-settings .delay-row{gap:8px}
+  .bot-settings .delay-row span{font-size:12px}
+  .bot-settings .gf-note{font-size:12.5px;padding:10px 11px}
+  .bot-settings .chip-row{gap:6px}
+  .bot-settings .chip{padding:7px 11px;font-size:13px}
+}
