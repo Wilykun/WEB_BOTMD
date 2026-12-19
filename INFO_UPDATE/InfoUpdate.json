@@ -1,6 +1,13 @@
 {
-  "updatedAt": "2026-12-19T10:08:39+07:00",
+  "updatedAt": "2026-12-19T10:10:35+07:00",
   "updates": [
+    {
+          "day": "Sabtu, 19 Des 2026",
+          "time": "10.10 WIB",
+          "title": "Kategori admin pindah ke taskbar atas desktop",
+          "tag": "Tampilan",
+          "description": "Kategori halaman Panel Admin `botmd.my.id` di mode desktop sekarang pindah ke **taskbar atas** tepat di bawah taskbar utama: Ringkasan, Pengaturan Bot, Daftar Member, Buat Akun Member, Pengunjung Terakhir, dan Akses tampil sebaris rapi di tengah dalam bar kaca melengkung yang tetap terlihat saat halaman digeser, kategori aktif menyala hijau, judul Panel Admin diberi ruang supaya tidak tertutup, menggantikan letak sebelumnya yang ~~kategori admin berada di bawah judul dan hilang saat digeser~~. Di mobile tampilannya tidak berubah, tetap lewat menu bawah dan Lainnya seperti semula, semua kategori tetap berfungsi akurat tanpa bug dan pilihan terakhir tetap tersimpan.\n\n1. Kategori admin di taskbar atas desktop\n2. Sebaris rapi di tengah bar kaca\n3. Tetap terlihat saat halaman digeser\n4. Mobile tidak berubah sama sekali\n\n- Kategori aktif menyala hijau\n- Judul tidak tertutup taskbar\n- Pilihan terakhir tetap tersimpan\n- Badge Info Update tetap realtime\n\n> Kategori admin sekarang di taskbar atas, bagus dan selalu kelihatan."
+    },
     {
           "day": "Sabtu, 19 Des 2026",
           "time": "10.08 WIB",
