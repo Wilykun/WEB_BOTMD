@@ -1731,3 +1731,10 @@ table.members .m-sub{white-space:normal}
 
 .gf-note{display:flex;gap:9px;align-items:flex-start;margin:2px 0 14px;padding:11px 13px;border:1px solid rgba(250,204,21,.35);border-radius:12px;background:rgba(250,204,21,.07);color:#fef9c3;font-size:13px;line-height:1.55;text-align:left}
 .gf-note svg{flex:none;margin-top:2px;color:#facc15}
+@media (max-width:640px){
+  #upd-cats{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  #upd-cats .upd-cat-label{width:100%;font-size:11px;letter-spacing:.12em}
+  #upd-cats .upd-chip{flex:1 1 calc(50% - 6px);justify-content:center;padding:7px 8px;font-size:12.5px;gap:5px;white-space:nowrap}
+  #upd-cats .upd-chip .ic{width:14px;height:14px}
+  #upd-cats .upd-chip b{font-size:11px;padding:1px 6px}
+}

@@ -1,6 +1,13 @@
 {
-  "updatedAt": "2026-12-19T16:24:33+07:00",
+  "updatedAt": "2026-12-19T16:25:01+07:00",
   "updates": [
+    {
+          "day": "Sabtu, 19 Des 2026",
+          "time": "16.25 WIB",
+          "title": "Kategori Info Update mobile kecil pas horizontal",
+          "tag": "Tampilan",
+          "description": "Kategori di halaman Info Update `botmd.my.id` khusus mobile sekarang **lebih kecil dan pas horizontal**: tombol kategori tersusun dua kolom sama lebar memenuhi lebar layar, tulisan dan ikonnya diperkecil rapi, angka hitungannya tetap jelas di samping nama kategori, tidak ada lagi tombol kepanjangan yang makan tempat dan membuat daftar kategori turun jauh ke bawah, menggantikan tampilan lama yang ~~kategori mobile besar-besar dan tidak pas horizontal~~. Di desktop tampilannya tidak berubah, urutan kategori tetap dari hitungan terbanyak, dan filter kategorinya berfungsi akurat seperti semula.\n\n1. Kategori mobile dua kolom sama lebar\n2. Tulisan ikon angka lebih kecil rapi\n3. Pas horizontal memenuhi lebar layar\n4. Desktop tidak berubah sama sekali\n\n- Urutan tetap hitungan terbanyak\n- Filter kategori tetap akurat\n- Tidak makan tempat ke bawah\n- Badge Info Update tetap realtime\n\n> Kategori Info Update di mobile sekarang kecil dan pas horizontal."
+    },
     {
           "day": "Sabtu, 19 Des 2026",
           "time": "16.24 WIB",
