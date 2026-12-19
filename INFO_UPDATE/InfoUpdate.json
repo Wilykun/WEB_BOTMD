@@ -1,6 +1,13 @@
 {
-  "updatedAt": "2026-12-19T10:06:09+07:00",
+  "updatedAt": "2026-12-19T10:07:49+07:00",
   "updates": [
+    {
+          "day": "Sabtu, 19 Des 2026",
+          "time": "10.07 WIB",
+          "title": "Penjelasan Typing Record saat pesan masuk diperbaiki",
+          "tag": "Fix Bot Fitur Wa",
+          "description": "Penjelasan Auto Typing dan Auto Record di Pengaturan Bot panel `botmd.my.id` diperbaiki akurat sesuai cara kerja script-nya: keduanya bekerja **saat ada pesan masuk** ke bot di private atau grup, bot terlihat mengetik atau merekam audio di chat itu selama durasi yang diatur, dan karena di satu chat bot hanya bisa terlihat mengetik **atau** merekam, menyalakan salah satu otomatis mematikan satunya, menggantikan penjelasan lama yang keliru yaitu ~~biar status WhatsApp bot tidak bentrok~~. Saklar, pilihan Private Grup Keduanya, slider durasi 1 sampai 20 detik, sinkron web WhatsApp, dan simpanan per user tetap sama realtime tanpa restart, rapi di desktop maupun mobile.\n\n1. Bekerja saat pesan masuk ke bot\n2. Terlihat mengetik atau merekam di chat itu\n3. Berlaku private grup sesuai pilihan\n4. Satu aktif satunya otomatis mati\n\n- Penjelasan akurat sesuai script\n- Tersimpan per user masing-masing\n- Rapi di desktop dan mobile\n- Badge Info Update tetap realtime\n\n> Pesan masuk, bot terlihat mengetik atau merekam di chat itu."
+    },
     {
           "day": "Sabtu, 19 Des 2026",
           "time": "10.06 WIB",
