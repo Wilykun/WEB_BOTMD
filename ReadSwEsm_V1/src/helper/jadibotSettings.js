@@ -80,6 +80,7 @@ export function setJadibotUserSetting(number, key, value) {
     if (key !== 'autoOnline') {
       if (typeof value.privateChat === 'boolean') extra[key + 'Private'] = value.privateChat
       if (typeof value.groupChat === 'boolean') extra[key + 'Group'] = value.groupChat
+      if (Number.isFinite(value.delaySeconds)) extra[key + 'Delay'] = Math.min(20, Math.max(1, Math.round(value.delaySeconds)))
     }
     setPanelPresenceSetting(number, key, value.enabled, extra)
   }
@@ -141,7 +142,7 @@ export function getJadibotAutoTyping(number) {
   const base = settings.autoTyping || { enabled: false, delaySeconds: 5, privateChat: true, groupChat: true }
   try {
     const panel = getPanelBotSettings(number)
-    if (panel && typeof panel.autoTyping === 'boolean') return { ...base, enabled: panel.autoTyping, privateChat: panel.autoTypingPrivate !== false, groupChat: panel.autoTypingGroup !== false }
+    if (panel && typeof panel.autoTyping === 'boolean') return { ...base, enabled: panel.autoTyping, privateChat: panel.autoTypingPrivate !== false, groupChat: panel.autoTypingGroup !== false, delaySeconds: Math.min(20, Math.max(1, Math.round(panel.autoTypingDelay || base.delaySeconds || 5))) }
   } catch {}
   return base
 }
@@ -151,7 +152,7 @@ export function getJadibotAutoRecording(number) {
   const base = settings.autoRecording || { enabled: false, delaySeconds: 5, privateChat: true, groupChat: true }
   try {
     const panel = getPanelBotSettings(number)
-    if (panel && typeof panel.autoRecording === 'boolean') return { ...base, enabled: panel.autoRecording, privateChat: panel.autoRecordingPrivate !== false, groupChat: panel.autoRecordingGroup !== false }
+    if (panel && typeof panel.autoRecording === 'boolean') return { ...base, enabled: panel.autoRecording, privateChat: panel.autoRecordingPrivate !== false, groupChat: panel.autoRecordingGroup !== false, delaySeconds: Math.min(20, Math.max(1, Math.round(panel.autoRecordingDelay || base.delaySeconds || 5))) }
   } catch {}
   return base
 }

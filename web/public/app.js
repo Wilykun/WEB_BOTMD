@@ -187,7 +187,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu();
 // perangkat/IP dari server, dicek realtime tiap 2 detik tanpa
 // refresh; hilang
 // sesudah halaman Info Update dibuka (klik menu-nya).
-const APP_VERSION = '20261219-typing52';
+const APP_VERSION = '20261219-typing53';
 let updUnread = 0;
 const updBadgeHtml = cls => updUnread > 0
   ? `<span class="${cls}" aria-label="${updUnread} pembaruan belum dibuka">${updUnread > 99 ? '99+' : updUnread}</span>` : '';
@@ -1298,12 +1298,14 @@ async function initBotSettings(elId) {
         <span class="gf-switch"><input type="checkbox" id="${elId}-autotyping"><span class="gf-track"></span></span>
       </label>
       <div class="scope-row" data-scope-for="autotyping"><span>Berlaku di</span><button type="button" data-scope="private">Private</button><button type="button" data-scope="group">Grup</button><button type="button" data-scope="both">Keduanya</button></div>
+      <div class="delay-row"><span>Durasi Typing</span><input type="range" min="1" max="20" step="1" value="5" id="${elId}-autotyping-delay" aria-label="Durasi Typing detik"><b id="${elId}-autotyping-delay-num">5 detik</b></div>
       <label class="gf-item" style="margin:14px 0">
         <span class="gf-ic">${icon('phone', 'ic sm')}</span>
         <span class="gf-text"><b>Auto Record</b><small>Bot terlihat merekam audio di WhatsApp — tersimpan per akun, berubah realtime, default mati.</small><small class="gf-cmd">Di WhatsApp juga bisa diatur: <code id="${elId}-record-on">.record on</code> nyala · <code id="${elId}-record-off">.record off</code> mati</small></span>
         <span class="gf-switch"><input type="checkbox" id="${elId}-autorecording"><span class="gf-track"></span></span>
       </label>
       <div class="scope-row" data-scope-for="autorecording"><span>Berlaku di</span><button type="button" data-scope="private">Private</button><button type="button" data-scope="group">Grup</button><button type="button" data-scope="both">Keduanya</button></div>
+      <div class="delay-row"><span>Durasi Record</span><input type="range" min="1" max="20" step="1" value="5" id="${elId}-autorecording-delay" aria-label="Durasi Record detik"><b id="${elId}-autorecording-delay-num">5 detik</b></div>
       <button class="btn primary" type="submit">${icon('check')}Simpan Pengaturan</button>
     </form>`;
   const $ = id => document.getElementById(elId + '-' + id);
@@ -1346,6 +1348,10 @@ async function initBotSettings(elId) {
     scopeState.autotyping = d.settings.autoTypingPrivate === false ? 'group' : d.settings.autoTypingGroup === false ? 'private' : 'both';
     scopeState.autorecording = d.settings.autoRecordingPrivate === false ? 'group' : d.settings.autoRecordingGroup === false ? 'private' : 'both';
     paintScope();
+    $('autotyping-delay').value = d.settings.autoTypingDelay || 5;
+    $('autotyping-delay-num').textContent = (d.settings.autoTypingDelay || 5) + ' detik';
+    $('autorecording-delay').value = d.settings.autoRecordingDelay || 5;
+    $('autorecording-delay-num').textContent = (d.settings.autoRecordingDelay || 5) + ' detik';
     paintOnlineCmd();
   } catch (ex) { toast('Pengaturan bot gagal dimuat: ' + ex.message, true); }
   const collectSettings = () => ({
@@ -1361,6 +1367,8 @@ async function initBotSettings(elId) {
     autoTypingGroup: scopeState.autotyping !== 'private',
     autoRecordingPrivate: scopeState.autorecording !== 'group',
     autoRecordingGroup: scopeState.autorecording !== 'private',
+    autoTypingDelay: Number($('autotyping-delay').value),
+    autoRecordingDelay: Number($('autorecording-delay').value),
   });
   $('autoonline').onchange = async e => {
     try {
@@ -1374,6 +1382,19 @@ async function initBotSettings(elId) {
         await api('/api/bot/settings', { method: 'PUT', body: collectSettings() });
         toast(label + ' ' + (e.target.checked ? 'dinyalakan' : 'dimatikan') + ' — langsung berlaku realtime.');
       } catch (ex) { e.target.checked = !e.target.checked; toast(ex.message, true); }
+    };
+  }
+  for (const [id, label] of [['autotyping-delay', 'Auto Typing'], ['autorecording-delay', 'Auto Record']]) {
+    let delayTimer = null;
+    $(id).oninput = e => {
+      $(id + '-num').textContent = e.target.value + ' detik';
+      clearTimeout(delayTimer);
+      delayTimer = setTimeout(async () => {
+        try {
+          await api('/api/bot/settings', { method: 'PUT', body: collectSettings() });
+          toast('Durasi ' + label + ' ' + e.target.value + ' detik — langsung berlaku realtime, tanpa restart.');
+        } catch (ex) { toast(ex.message, true); }
+      }, 450);
     };
   }
   box.querySelectorAll('[data-scope-for]').forEach(row => {

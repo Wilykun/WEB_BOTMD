@@ -1,6 +1,13 @@
 {
-  "updatedAt": "2026-12-19T10:02:05+07:00",
+  "updatedAt": "2026-12-19T10:03:55+07:00",
   "updates": [
+    {
+          "day": "Sabtu, 19 Des 2026",
+          "time": "10.03 WIB",
+          "title": "Durasi Auto Typing Record 1 sampai 20 detik realtime",
+          "tag": "Fitur Bot Wa",
+          "description": "Auto Typing dan Auto Record di Pengaturan Bot panel `botmd.my.id` sekarang bisa diatur **durasinya 1 sampai 20 detik** lewat slider rapi di bawah pilihan Private Grup Keduanya: geser slider, angka detiknya berubah realtime dan tersimpan otomatis per user masing-masing, langsung berlaku ke bot WhatsApp saat ada yang chat di private maupun grup sesuai target yang dipilih **tanpa restart dan tanpa pairing ulang**, perintah WhatsApp `.typing set <detik>` dan `.record set <detik>` juga sinkron balik ke slider di web, menggantikan keadaan sebelumnya yang ~~durasi typing hanya bisa diatur dari WhatsApp~~. Default durasi 5 detik, saklar tetap default mati, Auto Online tetap default nyala, dan tampilannya pas di desktop maupun mobile tidak bentrok user lain.\n\n1. Slider durasi 1 sampai 20 detik\n2. Geser langsung tersimpan realtime\n3. Berlaku tanpa restart tanpa pairing ulang\n4. Perintah WhatsApp set detik sinkron web\n\n- Tersimpan per user masing-masing\n- Sesuai target Private Grup Keduanya\n- Rapi di desktop dan mobile\n- Badge Info Update tetap realtime\n\n> Durasi typing record tinggal geser, langsung berlaku realtime."
+    },
     {
           "day": "Sabtu, 19 Des 2026",
           "time": "10.02 WIB",
