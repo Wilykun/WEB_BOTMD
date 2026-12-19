@@ -1,6 +1,13 @@
 {
-  "updatedAt": "2026-12-19T16:28:54+07:00",
+  "updatedAt": "2026-12-19T16:29:20+07:00",
   "updates": [
+    {
+          "day": "Sabtu, 19 Des 2026",
+          "time": "16.29 WIB",
+          "title": "Pengaturan Bot mobile kembali semula tidak horizontal",
+          "tag": "Tampilan",
+          "description": "Pengaturan Bot panel `botmd.my.id` di mobile dikembalikan **seperti semula, tidak horizontal dua kolom**: kotak Auto Online, Auto Typing, dan Auto Record kembali turun satu-satu lebar penuh dengan deskripsi lengkap, pilihan Private Grup Keduanya dan slider durasi tetap muat penuh tidak kepotong, menggantikan susunan dua kolom ke samping yang ~~terasa aneh di layar HP~~. Kategori Info Update mobile yang kecil pas horizontal tetap dipertahankan, desktop tidak berubah, semua saklar tetap akurat realtime tersimpan per user.\n\n1. Kotak fitur kembali satu kolom semula\n2. Deskripsi lengkap tampil lagi\n3. Pilihan dan slider tetap muat penuh\n4. Desktop tidak berubah sama sekali\n\n- Tidak horizontal dua kolom lagi\n- Saklar tetap realtime per user\n- Kategori Info Update tetap kecil\n- Badge Info Update tetap realtime\n\n> Pengaturan Bot mobile kembali semula, simpel dan pas."
+    },
     {
           "day": "Sabtu, 19 Des 2026",
           "time": "16.28 WIB",

@@ -1777,18 +1777,3 @@ table.members .m-sub{white-space:normal}
   .bot-settings .scope-row button{flex:1 1 0;min-width:0;padding:7px 2px;font-size:11.5px}
   .bot-settings .delay-row{margin:0 0 10px}
 }
-@media (max-width:640px){
-  .bot-settings form{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:start}
-  .bot-settings form>*{grid-column:1/-1;min-width:0}
-  .bot-settings form>.gf-item{grid-column:auto;height:100%}
-  .bot-settings .gf-item{flex-direction:column;align-items:flex-start}
-  .bot-settings .gf-switch{align-self:flex-end}
-}
-@media (max-width:640px){
-  .bot-settings .gf-item{padding:9px 10px!important;gap:6px}
-  .bot-settings .gf-ic{width:28px;height:28px;border-radius:9px}
-  .bot-settings .gf-text b{font-size:12.5px;line-height:1.3}
-  .bot-settings .gf-text small:not(.gf-cmd){display:none}
-  .bot-settings .gf-cmd{font-size:10.5px;line-height:1.7}
-  .bot-settings .gf-cmd code{font-size:10.5px;padding:1px 5px;white-space:nowrap}
-}
