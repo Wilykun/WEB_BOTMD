@@ -1765,3 +1765,15 @@ table.members .m-sub{white-space:normal}
   .bot-settings .gf-note{font-size:11.5px;padding:9px 10px}
   .bot-settings .chip{padding:6px 9px;font-size:12px}
 }
+@media (max-width:640px){
+  .bot-settings{padding:13px}
+  .bot-settings .gf-item{padding:10px 11px!important;margin:8px 0!important;gap:9px}
+  .bot-settings .gf-ic{width:34px;height:34px;flex:none}
+  .bot-settings .gf-text b{font-size:13.5px}
+  .bot-settings .gf-text small{font-size:11.5px;line-height:1.45}
+  .bot-settings .gf-cmd code{font-size:11px;padding:1px 6px}
+  .bot-settings .scope-row{flex-wrap:wrap;gap:5px;margin:2px 0 8px}
+  .bot-settings .scope-row span{width:100%;font-size:11.5px}
+  .bot-settings .scope-row button{flex:1 1 0;min-width:0;padding:7px 2px;font-size:11.5px}
+  .bot-settings .delay-row{margin:0 0 10px}
+}
