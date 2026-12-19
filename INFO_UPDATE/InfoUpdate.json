@@ -1,6 +1,13 @@
 {
-  "updatedAt": "2026-12-19T16:26:27+07:00",
+  "updatedAt": "2026-12-19T16:26:35+07:00",
   "updates": [
+    {
+          "day": "Sabtu, 19 Des 2026",
+          "time": "16.26 WIB",
+          "title": "Kategori dan Pengaturan Bot mobile lebih kecil lagi",
+          "tag": "Tampilan",
+          "description": "Kategori Info Update dan Pengaturan Bot panel `botmd.my.id` khusus mobile sekarang **lebih kecil lagi dan tetap pas horizontal**: tombol kategori, kotak Auto Online Typing Record, pilihan Private Grup Keduanya, slider durasi, penjelasan, dan tombol prefix semuanya diperkecil rapi supaya muat lebih banyak dalam satu layar tanpa turun jauh ke bawah, tulisan dan angkanya tetap terbaca jelas, menggantikan ukuran sebelumnya yang ~~masih terasa besar di layar HP~~. Di desktop tidak berubah sama sekali, semua tombol dan saklar tetap berfungsi akurat realtime seperti semula.\n\n1. Kategori mobile lebih kecil lagi\n2. Pengaturan Bot mobile lebih kecil lagi\n3. Tetap pas horizontal dan terbaca\n4. Desktop tidak berubah sama sekali\n\n- Muat lebih banyak satu layar\n- Saklar tetap realtime per user\n- Filter kategori tetap akurat\n- Badge Info Update tetap realtime\n\n> Di mobile sekarang lebih kecil, rapi, dan pas horizontal."
+    },
     {
           "day": "Sabtu, 19 Des 2026",
           "time": "16.26 WIB",

@@ -1751,3 +1751,17 @@ table.members .m-sub{white-space:normal}
   .bot-settings .chip-row{gap:6px}
   .bot-settings .chip{padding:7px 11px;font-size:13px}
 }
+@media (max-width:640px){
+  #upd-cats{gap:5px}
+  #upd-cats .upd-chip{padding:6px 6px;font-size:11.5px;gap:4px}
+  #upd-cats .upd-chip .ic{width:12px;height:12px}
+  #upd-cats .upd-chip b{font-size:10.5px;padding:0 5px}
+  .bot-settings .gf-box{padding:10px 11px;margin-bottom:8px}
+  .bot-settings .gf-box h3{font-size:13.5px}
+  .bot-settings .gf-box p{font-size:11.5px}
+  .bot-settings .scope-row button{padding:7px 2px;font-size:11.5px}
+  .bot-settings .delay-row span{font-size:11.5px}
+  .bot-settings .delay-row b{font-size:11.5px;min-width:46px}
+  .bot-settings .gf-note{font-size:11.5px;padding:9px 10px}
+  .bot-settings .chip{padding:6px 9px;font-size:12px}
+}
