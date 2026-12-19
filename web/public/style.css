@@ -1737,3 +1737,12 @@ table.members .m-sub{white-space:normal}
   .admin-view .admin-tab{padding:8px 13px;font-size:13.5px;white-space:nowrap}
   .admin-view .dash-head{margin-top:58px}
 }
+
+.admin-cat-btn{display:none}
+@media (min-width:1100px){
+  .admin-cat-btn{display:inline-flex;align-items:center;gap:7px;padding:9px 14px;border-radius:999px;border:1px solid rgba(74,222,128,.45);background:rgba(74,222,128,.12);color:#bbf7d0;font:inherit;font-weight:700;cursor:pointer}
+  .admin-view .admin-tabs{position:fixed;top:76px;left:50%;transform:translateX(-50%) translateY(-8px);z-index:39;display:flex;gap:6px;flex-wrap:nowrap;margin:0;padding:7px;border:1px solid rgba(148,184,255,.22);border-radius:999px;background:rgba(7,13,24,.92);backdrop-filter:blur(14px);box-shadow:0 14px 34px rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .18s ease,transform .18s ease}
+  .admin-view .admin-tabs.open{opacity:1;pointer-events:auto;transform:translateX(-50%) translateY(0)}
+  .admin-view .admin-tab{padding:8px 13px;font-size:13.5px;white-space:nowrap}
+  .admin-view .dash-head{margin-top:0}
+}

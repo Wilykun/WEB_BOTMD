@@ -1,6 +1,13 @@
 {
-  "updatedAt": "2026-12-19T10:10:35+07:00",
+  "updatedAt": "2026-12-19T10:11:31+07:00",
   "updates": [
+    {
+          "day": "Sabtu, 19 Des 2026",
+          "time": "10.11 WIB",
+          "title": "Kategori admin tombol garis tiga di taskbar atas",
+          "tag": "Tampilan",
+          "description": "Kategori halaman Panel Admin `botmd.my.id` di desktop sekarang masuk **taskbar atas** lewat tombol garis tiga **Kategori** di samping menu utama: klik tombolnya, panel kategori muncul rapi di bawah taskbar berisi Ringkasan, Pengaturan Bot, Daftar Member, Buat Akun Member, Pengunjung Terakhir, dan Akses sebaris dengan kategori aktif menyala hijau, klik salah satu halamannya berpindah dan panelnya menutup sendiri, menggantikan bar kategori sebelumnya yang ~~melayang di bawah taskbar dan menimpa isi halaman saat digeser~~. Di mobile tidak berubah, tetap menu bawah dan Lainnya, semua kategori berfungsi akurat tanpa bug dan pilihan terakhir tetap tersimpan.\n\n1. Tombol garis tiga Kategori di taskbar atas\n2. Klik panel kategori muncul di bawahnya\n3. Klik kategori halaman berpindah panel menutup\n4. Mobile tidak berubah sama sekali\n\n- Tidak menimpa isi halaman lagi\n- Kategori aktif menyala hijau\n- Pilihan terakhir tetap tersimpan\n- Badge Info Update tetap realtime\n\n> Kategori admin sekarang di taskbar atas, klik garis tiga muncul rapi."
+    },
     {
           "day": "Sabtu, 19 Des 2026",
           "time": "10.10 WIB",

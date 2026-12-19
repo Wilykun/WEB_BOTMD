@@ -187,7 +187,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu();
 // perangkat/IP dari server, dicek realtime tiap 2 detik tanpa
 // refresh; hilang
 // sesudah halaman Info Update dibuka (klik menu-nya).
-const APP_VERSION = '20261219-taskbar57';
+const APP_VERSION = '20261219-taskbar58';
 let updUnread = 0;
 const updBadgeHtml = cls => updUnread > 0
   ? `<span class="${cls}" aria-label="${updUnread} pembaruan belum dibuka">${updUnread > 99 ? '99+' : updUnread}</span>` : '';
@@ -230,6 +230,7 @@ async function pollUpdBadge() {
 setTimeout(pollUpdBadge, 400);
 setInterval(pollUpdBadge, 2000);
 function renderNav() {
+  if (view !== 'admin') document.getElementById('admin-cat-btn')?.remove();
   const items = [];
   if (!me) {
     items.push(['landing', 'home', 'Beranda'], ['server', 'server', 'Info Server'], ['infoupdate', 'note', 'Info Update'], ['developer', 'code', 'Developer'], ['login', 'login', 'Masuk'], ['request', 'mail', 'Minta Akses']);
@@ -1770,6 +1771,22 @@ function renderAdmin() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
     if (app.dataset.atab === 'buat') setTimeout(() => document.getElementById('cm-username')?.focus(), 250);
   });
+  // Desktop: kategori admin masuk taskbar atas lewat tombol garis tiga,
+  // klik muncul panel kategori di bawahnya.
+  document.getElementById('admin-cat-btn')?.remove();
+  const catBtn = document.createElement('button');
+  catBtn.type = 'button';
+  catBtn.id = 'admin-cat-btn';
+  catBtn.className = 'admin-cat-btn';
+  catBtn.innerHTML = icon('menu', 'ic sm') + '<span>Kategori</span>';
+  catBtn.setAttribute('aria-haspopup', 'menu');
+  catBtn.setAttribute('aria-expanded', 'false');
+  document.querySelector('.topbar')?.insertBefore(catBtn, document.getElementById('topnav'));
+  catBtn.onclick = () => {
+    const tabs = document.getElementById('admin-tabs');
+    const open = tabs?.classList.toggle('open');
+    catBtn.setAttribute('aria-expanded', String(!!open));
+  };
   document.getElementById('admin-tabs')?.addEventListener('click', (e) => {
     const b = e.target.closest('[data-atab-btn]');
     if (!b) return;
@@ -1777,6 +1794,8 @@ function renderAdmin() {
     document.querySelectorAll('.admin-tab').forEach(t => t.classList.toggle('active', t === b));
     b.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
     renderNav();
+    document.getElementById('admin-tabs')?.classList.remove('open');
+    document.getElementById('admin-cat-btn')?.setAttribute('aria-expanded', 'false');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   });
 
