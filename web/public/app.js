@@ -187,7 +187,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu();
 // perangkat/IP dari server, dicek realtime tiap 2 detik tanpa
 // refresh; hilang
 // sesudah halaman Info Update dibuka (klik menu-nya).
-const APP_VERSION = '20261219-chip68';
+const APP_VERSION = '20261219-nomor69';
 let updUnread = 0;
 const updBadgeHtml = cls => updUnread > 0
   ? `<span class="${cls}" aria-label="${updUnread} pembaruan belum dibuka">${updUnread > 99 ? '99+' : updUnread}</span>` : '';
@@ -1016,6 +1016,7 @@ function botCardHtml(bot, isAdmin) {
           <button class="btn primary" type="submit" id="bot-number-btn">${icon('check')}Lanjut Pilih Metode</button>
         </div>
       </form>
+      <div class="phone-detect" id="phone-detect"></div>
       <div class="form-error" id="bot-error" style="margin-top:12px"></div>`
     : `
       <p class="bot-meta">Nomor bot: <b>+${esc(draft)}</b> — sekarang pilih metode pairing-nya.</p>
@@ -1139,6 +1140,37 @@ function paintBotCard(elId, bot, isAdmin, force = false) {
     };
   }
   const numberForm = document.getElementById('bot-number-form');
+  if (numberForm) {
+    const detectEl = document.getElementById('phone-detect');
+    const COUNTRIES = [['62','Indonesia','ID'],['60','Malaysia','MY'],['65','Singapura','SG'],['63','Filipina','PH'],['66','Thailand','TH'],['84','Vietnam','VN'],['855','Kamboja','KH'],['856','Laos','LA'],['95','Myanmar','MM'],['673','Brunei','BN'],['91','India','IN'],['92','Pakistan','PK'],['880','Bangladesh','BD'],['94','Sri Lanka','LK'],['977','Nepal','NP'],['86','China','CN'],['81','Jepang','JP'],['82','Korea Selatan','KR'],['886','Taiwan','TW'],['852','Hong Kong','HK'],['61','Australia','AU'],['64','Selandia Baru','NZ'],['44','Inggris','GB'],['49','Jerman','DE'],['33','Prancis','FR'],['31','Belanda','NL'],['39','Italia','IT'],['34','Spanyol','ES'],['90','Turki','TR'],['966','Arab Saudi','SA'],['971','Uni Emirat Arab','AE'],['974','Qatar','QA'],['965','Kuwait','KW'],['20','Mesir','EG'],['234','Nigeria','NG'],['27','Afrika Selatan','ZA'],['55','Brasil','BR'],['52','Meksiko','MX'],['7','Rusia','RU'],['1','Amerika Serikat','US']];
+    const CARRIERS = [[/^6281[123]|^6282[123]|^6285[123]/,'Telkomsel'],[/^6281[456]|^6285[4567]|^6287[78]|^6289[678]/,'Indosat Ooredoo Hutchison'],[/^62817|^62818|^62819|^62859|^62877|^62878|^62831|^62832|^62833|^62838/,'XL Axiata'],[/^62895|^62896|^62897|^62898|^62899/,'Tri (3)'],[/^6288[123456789]/,'Smartfren'],[/^6282[89]|^6285[89]/,'by.U / Telkomsel']];
+    let detectTimer = null;
+    const paintDetect = () => {
+      let n = document.getElementById('bot-number').value.replace(/[^0-9]/g, '');
+      const raw = n;
+      if (n.startsWith('0')) n = '62' + n.slice(1);
+      if (!detectEl) return;
+      if (!raw) { detectEl.innerHTML = ''; return; }
+      const country = COUNTRIES.find(([code]) => n.startsWith(code));
+      const carrier = country && country[0] === '62' ? (CARRIERS.find(([re]) => re.test(n))?.[1] || 'Operator belum dikenali') : null;
+      const valid = /^[1-9][0-9]{9,14}$/.test(n) && !!country;
+      const pct = Math.min(100, Math.round(n.length / 13 * 100));
+      const lines = [
+        ['scan', 'cyan', '$ cek-nomor ' + (n || '...')],
+        ['globe', country ? 'green' : 'red', country ? 'Negara terdeteksi: ' + country[1] + ' (+' + country[0] + ')' : 'Kode negara belum dikenali'],
+        ...(carrier ? [['signal', 'yellow', 'Operator: ' + carrier]] : []),
+        [valid ? 'check' : 'x', valid ? 'green' : 'red', valid ? 'Nomor valid, siap pairing' : 'Nomor belum valid, cek digitnya (' + n.length + ' digit)']
+      ];
+      detectEl.innerHTML = '<div class="phone-log"><div class="phone-log-head"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><b>botmd@panel: ~/cek-nomor</b></div>' +
+        lines.map(([ic, cls, text], i) => '<div class="phone-log-line ' + cls + '" style="animation-delay:' + (i * 160) + 'ms">' + icon(ic === 'globe' || ic === 'signal' || ic === 'scan' ? 'eye' : ic, 'ic sm') + '<span>' + esc(text) + '</span></div>').join('') +
+        '<div class="phone-bar"><i style="width:' + pct + '%" class="' + (valid ? 'ok' : '') + '"></i></div></div>';
+    };
+    document.getElementById('bot-number').addEventListener('input', () => {
+      clearTimeout(detectTimer);
+      detectTimer = setTimeout(paintDetect, 180);
+    });
+    paintDetect();
+  }
   if (numberForm) numberForm.onsubmit = e => {
     e.preventDefault();
     const err = document.getElementById('bot-error');

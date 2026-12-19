@@ -1,6 +1,13 @@
 {
-  "updatedAt": "2026-12-19T16:29:20+07:00",
+  "updatedAt": "2026-12-19T23:06:13+07:00",
   "updates": [
+    {
+          "day": "Sabtu, 19 Des 2026",
+          "time": "23.06 WIB",
+          "title": "Cek nomor pairing deteksi negara operator log hacker",
+          "tag": "Fitur baru",
+          "description": "Kolom nomor WhatsApp saat pairing di panel `botmd.my.id` sekarang punya **cek nomor realtime** seperti web sebelah: sambil mengetik, log hacker `botmd@panel: ~/cek-nomor` muncul baris demi baris dengan delay, ikon SVG, dan warna sesuai konteks, mendeteksi negara dari kode negara, operator Indonesia dari awalan nomornya seperti Telkomsel, Indosat, XL, Tri, dan Smartfren, lalu menyatakan nomor valid siap pairing atau belum valid beserta jumlah digitnya, lengkap dengan bar loading berwarna, menggantikan kolom lama yang ~~tidak memberi tahu negara, operator, dan valid tidaknya nomor~~. Nomor yang diawali 0 tetap otomatis dibaca sebagai Indonesia, dan tombol Lanjut Pilih Metode tetap akurat seperti semula.\n\n1. Log hacker muncul baris demi baris\n2. Negara terdeteksi dari kode negara\n3. Operator Indonesia terdeteksi awalannya\n4. Valid atau belum valid dinyatakan jelas\n\n- Realtime sambil mengetik nomor\n- Warna dan ikon sesuai konteks\n- Bar loading ikut berubah\n- Badge Info Update tetap realtime\n\n> Ketik nomor, negara dan operatornya langsung terdeteksi."
+    },
     {
           "day": "Sabtu, 19 Des 2026",
           "time": "16.29 WIB",
