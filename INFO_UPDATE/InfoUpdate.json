@@ -1,6 +1,13 @@
 {
-  "updatedAt": "2026-12-19T16:27:27+07:00",
+  "updatedAt": "2026-12-19T16:28:08+07:00",
   "updates": [
+    {
+          "day": "Sabtu, 19 Des 2026",
+          "time": "16.28 WIB",
+          "title": "Fitur Pengaturan Bot mobile dua kolom ke samping",
+          "tag": "Tampilan",
+          "description": "Bagian fitur Pengaturan Bot panel `botmd.my.id` di mobile sekarang **horizontal dua kolom ke samping**: kotak Auto Online, Auto Typing, dan Auto Record tersusun dua-dua bersebelahan pas memenuhi lebar layar, saklarnya di bawah tiap kotak, pilihan Private Grup Keduanya dan slider durasi tetap lebar penuh di bawah fitur yang sesuai konteksnya, jadi halaman jauh lebih pendek dan rapi, menggantikan susunan lama yang ~~kotak fitur turun satu-satu ke bawah dan makan tempat~~. Di desktop tidak berubah, semua saklar dan pilihan tetap berfungsi akurat realtime tersimpan per user.\n\n1. Kotak fitur dua kolom ke samping\n2. Saklar di bawah tiap kotak fitur\n3. Pilihan dan slider sesuai konteksnya\n4. Desktop tidak berubah sama sekali\n\n- Halaman mobile lebih pendek\n- Saklar tetap realtime per user\n- Tidak kepotong ke kanan\n- Badge Info Update tetap realtime\n\n> Fitur Pengaturan Bot di mobile sekarang dua kolom ke samping, pas."
+    },
     {
           "day": "Sabtu, 19 Des 2026",
           "time": "16.27 WIB",
