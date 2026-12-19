@@ -1,6 +1,13 @@
 {
-  "updatedAt": "2026-12-19T10:03:55+07:00",
+  "updatedAt": "2026-12-19T10:06:09+07:00",
   "updates": [
+    {
+          "day": "Sabtu, 19 Des 2026",
+          "time": "10.06 WIB",
+          "title": "Typing dan Record tidak bisa aktif bersamaan",
+          "tag": "Fix Bot Fitur Wa",
+          "description": "Auto Typing dan Auto Record di Pengaturan Bot panel `botmd.my.id` sekarang **tidak bisa aktif bersamaan**: menyalakan salah satu otomatis mematikan satunya, berlaku dari saklar web maupun perintah WhatsApp `.typing on` dan `.record on`, tersimpan per user masing-masing dan berubah *realtime* dua arah, dengan penjelasan kuning berikon perisai di kolom pengaturan bahwa keduanya tidak bisa bersamaan biar status WhatsApp bot tidak bentrok, menggantikan keadaan sebelumnya yang ~~keduanya bisa nyala sekaligus dan statusnya bentrok~~. Pilihan Private Grup Keduanya dan slider durasi 1 sampai 20 detik tetap sama, rapi di desktop maupun mobile, dan tidak bentrok user lain.\n\n1. Nyalakan Typing Record otomatis mati\n2. Nyalakan Record Typing otomatis mati\n3. Berlaku dari web dan perintah WhatsApp\n4. Penjelasan kuning di kolom pengaturan\n\n- Tersimpan per user masing-masing\n- Realtime tanpa restart\n- Rapi di desktop dan mobile\n- Badge Info Update tetap realtime\n\n> Satu status saja yang aktif, typing atau record, tidak bentrok."
+    },
     {
           "day": "Sabtu, 19 Des 2026",
           "time": "10.03 WIB",

@@ -71,6 +71,14 @@ export function setJadibotUserSetting(number, key, value) {
   const all = loadAllJadibotSettings()
   if (!all[number]) all[number] = {}
   all[number][key] = value
+  // Auto Typing dan Auto Record tidak bisa aktif bersamaan:
+  // menyalakan satu otomatis mematikan satunya.
+  let lawanMati = null
+  if ((key === 'autoTyping' || key === 'autoRecording') && value?.enabled === true) {
+    lawanMati = key === 'autoTyping' ? 'autoRecording' : 'autoTyping'
+    const lawan = all[number][lawanMati] || { delaySeconds: 5, privateChat: true, groupChat: true }
+    all[number][lawanMati] = { ...lawan, enabled: false }
+  }
   all[number].updatedAt = Date.now()
   saveAllJadibotSettings(all)
   // .online on/off dari bot WhatsApp wajib sinkron ke web realtime:
@@ -83,6 +91,7 @@ export function setJadibotUserSetting(number, key, value) {
       if (Number.isFinite(value.delaySeconds)) extra[key + 'Delay'] = Math.min(20, Math.max(1, Math.round(value.delaySeconds)))
     }
     setPanelPresenceSetting(number, key, value.enabled, extra)
+    if (lawanMati) setPanelPresenceSetting(number, lawanMati, false)
   }
 }
 

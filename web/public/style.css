@@ -1728,3 +1728,6 @@ table.members .m-sub{white-space:normal}
 .delay-row input[type=range]{flex:1;min-width:0;accent-color:#4ade80}
 .delay-row b{flex:none;font-size:13px;color:#bbf7d0;min-width:58px;text-align:right}
 @media (max-width:640px){.delay-row{gap:8px}.delay-row b{min-width:52px;font-size:12.5px}}
+
+.gf-note{display:flex;gap:9px;align-items:flex-start;margin:2px 0 14px;padding:11px 13px;border:1px solid rgba(250,204,21,.35);border-radius:12px;background:rgba(250,204,21,.07);color:#fef9c3;font-size:13px;line-height:1.55;text-align:left}
+.gf-note svg{flex:none;margin-top:2px;color:#facc15}

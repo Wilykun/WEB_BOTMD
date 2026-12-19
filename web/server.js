@@ -1435,7 +1435,8 @@ async function handleApi(req, res, url) {
     }
     const autoOnline = typeof b.autoOnline === 'boolean' ? b.autoOnline : prev.autoOnline === true;
     const autoTyping = typeof b.autoTyping === 'boolean' ? b.autoTyping : prev.autoTyping === true;
-    const autoRecording = typeof b.autoRecording === 'boolean' ? b.autoRecording : prev.autoRecording === true;
+    let autoRecording = typeof b.autoRecording === 'boolean' ? b.autoRecording : prev.autoRecording === true;
+    if (autoTyping && autoRecording) autoRecording = false; // typing & record tidak bisa bersamaan
     const scope = k => typeof b[k] === 'boolean' ? b[k] : prev[k] !== false;
     const settings = { prefix, ownerNumber, stickerPack, stickerAuthor, groupFeatures, autoOnline, autoTyping, autoRecording,
       autoTypingPrivate: scope('autoTypingPrivate'), autoTypingGroup: scope('autoTypingGroup'),

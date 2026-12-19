@@ -187,7 +187,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu();
 // perangkat/IP dari server, dicek realtime tiap 2 detik tanpa
 // refresh; hilang
 // sesudah halaman Info Update dibuka (klik menu-nya).
-const APP_VERSION = '20261219-typing53';
+const APP_VERSION = '20261219-typing54';
 let updUnread = 0;
 const updBadgeHtml = cls => updUnread > 0
   ? `<span class="${cls}" aria-label="${updUnread} pembaruan belum dibuka">${updUnread > 99 ? '99+' : updUnread}</span>` : '';
@@ -1306,6 +1306,7 @@ async function initBotSettings(elId) {
       </label>
       <div class="scope-row" data-scope-for="autorecording"><span>Berlaku di</span><button type="button" data-scope="private">Private</button><button type="button" data-scope="group">Grup</button><button type="button" data-scope="both">Keduanya</button></div>
       <div class="delay-row"><span>Durasi Record</span><input type="range" min="1" max="20" step="1" value="5" id="${elId}-autorecording-delay" aria-label="Durasi Record detik"><b id="${elId}-autorecording-delay-num">5 detik</b></div>
+      <p class="gf-note" id="${elId}-typing-record-note">${icon('shield', 'ic sm')}<span>Auto Typing dan Auto Record <b>tidak bisa aktif bersamaan</b> — menyalakan salah satu otomatis mematikan satunya, biar status WhatsApp bot tidak bentrok.</span></p>
       <button class="btn primary" type="submit">${icon('check')}Simpan Pengaturan</button>
     </form>`;
   const $ = id => document.getElementById(elId + '-' + id);
@@ -1376,12 +1377,16 @@ async function initBotSettings(elId) {
       toast('Auto Online 24 Jam ' + (e.target.checked ? 'dinyalakan' : 'dimatikan') + ' — langsung berlaku realtime.');
     } catch (ex) { e.target.checked = !e.target.checked; toast(ex.message, true); }
   };
-  for (const [id, label] of [['autotyping', 'Auto Typing'], ['autorecording', 'Auto Record']]) {
+  for (const [id, label, lawanId, lawanLabel] of [['autotyping', 'Auto Typing', 'autorecording', 'Auto Record'], ['autorecording', 'Auto Record', 'autotyping', 'Auto Typing']]) {
     $(id).onchange = async e => {
+      const lawan = $(lawanId);
+      const lawanWasOn = lawan.checked;
+      if (e.target.checked && lawan.checked) lawan.checked = false;
       try {
         await api('/api/bot/settings', { method: 'PUT', body: collectSettings() });
-        toast(label + ' ' + (e.target.checked ? 'dinyalakan' : 'dimatikan') + ' — langsung berlaku realtime.');
-      } catch (ex) { e.target.checked = !e.target.checked; toast(ex.message, true); }
+        toast(label + ' ' + (e.target.checked ? 'dinyalakan' : 'dimatikan') +
+          (e.target.checked && lawanWasOn ? ', ' + lawanLabel + ' otomatis dimatikan karena tidak bisa bersamaan.' : ' — langsung berlaku realtime.'));
+      } catch (ex) { e.target.checked = !e.target.checked; lawan.checked = lawanWasOn; toast(ex.message, true); }
     };
   }
   for (const [id, label] of [['autotyping-delay', 'Auto Typing'], ['autorecording-delay', 'Auto Record']]) {
