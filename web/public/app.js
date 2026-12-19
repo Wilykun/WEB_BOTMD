@@ -187,7 +187,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu();
 // perangkat/IP dari server, dicek realtime tiap 2 detik tanpa
 // refresh; hilang
 // sesudah halaman Info Update dibuka (klik menu-nya).
-const APP_VERSION = '20261219-typing55';
+const APP_VERSION = '20261219-typing56';
 let updUnread = 0;
 const updBadgeHtml = cls => updUnread > 0
   ? `<span class="${cls}" aria-label="${updUnread} pembaruan belum dibuka">${updUnread > 99 ? '99+' : updUnread}</span>` : '';
@@ -1294,19 +1294,19 @@ async function initBotSettings(elId) {
       </label>
       <label class="gf-item" style="margin:14px 0">
         <span class="gf-ic">${icon('note', 'ic sm')}</span>
-        <span class="gf-text"><b>Auto Typing</b><small>Saat ada pesan masuk, bot terlihat mengetik di chat itu — tersimpan per akun, berubah realtime, default mati.</small><small class="gf-cmd">Di WhatsApp juga bisa diatur: <code id="${elId}-typing-on">.typing on</code> nyala · <code id="${elId}-typing-off">.typing off</code> mati</small></span>
+        <span class="gf-text"><b>Auto Typing</b><small>Bila ada orang yang chat kita di private atau grup, bot terlihat mengetik di chat orang itu — tersimpan per akun, berubah realtime, default mati.</small><small class="gf-cmd">Di WhatsApp juga bisa diatur: <code id="${elId}-typing-on">.typing on</code> nyala · <code id="${elId}-typing-off">.typing off</code> mati</small></span>
         <span class="gf-switch"><input type="checkbox" id="${elId}-autotyping"><span class="gf-track"></span></span>
       </label>
       <div class="scope-row" data-scope-for="autotyping"><span>Berlaku di</span><button type="button" data-scope="private">Private</button><button type="button" data-scope="group">Grup</button><button type="button" data-scope="both">Keduanya</button></div>
       <div class="delay-row"><span>Durasi Typing</span><input type="range" min="1" max="20" step="1" value="5" id="${elId}-autotyping-delay" aria-label="Durasi Typing detik"><b id="${elId}-autotyping-delay-num">5 detik</b></div>
       <label class="gf-item" style="margin:14px 0">
         <span class="gf-ic">${icon('phone', 'ic sm')}</span>
-        <span class="gf-text"><b>Auto Record</b><small>Saat ada pesan masuk, bot terlihat merekam audio di chat itu — tersimpan per akun, berubah realtime, default mati.</small><small class="gf-cmd">Di WhatsApp juga bisa diatur: <code id="${elId}-record-on">.record on</code> nyala · <code id="${elId}-record-off">.record off</code> mati</small></span>
+        <span class="gf-text"><b>Auto Record</b><small>Bila ada orang yang chat kita di private atau grup, bot terlihat merekam audio di chat orang itu — tersimpan per akun, berubah realtime, default mati.</small><small class="gf-cmd">Di WhatsApp juga bisa diatur: <code id="${elId}-record-on">.record on</code> nyala · <code id="${elId}-record-off">.record off</code> mati</small></span>
         <span class="gf-switch"><input type="checkbox" id="${elId}-autorecording"><span class="gf-track"></span></span>
       </label>
       <div class="scope-row" data-scope-for="autorecording"><span>Berlaku di</span><button type="button" data-scope="private">Private</button><button type="button" data-scope="group">Grup</button><button type="button" data-scope="both">Keduanya</button></div>
       <div class="delay-row"><span>Durasi Record</span><input type="range" min="1" max="20" step="1" value="5" id="${elId}-autorecording-delay" aria-label="Durasi Record detik"><b id="${elId}-autorecording-delay-num">5 detik</b></div>
-      <p class="gf-note" id="${elId}-typing-record-note">${icon('shield', 'ic sm')}<span>Auto Typing dan Auto Record <b>tidak bisa aktif bersamaan</b> — saat ada pesan masuk ke bot di private atau grup, bot hanya bisa terlihat mengetik <b>atau</b> merekam di chat itu, jadi menyalakan salah satu otomatis mematikan satunya.</span></p>
+      <p class="gf-note" id="${elId}-typing-record-note">${icon('shield', 'ic sm')}<span>Auto Typing dan Auto Record <b>tidak bisa aktif bersamaan</b> — bila ada orang yang chat kita di private atau grup, di chat orang itu bot hanya bisa terlihat mengetik <b>atau</b> merekam audio, jadi menyalakan salah satu otomatis mematikan satunya.</span></p>
       <button class="btn primary" type="submit">${icon('check')}Simpan Pengaturan</button>
     </form>`;
   const $ = id => document.getElementById(elId + '-' + id);
