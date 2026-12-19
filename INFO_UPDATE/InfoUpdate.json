@@ -1,6 +1,20 @@
 {
-  "updatedAt": "2026-12-18T21:13:49+07:00",
+  "updatedAt": "2026-12-19T10:01:17+07:00",
   "updates": [
+    {
+          "day": "Sabtu, 19 Des 2026",
+          "time": "10.01 WIB",
+          "title": "Auto Typing dan Auto Record di Pengaturan Bot",
+          "tag": "Fitur Bot Wa",
+          "description": "Pengaturan Bot di panel `botmd.my.id` sekarang punya saklar **Auto Typing** dan **Auto Record** di bawah Auto Online: Auto Typing membuat bot terlihat mengetik di WhatsApp, Auto Record membuat bot terlihat merekam audio, keduanya bisa diatur dari web maupun WhatsApp pakai `.typing on/off` dan `.record on/off` mengikuti prefix akun, tersimpan per user masing-masing dan berubah *realtime* dua arah tanpa bentrok user lain, member yang pertama terhubung default kedua fitur ini **mati**, sedangkan Auto Online tetap default **nyala**, menggantikan keadaan sebelumnya yang ~~typing dan record hanya bisa diatur dari WhatsApp~~. Saklarnya rapi di desktop maupun mobile dan langsung berlaku tanpa pairing ulang.\n\n1. Saklar Auto Typing dan Auto Record di web\n2. Perintah WhatsApp typing record sinkron realtime\n3. Tersimpan per user tidak bentrok user lain\n4. Default typing record mati online nyala\n\n- Kategori baru Fitur Bot Wa\n- Langsung berlaku tanpa pairing ulang\n- Rapi di desktop dan mobile\n- Badge Info Update tetap realtime\n\n> Typing record sekarang diatur dari web dan WhatsApp, per user."
+    },
+    {
+          "day": "Sabtu, 19 Des 2026",
+          "time": "10.01 WIB",
+          "title": "Kategori Fix Bot Fitur Wa dan sinkron per nomor",
+          "tag": "Fix Bot Fitur Wa",
+          "description": "Info Update panel `botmd.my.id` sekarang punya kategori baru **Fitur Bot Wa** dan **Fix Bot Fitur Wa** dengan hitungan akurat realtime di deretan kategori, dan sinkronisasi fitur bot WhatsApp diperbaiki jadi per nomor bot: perubahan Auto Online, Auto Typing, dan Auto Record dari perintah WhatsApp menulis balik hanya ke registry dan settings akun pemilik nomor itu, perubahan dari web masuk lewat registry yang sama, jadi tidak ada lagi risiko ~~pengaturan satu user menimpa user lain~~. Semua saklar tetap tersimpan per user masing-masing, berubah *realtime* dua arah, dan tampilannya rapi di desktop maupun mobile.\n\n1. Kategori Fitur Bot Wa ditambahkan akurat\n2. Kategori Fix Bot Fitur Wa ditambahkan akurat\n3. Sinkron fitur bot per nomor pemilik\n4. Tidak bentrok dan tidak menimpa user lain\n\n- Hitungan kategori realtime sesuai isi\n- Tersimpan per user masing-masing\n- Rapi di desktop dan mobile\n- Badge Info Update tetap realtime\n\n> Kategori bot WhatsApp rapi, sinkronnya per user akurat."
+    },
     {
           "day": "Jumat, 18 Des 2026",
           "time": "21.13 WIB",

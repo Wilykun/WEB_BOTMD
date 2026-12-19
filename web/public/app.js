@@ -187,7 +187,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu();
 // perangkat/IP dari server, dicek realtime tiap 2 detik tanpa
 // refresh; hilang
 // sesudah halaman Info Update dibuka (klik menu-nya).
-const APP_VERSION = '20261218-sandi50';
+const APP_VERSION = '20261219-typing51';
 let updUnread = 0;
 const updBadgeHtml = cls => updUnread > 0
   ? `<span class="${cls}" aria-label="${updUnread} pembaruan belum dibuka">${updUnread > 99 ? '99+' : updUnread}</span>` : '';
@@ -1292,6 +1292,16 @@ async function initBotSettings(elId) {
         <span class="gf-text"><b>Auto Online 24 Jam</b><small>Bot selalu tampil online di WhatsApp — tersimpan per akun, berubah realtime.</small><small class="gf-cmd">Di WhatsApp juga bisa diatur: <code id="${elId}-online-on">.online on</code> nyala · <code id="${elId}-online-off">.online off</code> mati</small></span>
         <span class="gf-switch"><input type="checkbox" id="${elId}-autoonline"><span class="gf-track"></span></span>
       </label>
+      <label class="gf-item" style="margin:14px 0">
+        <span class="gf-ic">${icon('note', 'ic sm')}</span>
+        <span class="gf-text"><b>Auto Typing</b><small>Bot terlihat mengetik di WhatsApp — tersimpan per akun, berubah realtime, default mati.</small><small class="gf-cmd">Di WhatsApp juga bisa diatur: <code id="${elId}-typing-on">.typing on</code> nyala · <code id="${elId}-typing-off">.typing off</code> mati</small></span>
+        <span class="gf-switch"><input type="checkbox" id="${elId}-autotyping"><span class="gf-track"></span></span>
+      </label>
+      <label class="gf-item" style="margin:14px 0">
+        <span class="gf-ic">${icon('phone', 'ic sm')}</span>
+        <span class="gf-text"><b>Auto Record</b><small>Bot terlihat merekam audio di WhatsApp — tersimpan per akun, berubah realtime, default mati.</small><small class="gf-cmd">Di WhatsApp juga bisa diatur: <code id="${elId}-record-on">.record on</code> nyala · <code id="${elId}-record-off">.record off</code> mati</small></span>
+        <span class="gf-switch"><input type="checkbox" id="${elId}-autorecording"><span class="gf-track"></span></span>
+      </label>
       <button class="btn primary" type="submit">${icon('check')}Simpan Pengaturan</button>
     </form>`;
   const $ = id => document.getElementById(elId + '-' + id);
@@ -1300,6 +1310,12 @@ async function initBotSettings(elId) {
     const on = $( 'online-on'), off = $( 'online-off');
     if (on) on.textContent = p + 'online on';
     if (off) off.textContent = p + 'online off';
+    const ton = $('typing-on'), toff = $('typing-off');
+    if (ton) ton.textContent = p + 'typing on';
+    if (toff) toff.textContent = p + 'typing off';
+    const ron = $('record-on'), roff = $('record-off');
+    if (ron) ron.textContent = p + 'record on';
+    if (roff) roff.textContent = p + 'record off';
   };
   $('prefix').oninput = paintOnlineCmd;
   box.querySelectorAll('[data-prefix-chip]').forEach(b => b.onclick = () => {
@@ -1318,6 +1334,8 @@ async function initBotSettings(elId) {
       x.classList.toggle('active', x.dataset.prefixChip === (d.settings.prefix || '')));
     savedGroupFeatures = d.settings.groupFeatures || {};
     $('autoonline').checked = d.settings.autoOnline === true;
+    $('autotyping').checked = d.settings.autoTyping === true;
+    $('autorecording').checked = d.settings.autoRecording === true;
     paintOnlineCmd();
   } catch (ex) { toast('Pengaturan bot gagal dimuat: ' + ex.message, true); }
   const collectSettings = () => ({
@@ -1327,6 +1345,8 @@ async function initBotSettings(elId) {
     stickerAuthor: $('author').value,
     groupFeatures: savedGroupFeatures,
     autoOnline: $('autoonline').checked,
+    autoTyping: $('autotyping').checked,
+    autoRecording: $('autorecording').checked,
   });
   $('autoonline').onchange = async e => {
     try {
@@ -1334,6 +1354,14 @@ async function initBotSettings(elId) {
       toast('Auto Online 24 Jam ' + (e.target.checked ? 'dinyalakan' : 'dimatikan') + ' — langsung berlaku realtime.');
     } catch (ex) { e.target.checked = !e.target.checked; toast(ex.message, true); }
   };
+  for (const [id, label] of [['autotyping', 'Auto Typing'], ['autorecording', 'Auto Record']]) {
+    $(id).onchange = async e => {
+      try {
+        await api('/api/bot/settings', { method: 'PUT', body: collectSettings() });
+        toast(label + ' ' + (e.target.checked ? 'dinyalakan' : 'dimatikan') + ' — langsung berlaku realtime.');
+      } catch (ex) { e.target.checked = !e.target.checked; toast(ex.message, true); }
+    };
+  }
   document.getElementById(elId + '-form').onsubmit = async e => {
     e.preventDefault();
     const err = $( 'error');
@@ -1364,7 +1392,7 @@ async function renderInfoUpdate() {
   let updates = [], cat = 'Semua', page = 1; const PER = 9;
   const draw = () => {
     const q = (document.getElementById('upd-search')?.value || '').toLowerCase();
-    const CAT = [['Semua','menu'],['Fitur baru','plus'],['Fitur Bot','bot'],['Perubahan','refresh'],['Perbaikan','check'],['Bug','shield'],['Fitur Error','eye'],['Fitur dihapus','trash'],['Tampilan','monitor']];
+    const CAT = [['Semua','menu'],['Fitur baru','plus'],['Fitur Bot','bot'],['Fitur Bot Wa','whatsapp'],['Fix Bot Fitur Wa','check'],['Perubahan','refresh'],['Perbaikan','check'],['Bug','shield'],['Fitur Error','eye'],['Fitur dihapus','trash'],['Tampilan','monitor']];
     const norm = t => t === 'Perbaikan bug' ? 'Perbaikan' : (t || 'Pembaruan');
     const countOf = c => c === 'Semua' ? updates.length : updates.filter(u => norm(u.tag) === c).length;
     const sortedCat = [CAT[0], ...CAT.slice(1).sort((a,b) => countOf(b[0]) - countOf(a[0]))];
@@ -1387,7 +1415,7 @@ async function renderInfoUpdate() {
         if (lines.every(l => l.startsWith('&gt; '))) return '<blockquote class="upd-quote">' + lines.map(l => l.slice(5)).join('<br>') + '</blockquote>';
         return '<p>' + lines.join('<br>') + '</p>';
       }).join('');
-    const TILE = { 'Fitur baru': ['plus', '#22c55e'], 'Fitur Bot': ['bot', '#22d3ee'], 'Perubahan': ['refresh', '#f59e0b'], 'Perbaikan': ['check', '#38bdf8'], 'Perbaikan bug': ['check', '#38bdf8'], 'Bug': ['shield', '#f87171'], 'Fitur Error': ['eye', '#fb7185'], 'Fitur dihapus': ['trash', '#ef4444'], 'Tampilan': ['monitor', '#c084fc'] };
+    const TILE = { 'Fitur baru': ['plus', '#22c55e'], 'Fitur Bot': ['bot', '#22d3ee'], 'Fitur Bot Wa': ['whatsapp', '#25d366'], 'Fix Bot Fitur Wa': ['check', '#38bdf8'], 'Perubahan': ['refresh', '#f59e0b'], 'Perbaikan': ['check', '#38bdf8'], 'Perbaikan bug': ['check', '#38bdf8'], 'Bug': ['shield', '#f87171'], 'Fitur Error': ['eye', '#fb7185'], 'Fitur dihapus': ['trash', '#ef4444'], 'Tampilan': ['monitor', '#c084fc'] };
     const pages = Math.max(1, Math.ceil(list.length / PER));
     if (page > pages) page = pages;
     const slice = list.slice((page - 1) * PER, page * PER);

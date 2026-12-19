@@ -33,7 +33,7 @@
 'use strict'
 
 import fs from 'fs'
-import { getPanelBotSettings, setPanelAutoOnline } from './panelSettings.js'
+import { getPanelBotSettings, setPanelPresenceSetting } from './panelSettings.js'
 import path from 'path'
 
 const JADIBOT_SETTINGS_PATH = path.join(process.cwd(), 'data_jadibot', 'settings.json')
@@ -75,8 +75,8 @@ export function setJadibotUserSetting(number, key, value) {
   saveAllJadibotSettings(all)
   // .online on/off dari bot WhatsApp wajib sinkron ke web realtime:
   // tulis balik ke registry panel + settings.json akun pemilik nomor.
-  if (key === 'autoOnline' && value && typeof value.enabled === 'boolean') {
-    setPanelAutoOnline(number, value.enabled)
+  if (['autoOnline', 'autoTyping', 'autoRecording'].includes(key) && value && typeof value.enabled === 'boolean') {
+    setPanelPresenceSetting(number, key, value.enabled)
   }
 }
 
@@ -133,12 +133,22 @@ export function getJadibotReadchat(number) {
 
 export function getJadibotAutoTyping(number) {
   const settings = getJadibotUserSettings(number)
-  return settings.autoTyping || { enabled: false, delaySeconds: 5, privateChat: true, groupChat: true }
+  const base = settings.autoTyping || { enabled: false, delaySeconds: 5, privateChat: true, groupChat: true }
+  try {
+    const panel = getPanelBotSettings(number)
+    if (panel && typeof panel.autoTyping === 'boolean') return { ...base, enabled: panel.autoTyping }
+  } catch {}
+  return base
 }
 
 export function getJadibotAutoRecording(number) {
   const settings = getJadibotUserSettings(number)
-  return settings.autoRecording || { enabled: false, delaySeconds: 5, privateChat: true, groupChat: true }
+  const base = settings.autoRecording || { enabled: false, delaySeconds: 5, privateChat: true, groupChat: true }
+  try {
+    const panel = getPanelBotSettings(number)
+    if (panel && typeof panel.autoRecording === 'boolean') return { ...base, enabled: panel.autoRecording }
+  } catch {}
+  return base
 }
 
 export function getJadibotNumber(hisoka) {

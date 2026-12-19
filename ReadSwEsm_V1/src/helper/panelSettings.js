@@ -70,14 +70,14 @@ function writeJsonAtomicPanel(file, obj) {
         fs.writeFileSync(tmp, JSON.stringify(obj, null, 2), { mode: 0o600 });
         fs.renameSync(tmp, file);
 }
-export function setPanelAutoOnline(botNumber, enabled) {
+export function setPanelPresenceSetting(botNumber, key, enabled) {
         const num = String(botNumber || '').replace(/[^0-9]/g, '');
         if (!num || typeof enabled !== 'boolean') return false;
         try {
                 // 1) Registry panel per nomor bot (dibaca getJadibotAutoOnline).
                 let registry = {};
                 try { registry = JSON.parse(fs.readFileSync(REGISTRY_PATH, 'utf8')) || {}; } catch {}
-                registry[num] = { ...(registry[num] || {}), autoOnline: enabled };
+                registry[num] = { ...(registry[num] || {}), [key]: enabled };
                 writeJsonAtomicPanel(REGISTRY_PATH, registry);
                 cache = { mtimeMs: -1, data: {} };
                 // 2) settings.json akun pemilik nomor (dibaca switch di web).
@@ -95,11 +95,11 @@ export function setPanelAutoOnline(botNumber, enabled) {
                 if (settingsFile) {
                         let saved = {};
                         try { saved = JSON.parse(fs.readFileSync(settingsFile, 'utf8')) || {}; } catch {}
-                        writeJsonAtomicPanel(settingsFile, { ...saved, autoOnline: enabled });
+                        writeJsonAtomicPanel(settingsFile, { ...saved, [key]: enabled });
                 }
                 return true;
         } catch (e) {
-                console.error('[panelSettings] gagal sinkron autoOnline', num, e?.message || e);
+                console.error('[panelSettings] gagal sinkron', key, num, e?.message || e);
                 return false;
         }
 }
@@ -112,3 +112,5 @@ export function currentPanelBotSettings() {
 export function runWithPanelBot(hisoka, fn) {
         return als.run(botNumberOf(hisoka), fn);
 }
+
+export function setPanelAutoOnline(botNumber, enabled) { return setPanelPresenceSetting(botNumber, 'autoOnline', enabled); }
