@@ -525,6 +525,8 @@ setInterval(() => {
             + '⏰ Sisa tepatnya: *' + _sisa + '*\n\n'
             + 'Perpanjang dari sekarang biar bot tidak berhenti di tengah jalan. '
             + 'Perpanjang *Rp10.000 / 30 hari*, sesi tetap sama tanpa pairing ulang.\n\n'
+            + '💳 Pembayaran: *All Payment / QRIS*\n'
+            + '📱 WhatsApp owner: *6289688206739*\n'
             + '📞 Hubungi owner: ' + _owner + '\n'
             + '> _Sisa durasi hanya berkurang saat bot jalan._',
           '2': '⚠️ *MASA AKTIF TINGGAL 2 HARI*\n\n'
@@ -533,6 +535,8 @@ setInterval(() => {
             + '⏰ Sisa tepatnya: *' + _sisa + '*\n\n'
             + 'Segera perpanjang *Rp10.000 / 30 hari* supaya semua fitur lanjut berjalan '
             + 'tanpa putus dan tanpa pairing ulang.\n\n'
+            + '💳 Pembayaran: *All Payment / QRIS*\n'
+            + '📱 WhatsApp owner: *6289688206739*\n'
             + '📞 Hubungi owner: ' + _owner + '\n'
             + '> _Sisa durasi hanya berkurang saat bot jalan._',
           '1': '🚨 *HARI TERAKHIR MASA AKTIF*\n\n'
@@ -542,6 +546,8 @@ setInterval(() => {
             + '⏰ Sisa tepatnya: *' + _sisa + '*\n\n'
             + 'Perpanjang sekarang *Rp10.000 / 30 hari*, sesi tersimpan aman '
             + 'dan bot lanjut tanpa pairing ulang.\n\n'
+            + '💳 Pembayaran: *All Payment / QRIS*\n'
+            + '📱 WhatsApp owner: *6289688206739*\n'
             + '📞 Hubungi owner: ' + _owner + '\n'
             + '> _Ini pengingat terakhir sebelum masa aktif habis._',
           'habis': '⛔ *MASA AKTIF HABIS*\n\n'
@@ -550,6 +556,8 @@ setInterval(() => {
             + '⏰ Sisa durasi: *0 menit*\n\n'
             + 'Tenang, *sesi kamu tersimpan aman*. Perpanjang *Rp10.000 / 30 hari* '
             + 'dan bot bisa jalan lagi tanpa pairing ulang.\n\n'
+            + '💳 Pembayaran: *All Payment / QRIS*\n'
+            + '📱 WhatsApp owner: *6289688206739*\n'
             + '📞 Hubungi owner: ' + _owner + '\n'
             + '> _Terima kasih sudah memakai jadibot Bot MD._'
         };

@@ -1,6 +1,13 @@
 {
-  "updatedAt": "2026-12-19T10:18:05+07:00",
+  "updatedAt": "2026-12-19T16:24:33+07:00",
   "updates": [
+    {
+          "day": "Sabtu, 19 Des 2026",
+          "time": "16.24 WIB",
+          "title": "Notif masa aktif ada nomor WA owner dan pembayaran QRIS",
+          "tag": "Fix Bot Fitur Wa",
+          "description": "Notifikasi masa aktif jadibot `botmd.my.id` sekarang lebih jelas: peringatan kurang dari 3 hari, 2 hari, 1 hari, dan masa aktif habis semuanya mencantumkan **nomor WhatsApp owner 6289688206739** dan **pembayaran All Payment / QRIS**, selain harga Rp10.000 per 30 hari dan tautan hubungi owner, jadi member langsung tahu harus chat ke nomor mana dan bayar lewat apa tanpa tanya lagi, menggantikan teks lama yang ~~hanya memberi tautan tanpa nomor dan tanpa cara pembayaran~~. Aturan kirimnya tidak berubah: sekali per tahap ke nomor member itu sendiri, tidak spam, sesi tetap tersimpan, dan perpanjang tanpa pairing ulang.\n\n1. Nomor WhatsApp owner tercantum jelas\n2. Pembayaran All Payment QRIS tercantum\n3. Berlaku semua tahap peringatan\n4. Sekali per tahap tidak spam\n\n- Harga tetap Rp10.000 per 30 hari\n- Sesi tersimpan tanpa pairing ulang\n- Ke nomor member itu sendiri\n- Badge Info Update tetap realtime\n\n> Nomor owner dan pembayaran QRIS jelas di setiap pengingat."
+    },
     {
           "day": "Sabtu, 19 Des 2026",
           "time": "10.18 WIB",
