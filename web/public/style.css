@@ -1746,3 +1746,11 @@ table.members .m-sub{white-space:normal}
   .admin-view .admin-tab{padding:8px 13px;font-size:13.5px;white-space:nowrap}
   .admin-view .dash-head{margin-top:0}
 }
+
+@media (min-width:1100px){
+  .admin-cat-btn{display:none!important}
+  .admin-view .admin-tabs{top:96px;left:18px;transform:none;flex-direction:column;align-items:stretch;width:228px;padding:12px;border-radius:18px;opacity:1;pointer-events:auto}
+  .admin-view .admin-tabs.open{transform:none}
+  .admin-view .admin-tab{justify-content:flex-start;padding:11px 13px;border-radius:12px;font-size:14px}
+  .admin-view{margin-left:252px}
+}

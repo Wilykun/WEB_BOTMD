@@ -1,6 +1,13 @@
 {
-  "updatedAt": "2026-12-19T10:11:31+07:00",
+  "updatedAt": "2026-12-19T10:16:09+07:00",
   "updates": [
+    {
+          "day": "Sabtu, 19 Des 2026",
+          "time": "10.16 WIB",
+          "title": "Kategori admin sidebar kiri desktop seperti contoh",
+          "tag": "Tampilan",
+          "description": "Kategori halaman Panel Admin `botmd.my.id` di desktop sekarang jadi **sidebar kiri tetap** seperti contoh web yang ditunjukkan: Ringkasan, Pengaturan Bot, Daftar Member, Buat Akun Member, Pengunjung Terakhir, dan Akses tersusun vertikal rapi di panel kaca sebelah kiri di bawah taskbar atas, selalu terlihat tidak hilang-hilang, kategori aktif menyala hijau, isi halaman bergeser ke kanan supaya tidak tertutup, menggantikan tombol garis tiga sebelumnya yang ~~kadang hilang dan panel kategorinya harus diklik dulu~~. Hanya mode desktop yang berubah, di mobile tampilannya tidak berubah sama sekali tetap menu bawah dan Lainnya, semua kategori berfungsi akurat tanpa bug.\n\n1. Sidebar kategori tetap di kiri desktop\n2. Enam kategori vertikal rapi selalu terlihat\n3. Isi halaman bergeser tidak tertutup\n4. Mobile tidak berubah sama sekali\n\n- Kategori aktif menyala hijau\n- Tidak hilang-hilang lagi\n- Pilihan terakhir tetap tersimpan\n- Badge Info Update tetap realtime\n\n> Kategori admin sekarang sidebar kiri tetap seperti contoh."
+    },
     {
           "day": "Sabtu, 19 Des 2026",
           "time": "10.11 WIB",
